@@ -121,9 +121,11 @@ else
 
 //app.UseHttpsRedirection();
 app.UseStaticFiles();
+var publicUploadsDir = Path.Combine(AppContext.BaseDirectory, "uploads", "public");
+Directory.CreateDirectory(publicUploadsDir); // PhysicalFileProvider ném lỗi nếu thư mục chưa tồn tại
 app.UseStaticFiles(new StaticFileOptions
 {
-    FileProvider = new PhysicalFileProvider(Path.Combine(AppContext.BaseDirectory, "uploads/public")),
+    FileProvider = new PhysicalFileProvider(publicUploadsDir),
     RequestPath = "/uploads/public"
 });
 
