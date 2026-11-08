@@ -1,0 +1,31 @@
+﻿.input-select-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.input-select-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1100;
+    display: none;
+}
+
+.input-select-option,
+.input-select-create {
+    padding: 5px 8px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.input-select-option:hover,
+.input-select-option.active,
+.input-select-create:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+}

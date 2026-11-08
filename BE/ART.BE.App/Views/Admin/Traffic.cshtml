@@ -1,0 +1,77 @@
+﻿@{
+    ViewData["Title"] = "Truy cập và bảo mật";
+}
+
+@section Styles {
+    <style>
+        .tf-pane { display: none; } .tf-pane.active { display: block; }
+        .tf-bar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+        .tf-bar > * { height: 32px; box-sizing: border-box; font-size: 13px; }
+        .tf-bar select { padding: 0 10px; border: 1px solid #ced4da; background: white; }
+        .tf-bar .cinput { padding: 0 10px; }
+        .tf-bar .cbtn { padding: 0 14px; }
+        .tf-tag { font-size: 11px; padding: 0 6px; border: 1px solid #ced4da; color: #495057; margin-left: 6px; }
+        .tf-tag.bad { border-color: #c92a2a; color: #c92a2a; } .tf-tag.ok { border-color: #2b8a3e; color: #2b8a3e; }
+        .tf-form label { display: block; font-size: 13px; color: #495057; margin: 14px 0 0; }
+        .tf-form label:first-child { margin-top: 0; }
+        .tf-form label .cinput { display: block; margin-top: 5px; height: 32px; padding: 0 10px; box-sizing: border-box; }
+        .tf-form label.chk { display: flex; align-items: center; gap: 8px; color: inherit; }
+    </style>
+}
+
+@section Scripts {
+    <script asp-append-version="true" src="~/js/traffic.js"></script>
+}
+
+<div style="height:100%;overflow-y:auto;padding-right:6px">
+    <div class="fc-tabs">
+        <button class="tab active" data-tab="manage" onclick="Traffic.tab('manage')">Quản lý lưu lượng</button>
+        <button class="tab" data-tab="chart" onclick="Traffic.tab('chart')">Biểu đồ thống kê</button>
+        <button class="tab" data-tab="blocked" onclick="Traffic.tab('blocked')">Chặn</button>
+        <button class="tab" data-tab="config" onclick="Traffic.tab('config')">Cấu hình</button>
+        <span style="margin-left:auto;font-size:13px">IP của bạn: <b id="tf-my-ip">--</b> <span id="tf-my-state"></span></span>
+    </div>
+
+    <div id="pane-manage" class="tf-pane active">
+        <div class="tf-bar">
+            <select id="tf-mode" onchange="Traffic.setMode()">
+                <option value="ips">Lưu lượng theo IP</option>
+                <option value="paths">Lưu lượng theo URL</option>
+            </select>
+            <select id="tf-range" onchange="Traffic.reloadManage()">
+                <option value="24h">Hôm nay</option>
+                <option value="7d">7 ngày qua</option>
+                <option value="30d">30 ngày qua</option>
+            </select>
+            <input id="tf-q" class="cinput" style="width:260px" placeholder="Tìm kiếm..." oninput="Traffic.search('manage')" />
+            <button class="cbtn" onclick="Traffic.reloadManage()">Làm mới</button>
+            <div class="flex-fill"></div>
+            <button class="cbtn" onclick="Traffic.showBlock()">Chặn IP</button>
+        </div>
+        <div id="list-manage"></div>
+    </div>
+
+    <div id="pane-chart" class="tf-pane">
+        <div class="tf-bar">
+            <select id="tf-chart-range" onchange="Traffic.loadChart()">
+                <option value="24h">24 giờ (theo giờ)</option>
+                <option value="7d">7 ngày (theo ngày)</option>
+                <option value="30d">30 ngày (theo ngày)</option>
+                <option value="12m">12 tháng (theo tháng)</option>
+            </select>
+            <button class="cbtn" onclick="Traffic.loadChart()">Làm mới</button>
+        </div>
+        <div id="tf-chart"></div>
+    </div>
+
+    <div id="pane-config" class="tf-pane"></div>
+
+    <div id="pane-blocked" class="tf-pane">
+        <div class="tf-bar">
+            <input id="tf-blk-q" class="cinput" style="width:260px" placeholder="Tìm IP hoặc lý do..." oninput="Traffic.search('blocked')" />
+            <div class="flex-fill"></div>
+            <button class="cbtn" onclick="Traffic.showBlock()">Chặn IP</button>
+        </div>
+        <div id="list-blocked"></div>
+    </div>
+</div>

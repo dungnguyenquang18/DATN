@@ -1,0 +1,21 @@
+﻿@{
+    ViewData["Title"] = "Quản lý tác vụ";
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>$(document).ready(() => FeatureConfig.mount('jobs', 'Tác vụ'));</script>
+    <script asp-append-version="true" src="~/js/jobSchedule.js"></script>
+    <script asp-append-version="true" src="~/js/jobRuns.js"></script>
+    <script asp-append-version="true" src="~/js/jobWorkers.js"></script>
+    <script asp-append-version="true" src="~/js/jobs.js"></script>
+}
+
+<div class="d-flex">
+    <input class="cinput" placeholder="Nhập từ khóa tìm kiếm" oninput="onSeach(event)" />
+    <div class="flex-fill"></div>
+    <button class="cbtn" onclick="showAddJobDialog()">Tạo tác vụ</button>
+</div>
+
+<div id="list-jobs" class="mt-2"></div>
+

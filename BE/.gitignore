@@ -1,0 +1,9 @@
+.vs
+**/bin
+**/obj
+.env
+**/logs
+**/job-logs
+*.bak
+*.user
+*.slnLaunch.user

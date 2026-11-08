@@ -1,0 +1,61 @@
+﻿.dialog-wrapper {
+background-color: rgba(0, 0, 0, 0.4);
+position: fixed;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+z-index: 1000;
+}
+
+.dialog-wrapper .dialog {
+    position: absolute;
+    left: 50%;
+    background: white;
+    top: 42px;
+    transform: translateX(-50%);
+    z-index: 1001;
+    max-height: calc(100% - 80px);
+    display: flex;
+    flex-direction: column;
+}
+
+.dialog-wrapper .dialog-header {
+    display: flex;
+    padding: 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.dialog-wrapper .dialog-title {
+    flex: 1;
+    font-weight: 600;
+    margin: 0px 4px;
+}
+
+.dialog-wrapper .dialog-close {
+    margin: 0px 4px;
+}
+
+    .dialog-wrapper .dialog-close:hover {
+        opacity: 0.5;
+        cursor: pointer;
+    }
+
+.dialog-wrapper .dialog-content {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px 12px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.dialog-wrapper .dialog-actions {
+    padding: 4px 8px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    background-color: rgba(0, 0, 0, 0.05);
+}

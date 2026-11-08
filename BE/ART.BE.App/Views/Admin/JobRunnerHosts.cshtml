@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Quản lý Host tác vụ";
+}
+
+@section Scripts {
+    <script asp-append-version="true" src="~/js/jobRunnerHosts.js"></script>
+    <script>$(document).ready(() => FeatureConfig.mount('hosts', 'Host tác vụ'));</script>
+}
+
+<div class="d-flex gap-2 align-items-center">
+    <input id="searchInput" class="cinput" style="max-width: 350px;" placeholder="Tìm kiếm theo tên Host..." oninput="onSearch(event)" />
+    <div class="flex-fill"></div>
+    <button class="cbtn" onclick="showAddHostDialog()">Tạo host</button>
+</div>
+
+<div id="list-hosts" class="mt-2"></div>

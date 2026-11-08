@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Nhật ký hệ thống";
+}
+
+@section Styles {
+    <style>
+        .lg-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 13px; }
+        .lg-body { display: flex; gap: 10px; height: calc(100vh - 175px); min-height: 360px; }
+        .lg-files { width: 230px; flex: none; overflow: auto; border: 1px solid #dee2e6; background: white; }
+        .lg-file { padding: 6px 10px; border-bottom: 1px solid #f1f3f5; cursor: pointer; font-size: 12px; }
+        .lg-file:hover { background: #f5f5f5; }
+        .lg-file.active { background: #212529; color: white; }
+        .lg-file.active .text-muted { color: #ced4da !important; }
+        .lg-log { flex: 1; min-width: 0; overflow: auto; background: white; border: 1px solid #dee2e6; font-size: 13px; }
+        .lg-t { width: 100%; border-collapse: collapse; }
+        .lg-t th { position: sticky; top: 0; z-index: 1; background: #f8f9fa; text-align: left; padding: 6px 10px; border-bottom: 1px solid #dee2e6; font-weight: 600; white-space: nowrap; }
+        .lg-t td { padding: 5px 10px; border-bottom: 1px solid #f1f3f5; vertical-align: top; }
+        .lg-t td.t { white-space: nowrap; color: #495057; }
+        .lg-t td.m { word-break: break-word; white-space: pre-wrap; }
+        .lg-t tr.WRN td { background: #fff9db; } .lg-t tr.ERR td { background: #fff0f0; }
+        .lg-t tr.focus td { background: #d0ebff !important; }
+        .lg-t details summary { cursor: pointer; } .lg-t details pre { margin: 4px 0 0; font-size: 12px; white-space: pre-wrap; color: #495057; }
+        .lg-lv-WRN { color: #e67700; font-weight: 600; } .lg-lv-ERR { color: #c92a2a; font-weight: 600; } .lg-lv-INF { color: #2b8a3e; }
+        .lg-more { text-align: center; padding: 8px; color: #868e96; font-size: 12px; }
+        .lg-more a { color: #1971c2; cursor: pointer; }
+        .lg-tbl { width: 100%; font-size: 13px; background: white; border: 1px solid #dee2e6; }
+        .lg-tbl td, .lg-tbl th { padding: 6px 10px; border-bottom: 1px solid #f1f3f5; text-align: left; }
+        @@media (max-width: 800px) { .lg-body { flex-direction: column; height: auto; } .lg-files { width: 100%; max-height: 160px; } .lg-log { height: 60vh; } }
+    </style>
+}
+
+@section Scripts {
+    <script asp-append-version="true" src="~/js/logs.js"></script>
+}
+
+<div class="fc-tabs">
+    <button id="tab-view" class="tab active" onclick="LogPage.tab('view')">Xem nhật ký</button>
+    <button id="tab-stats" class="tab" onclick="LogPage.tab('stats')">Dung lượng và dọn dẹp</button>
+    <button id="tab-config" class="tab" onclick="LogPage.tab('config')">Cấu hình</button>
+</div>
+
+<div id="pane-view">
+    <div class="lg-bar">
+        <select id="lg-source" class="cinput" onchange="LogPage.setSource(this.value)"></select>
+        <span>Mức:</span>
+        <label><input type="checkbox" class="lg-level" value="INF" checked /> INF</label>
+        <label><input type="checkbox" class="lg-level" value="WRN" checked /> WRN</label>
+        <label><input type="checkbox" class="lg-level" value="ERR" checked /> ERR</label>
+        <input id="lg-q" class="cinput" style="width:240px" placeholder="Tìm trong log..." />
+        <span>Đến thời điểm:</span>
+        <input id="lg-at" type="datetime-local" class="cinput" onchange="LogPage.jump()" />
+        <button class="cbtn" onclick="LogPage.latest()">Mới nhất</button>
+        <button class="cbtn" onclick="LogPage.refresh()">Làm mới</button>
+        <span class="flex-fill"></span>
+        <span id="lg-note" class="text-muted" style="font-size:12px"></span>
+        <a href="#" id="lg-download" class="link-info">Tải về</a>
+    </div>
+    <div class="lg-body">
+        <div class="lg-files" id="lg-files"></div>
+        <div class="lg-log" id="lg-log"></div>
+    </div>
+</div>
+
+<div id="pane-stats" style="display:none;overflow:auto;height:calc(100vh - 120px)">
+    <div id="lg-stats" class="mt-2"></div>
+</div>
+
+<div id="pane-config" style="display:none;overflow:auto;height:calc(100vh - 120px)" class="mt-2"></div>

@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37516.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ART.BE.BL", "ART.BE.BL\ART.BE.BL.csproj", "{F44D1D19-1A4C-465A-B22D-622763024168}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ART.BE.DL", "ART.BE.DL\ART.BE.DL.csproj", "{407E7837-83D0-4AA7-AD8F-414806B3D115}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ART.BE.IL", "ART.BE.IL\ART.BE.IL.csproj", "{624F1DB5-8D76-41C5-9A92-F0932C7C7609}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ART.BE.Shared", "ART.BE.Shared\ART.BE.Shared.csproj", "{06A58204-E7C1-47BE-ACC3-9E6F290C980D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ART.BE.App", "ART.BE.App\ART.BE.App.csproj", "{EABD5E23-96C0-4D36-93C9-026B35B24A3D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ART.BE.JobRunner", "ART.BE.JobRunner\ART.BE.JobRunner.csproj", "{08388B78-8E58-452F-B4AC-B0C2FE3E5AF2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F44D1D19-1A4C-465A-B22D-622763024168}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F44D1D19-1A4C-465A-B22D-622763024168}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F44D1D19-1A4C-465A-B22D-622763024168}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F44D1D19-1A4C-465A-B22D-622763024168}.Release|Any CPU.Build.0 = Release|Any CPU
+		{407E7837-83D0-4AA7-AD8F-414806B3D115}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{407E7837-83D0-4AA7-AD8F-414806B3D115}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{407E7837-83D0-4AA7-AD8F-414806B3D115}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{407E7837-83D0-4AA7-AD8F-414806B3D115}.Release|Any CPU.Build.0 = Release|Any CPU
+		{624F1DB5-8D76-41C5-9A92-F0932C7C7609}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{624F1DB5-8D76-41C5-9A92-F0932C7C7609}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{624F1DB5-8D76-41C5-9A92-F0932C7C7609}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{624F1DB5-8D76-41C5-9A92-F0932C7C7609}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06A58204-E7C1-47BE-ACC3-9E6F290C980D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06A58204-E7C1-47BE-ACC3-9E6F290C980D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06A58204-E7C1-47BE-ACC3-9E6F290C980D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06A58204-E7C1-47BE-ACC3-9E6F290C980D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EABD5E23-96C0-4D36-93C9-026B35B24A3D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EABD5E23-96C0-4D36-93C9-026B35B24A3D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EABD5E23-96C0-4D36-93C9-026B35B24A3D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EABD5E23-96C0-4D36-93C9-026B35B24A3D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08388B78-8E58-452F-B4AC-B0C2FE3E5AF2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08388B78-8E58-452F-B4AC-B0C2FE3E5AF2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08388B78-8E58-452F-B4AC-B0C2FE3E5AF2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08388B78-8E58-452F-B4AC-B0C2FE3E5AF2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {193875BE-6CEE-411C-8948-84E20A9022AD}
+	EndGlobalSection
+EndGlobal
