@@ -1,0 +1,106 @@
+name: Deploy test
+
+on:
+  push:
+    branches: [deploy_test]
+    paths: ['BE/**', '.github/workflows/deploy-test.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  APP_IMAGE: art-be-app:${{ github.sha }}
+  RUNNER_IMAGE: art-be-runner:${{ github.sha }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test BE/ART.BE.sln -c Release
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build App image
+        uses: docker/build-push-action@v6
+        with:
+          context: BE
+          file: BE/Dockerfile.app
+          load: true
+          tags: ${{ env.APP_IMAGE }}
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,mode=max,scope=app
+      - name: Build JobRunner image
+        uses: docker/build-push-action@v6
+        with:
+          context: BE
+          file: BE/Dockerfile.jobrunner
+          load: true
+          tags: ${{ env.RUNNER_IMAGE }}
+          cache-from: type=gha,scope=runner
+          cache-to: type=gha,mode=max,scope=runner
+      - name: Save images
+        run: |
+          mkdir -p out
+          docker save "$APP_IMAGE" | gzip > out/art-be-app.tar.gz
+          docker save "$RUNNER_IMAGE" | gzip > out/art-be-runner.tar.gz
+          cp BE/deploy/docker-compose.test.yml out/
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: images
+          path: out/
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: images
+          path: out
+      - name: Copy images and compose file to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          source: "out/*"
+          target: ${{ secrets.TEST_DEPLOY_PATH }}
+          strip_components: 1
+          overwrite: true
+      - name: Load images and restart
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          envs: APP_IMAGE,RUNNER_IMAGE
+          script: |
+            set -e
+            cd "${{ secrets.TEST_DEPLOY_PATH }}"
+            gunzip -c art-be-app.tar.gz | docker load
+            gunzip -c art-be-runner.tar.gz | docker load
+            rm -f art-be-app.tar.gz art-be-runner.tar.gz
+            export APP_IMAGE RUNNER_IMAGE
+            docker compose -f docker-compose.test.yml up -d --remove-orphans
+            # giữ bản mới nhất + 1 bản cũ để rollback, xoá phần còn lại
+            for repo in art-be-app art-be-runner; do
+              docker images "$repo" --format '{{.ID}}' | awk '!seen[$0]++' | tail -n +3 | xargs -r docker rmi -f
+            done

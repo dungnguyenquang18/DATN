@@ -1,0 +1,28 @@
+# Chạy trên server test. Cần file .env cùng thư mục (xem ../.env.example).
+# Postgres, Redis, RabbitMQ, MinIO dùng dịch vụ có sẵn, khai báo trong .env.
+services:
+  app:
+    image: ${APP_IMAGE}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      JOB_LOG_DIR: /data/job-logs
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - ./data/uploads:/app/uploads
+      - ./data/job-logs:/data/job-logs
+      - ./data/app-logs:/app/logs
+
+  runner:
+    image: ${RUNNER_IMAGE}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      JOB_LOG_DIR: /data/job-logs
+    volumes:
+      - ./data/job-logs:/data/job-logs
+      - ./data/runner-logs:/app/logs
+    depends_on:
+      - app

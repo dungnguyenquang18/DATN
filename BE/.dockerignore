@@ -1,0 +1,7 @@
+**/bin
+**/obj
+**/logs
+**/job-logs
+.env
+*.user
+.vs
