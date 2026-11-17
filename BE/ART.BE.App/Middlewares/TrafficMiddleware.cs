@@ -17,6 +17,7 @@ namespace ART.BE.App.Middlewares
             var path = ctx.Request.Path.Value ?? "/";
             if (path.StartsWith("/hubs", StringComparison.OrdinalIgnoreCase) ||
                 path.StartsWith("/health", StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith("/api/health", StringComparison.OrdinalIgnoreCase) ||
                 path.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase) ||
                 TrafficStats.Classify(path) == null)
             {

@@ -137,7 +137,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapControllers();
-app.MapHealthChecks("/health").AllowAnonymous();
+var healthOptions = new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync };
+app.MapHealthChecks("/health", healthOptions).AllowAnonymous();
+app.MapHealthChecks("/api/health", healthOptions).AllowAnonymous();
 app.MapHub<JobHub>("/hubs/jobs");
 using (var scope = app.Services.CreateScope())
 {
