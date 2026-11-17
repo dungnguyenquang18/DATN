@@ -106,7 +106,7 @@ namespace ART.BE.IL.Identity
             cache.Remove(CacheKey(role.RoleName));
         }
 
-        private static readonly string[] SystemRoles = [nameof(RoleName.Admin), nameof(RoleName.User)];
+        private static readonly string[] SystemRoles = [nameof(RoleName.Admin), nameof(RoleName.User), nameof(RoleName.Noc)];
         private static readonly System.Text.RegularExpressions.Regex RoleNamePattern =
             new(@"^[A-Za-z0-9_\-]{2,50}$", System.Text.RegularExpressions.RegexOptions.Compiled);
 

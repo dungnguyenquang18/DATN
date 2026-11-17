@@ -127,7 +127,7 @@ namespace ART.BE.BL.IdentityContext.Services.Impl
                 var roleRepo = _unitOfWork.Repository<Role>();
 
                 // Khởi tạo roles mặc định
-                RoleName[] roles = [RoleName.Admin, RoleName.User];
+                RoleName[] roles = [RoleName.Admin, RoleName.User, RoleName.Noc];
                 foreach (RoleName role in roles)
                 {
                     var roleNameStr = role.ToString();
