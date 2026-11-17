@@ -7,6 +7,7 @@ using ART.BE.IL.BackgroundJob;
 using ART.BE.IL.Dashboard;
 using ART.BE.IL.FusionCache;
 using ART.BE.IL.Identity;
+using ART.BE.IL.Inference;
 using ART.BE.IL.JWT;
 using ART.BE.IL.Mail;
 using ART.BE.IL.RabbitMQ;
@@ -77,6 +78,7 @@ namespace ART.BE.IL
         private static IServiceCollection AddDashboard(this IServiceCollection services)
         {
             services.AddScoped<IDashboardService, DashboardService>();
+            services.AddInference();
             return services;
         }
 
