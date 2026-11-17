@@ -75,6 +75,8 @@ namespace ART.BE.IL.BackgroundJob
                 .Select(j => new
                 {
                     j.GuidId,
+                    j.NextRunAtUtc,
+                    j.LastRunAtUtc,
                     Run = j.Runs.OrderByDescending(r => r.Id)
                         .Select(r => new { r.GuidId, r.Status, r.StartedAtUtc, r.FinishedAtUtc, r.Error, r.RunnerId })
                         .FirstOrDefault()
@@ -97,6 +99,8 @@ namespace ART.BE.IL.BackgroundJob
                 Jobs = rows.ToDictionary(x => x.GuidId, x => new JobStatusDetailDto
                 {
                     RunId = x.Run?.GuidId,
+                    NextRunAtUtc = x.NextRunAtUtc,
+                    LastRunAtUtc = x.LastRunAtUtc,
                     Status = x.Run?.Status,
                     StartedAtUtc = x.Run?.StartedAtUtc,
                     FinishedAtUtc = x.Run?.FinishedAtUtc,

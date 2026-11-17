@@ -13,6 +13,10 @@ namespace ART.BE.BL.JobContext.DTOs
     {
         public Guid? RunId { get; set; }
 
+        /// <summary>Lịch chạy kế tiếp / lần chạy cuối của job (để bảng danh sách làm mới sau mỗi lần chạy)</summary>
+        public DateTime? NextRunAtUtc { get; set; }
+        public DateTime? LastRunAtUtc { get; set; }
+
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public JobRunStatus? Status { get; set; }      // null = chưa từng chạy
 

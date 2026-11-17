@@ -120,6 +120,9 @@ function applyStates() {
         j.status = st?.status ?? null;
         j.run = st ?? null;
         j.live = st?.live ?? null;
+        // Lịch chạy kế tiếp / lần chạy cuối do check-status trả về; sự kiện SignalR không có nên giữ giá trị cũ
+        if (st && st.nextRunAtUtc !== undefined) j.nextRunAtUtc = st.nextRunAtUtc;
+        if (st && st.lastRunAtUtc !== undefined) j.lastRunAtUtc = st.lastRunAtUtc;
     });
 }
 
@@ -152,7 +155,7 @@ function onRunStatus(e) {
     if (!isNewRun && FINAL_STATUSES.includes(cur.status) && !FINAL_STATUSES.includes(e.status)) return;
 
     if (isNewRun) {
-        runStates[e.jobId] = { runId: e.runId, status: e.status, live: null };
+        runStates[e.jobId] = { runId: e.runId, status: e.status, live: null, nextRunAtUtc: cur?.nextRunAtUtc, lastRunAtUtc: cur?.lastRunAtUtc };
     } else {
         cur.status = e.status;
         if (FINAL_STATUSES.includes(e.status)) cur.live = null;
