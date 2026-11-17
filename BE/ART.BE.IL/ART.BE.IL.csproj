@@ -33,4 +33,9 @@
     <ProjectReference Include="..\ART.BE.Shared\ART.BE.Shared.csproj" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ART.BE.Tests" />
+  </ItemGroup>
+
 </Project>
