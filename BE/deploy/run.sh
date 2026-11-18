@@ -1,23 +1,42 @@
 #!/usr/bin/env bash
-# Chạy trên VPS: ./run.sh <image-tag>
-#  - nạp image từ file .tar.gz (nếu có), khởi động bằng docker compose, chờ /health, dọn image cũ
+# Chạy trên VPS: ./run.sh <image-tag> [app|worker]     (mặc định app)
+#  app    = App (API + hub + trang admin)                  -> docker-compose.test.yml
+#  worker = Runner (cron suy luận) + Simulator             -> docker-compose.worker.yml
+#  - nạp image từ file .tar.gz (nếu có), khởi động bằng docker compose, chờ khỏe, dọn image cũ
 #  - lỗi => tự quay về tag trước đó (nếu có) và thoát mã 1
-#  - rollback thủ công: ./run.sh <tag-cũ>   (image cũ vẫn còn trên máy)
+#  - rollback thủ công: ./run.sh <tag-cũ> [vai-trò]   (image cũ vẫn còn trên máy)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-TAG="${1:?Cách dùng: ./run.sh <image-tag>}"
+TAG="${1:?Cách dùng: ./run.sh <image-tag> [app|worker]}"
+ROLE="${2:-app}"
+
+case "$ROLE" in
+  app)
+    PROJECT=art-be-test;   FILE=docker-compose.test.yml
+    IMGS="art-be-app"
+    DIRS="data/uploads data/job-logs data/app-logs"
+    SUFFIX="" ;;
+  worker)
+    PROJECT=art-be-worker; FILE=docker-compose.worker.yml
+    IMGS="art-be-runner art-be-sim"
+    DIRS="data/job-logs data/runner-logs data/simulator"
+    SUFFIX=".worker" ;;
+  *) echo "Vai trò không hợp lệ: $ROLE (app|worker)"; exit 1 ;;
+esac
 # -p cố định tên project để không đụng container/project khác trên VPS
-COMPOSE="docker compose -p art-be-test -f docker-compose.test.yml"
-APP_IMG=art-be-app
-RUNNER_IMG=art-be-runner
+COMPOSE="docker compose -p $PROJECT -f $FILE"
+CUR_FILE=".current_tag$SUFFIX"
+PREV_FILE=".previous_tag$SUFFIX"
 
 [ -f .env ] || { echo "Thiếu file .env trong $(pwd) (xem BE/.env.example)"; exit 1; }
-mkdir -p data/uploads data/job-logs data/app-logs data/runner-logs
+# shellcheck disable=SC2086
+mkdir -p $DIRS
 
-APP_PORT="$(grep -E '^APP_PORT=' .env | tail -n1 | cut -d= -f2- || true)"
-APP_PORT="${APP_PORT:-8080}"
-PREV_TAG="$(cat .current_tag 2>/dev/null || true)"
+env_get() { grep -E "^$1=" .env | tail -n1 | cut -d= -f2- | tr -d '\r' || true; }
+APP_PORT="$(env_get APP_PORT)";  APP_PORT="${APP_PORT:-8080}"
+SIM_PORT="$(env_get SIM_PORT)";  SIM_PORT="${SIM_PORT:-5200}"
+PREV_TAG="$(cat "$CUR_FILE" 2>/dev/null || true)"
 
 load_image() {            # $1 = tên image
   local f="$1-$TAG.tar.gz"
@@ -35,37 +54,50 @@ start() {                 # $1 = tag
 }
 
 wait_healthy() {
-  echo ">> Chờ http://localhost:${APP_PORT}/health ..."
+  if [ "$ROLE" = "app" ]; then
+    echo ">> Chờ http://localhost:${APP_PORT}/health ..."
+    for _ in $(seq 1 40); do
+      # 200 = Healthy hoặc Degraded (AI server tạm tắt vẫn tính là chạy được); 503 = DB/Redis lỗi
+      if curl -fsS -m 5 "http://localhost:${APP_PORT}/health" >/dev/null 2>&1; then return 0; fi
+      sleep 3
+    done
+    return 1
+  fi
+  # worker: simulator trả trang chủ và runner đang chạy ổn định (không bị restart liên tục)
+  echo ">> Chờ simulator http://localhost:${SIM_PORT}/ và runner ..."
   for _ in $(seq 1 40); do
-    # 200 = Healthy hoặc Degraded (AI server tạm tắt vẫn tính là chạy được); 503 = DB/Redis lỗi
-    if curl -fsS -m 5 "http://localhost:${APP_PORT}/health" >/dev/null 2>&1; then return 0; fi
+    if curl -fsS -m 5 "http://localhost:${SIM_PORT}/" >/dev/null 2>&1; then
+      sleep 10
+      if [ "$(docker inspect -f '{{.State.Status}}' art-be-runner 2>/dev/null)" = "running" ] && \
+         [ "$(docker inspect -f '{{.State.Status}}' art-be-sim 2>/dev/null)" = "running" ]; then return 0; fi
+    fi
     sleep 3
   done
   return 1
 }
 
-load_image "$APP_IMG"
-load_image "$RUNNER_IMG"
+for img in $IMGS; do load_image "$img"; done
 start "$TAG"
 
 if wait_healthy; then
-  echo "$TAG" > .current_tag
-  [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TAG" ] && echo "$PREV_TAG" > .previous_tag
+  echo "$TAG" > "$CUR_FILE"
+  if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TAG" ]; then echo "$PREV_TAG" > "$PREV_FILE"; fi
   # giữ lại tag đang chạy và tag trước đó để rollback, xóa phần còn lại
   KEEP="$TAG|$PREV_TAG"
-  for img in "$APP_IMG" "$RUNNER_IMG"; do
+  for img in $IMGS; do
     docker images "$img" --format '{{.Tag}}' | grep -Ev "^(${KEEP})$" | xargs -r -I{} docker rmi "$img:{}" || true
   done
   docker image prune -f >/dev/null || true
-  echo "BUILD SUCCESS - đã triển khai tag $TAG"
+  echo "BUILD SUCCESS - đã triển khai $ROLE tag $TAG"
   exit 0
 fi
 
-echo "!! /health không đạt sau 120 giây. Log gần nhất:"
+echo "!! Không đạt trạng thái khỏe sau 120 giây. Log gần nhất:"
 $COMPOSE logs --tail 60 || true
-if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TAG" ] && docker image inspect "$APP_IMG:$PREV_TAG" >/dev/null 2>&1; then
-  echo ">> Quay về tag trước: $PREV_TAG"
-  start "$PREV_TAG" || true
+if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$TAG" ]; then
+  ok=1
+  for img in $IMGS; do docker image inspect "$img:$PREV_TAG" >/dev/null 2>&1 || ok=0; done
+  if [ "$ok" = 1 ]; then echo ">> Quay về tag trước: $PREV_TAG"; start "$PREV_TAG" || true; fi
 fi
-echo "BUILD FAILED - tag $TAG"
+echo "BUILD FAILED - $ROLE tag $TAG"
 exit 1

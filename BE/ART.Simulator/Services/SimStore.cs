@@ -25,8 +25,19 @@ namespace ART.Simulator.Services
         {
             _dir = Path.Combine(env.ContentRootPath, "data");
             Directory.CreateDirectory(_dir);
-            Config = Read<SimConfig>("config.json") ?? new SimConfig();
+            Config = Read<SimConfig>("config.json") ?? DefaultConfig();
             Devices = Read<List<SimDevice>>("devices.json") ?? new List<SimDevice>();
+        }
+
+        /// <summary>Lần chạy đầu (chưa có config.json): lấy mặc định từ SIM_BACKEND_URL, SIM_ADMIN_ACCOUNT, SIM_ADMIN_PASSWORD (dùng khi chạy trong docker).</summary>
+        private static SimConfig DefaultConfig()
+        {
+            var c = new SimConfig();
+            var url = Environment.GetEnvironmentVariable("SIM_BACKEND_URL");
+            if (!string.IsNullOrWhiteSpace(url)) c.BackendUrl = url;
+            c.AdminAccount = Environment.GetEnvironmentVariable("SIM_ADMIN_ACCOUNT") ?? "";
+            c.AdminPassword = Environment.GetEnvironmentVariable("SIM_ADMIN_PASSWORD") ?? "";
+            return c;
         }
 
         private T? Read<T>(string name)
