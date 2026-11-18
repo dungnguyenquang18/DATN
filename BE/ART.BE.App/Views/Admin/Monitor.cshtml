@@ -1,0 +1,67 @@
+@{
+    ViewData["Title"] = "Theo dõi luồng dữ liệu";
+}
+
+@section Styles {
+    <style>
+        .mn h3 { font-size: 15px; margin: 18px 0 8px; }
+        .mn table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        .mn th, .mn td { border: 1px solid #ced4da; padding: 4px 8px; text-align: left; }
+        .mn th { background: #f1f3f5; }
+        .mn .cards { display: flex; gap: 10px; flex-wrap: wrap; }
+        .mn .card2 { border: 1px solid #ced4da; padding: 8px 14px; min-width: 130px; }
+        .mn .card2 b { display: block; font-size: 20px; }
+        .mn .bad { color: #c92a2a; } .mn .ok { color: #2b8a3e; }
+        .mn input, .mn button { height: 30px; font-size: 13px; padding: 0 8px; }
+        .mn #mn-feed { max-height: 220px; overflow-y: auto; border: 1px solid #ced4da; padding: 6px; font-family: monospace; font-size: 12px; }
+        .mn #mn-key-box { display: none; border: 2px solid #e8590c; padding: 8px; margin: 8px 0; word-break: break-all; font-family: monospace; }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script asp-append-version="true" src="~/js/monitor.js"></script>
+}
+
+<div class="mn" style="height:100%;overflow-y:auto;padding-right:6px">
+    <h3>1. Luồng dữ liệu vào (MongoDB) <small id="mn-ing-state"></small></h3>
+    <div class="cards">
+        <div class="card2">1 phút<b id="c1">-</b></div>
+        <div class="card2">5 phút<b id="c5">-</b></div>
+        <div class="card2">15 phút<b id="c15">-</b></div>
+        <div class="card2">Tổng đang lưu<b id="ctotal">-</b></div>
+        <div class="card2">Sự kiện mới nhất<b id="clatest">-</b></div>
+        <div class="card2">Thiết bị đang gửi<b id="cdevs">-</b></div>
+    </div>
+    <table style="margin-top:8px">
+        <thead><tr><th>IP</th><th>Hostname</th><th>Sự kiện 15 phút</th><th>Lần gửi cuối</th><th>Cách đây</th></tr></thead>
+        <tbody id="mn-ing-body"></tbody>
+    </table>
+
+    <h3>2. Chu kỳ suy luận</h3>
+    <div>
+        <span id="mn-run">-</span>
+        <button onclick="Monitor.runNow()">Chạy chu kỳ ngay</button>
+        <span id="mn-hub" class="bad">Hub: chưa kết nối</span>
+    </div>
+    <div id="mn-feed" style="margin-top:8px">(chờ sự kiện realtime từ hub /hubs/monitor ...)</div>
+    <table style="margin-top:8px">
+        <thead><tr><th>Thiết bị</th><th>IP</th><th>Xác suất sự cố</th><th>Cảnh báo</th></tr></thead>
+        <tbody id="mn-top-body"></tbody>
+    </table>
+
+    <h3>3. Thiết bị &amp; khóa API</h3>
+    <div>
+        <input id="d-ext" placeholder="Mã nguồn (số)" style="width:110px">
+        <input id="d-ip" placeholder="IP">
+        <input id="d-host" placeholder="Hostname">
+        <button onclick="Monitor.createDevice()">Thêm thiết bị</button>
+        <input id="d-search" placeholder="Tìm IP/hostname" oninput="Monitor.loadDevices()">
+    </div>
+    <div id="mn-key-box"></div>
+    <table style="margin-top:8px">
+        <thead><tr><th>IP</th><th>Hostname</th><th>Mã nguồn</th><th>Giám sát</th><th>Khóa API</th></tr></thead>
+        <tbody id="mn-dev-body"></tbody>
+    </table>
+    <div id="mn-dev-page" style="margin-top:6px"></div>
+</div>

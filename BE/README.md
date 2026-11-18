@@ -1,9 +1,9 @@
-﻿# ART.BE
+# ART.BE
 
 Bộ khung .NET 8: ASP.NET MVC + API, Postgres (EF Core), Redis, RabbitMQ, SignalR, MinIO/S3.
 
 ## Cấu trúc
-Quy ước chi tiết và cách thêm tính năng mới: xem `CONVENTIONS.md`.
+Quy ước chi tiết và cách thêm tính năng mới: xem `CONVENTIONS.md`. Thiết kế CSDL miền giám sát/dự báo: xem `docs/DB-DESIGN.md`; API: xem `docs/API.md`.
 - `App`: web + API + trang quản trị, scheduler/watchdog của job
 - `BL`: entity, DTO, interface dịch vụ, `IWorker`
 - `DL`: DbContext, cấu hình EF, migration
@@ -26,7 +26,7 @@ Action của API được quét vào bảng quyền khi app khởi động; cấ
 ## Đổi tên sang dự án mới
 `./rename-project.ps1 -New Ten.DuAn` trên bản sao đã commit, xóa bin/obj, build lại.
 Sau khi đổi tên nên xóa thư mục `Migrations` cũ và tạo lại một migration gốc:
-`dotnet ef migrations add Init -p <DL> -s <App>` (DB mới).
+`dotnet ef migrations add Init -p <DL> -s <DL>` (DB mới).
 
 ## Biến môi trường chính
 Xem `.env.example`. Log job lưu local rồi đẩy lên MinIO khi xong (đặt vòng đời hết hạn cho bucket trên MinIO); nhật ký thao tác ở `logs/audit-*.log`.

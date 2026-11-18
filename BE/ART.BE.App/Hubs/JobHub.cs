@@ -69,3 +69,54 @@ namespace ART.BE.App.Hubs
         }
     }
 }
+
+namespace ART.BE.App.Hubs
+{
+    /// Hub của dashboard giám sát: client nhận sự kiện "RunCompleted"/"RunFailed" khi một chu kỳ suy luận kết thúc.
+    [Authorize]
+    public class MonitorHub : Hub
+    {
+    }
+
+    /// Nghe kênh Redis của kết quả suy luận (do JobRunner/App phát) rồi đẩy xuống mọi dashboard đang kết nối.
+    public class MonitorEventForwarder(
+        IConnectionMultiplexer redis,
+        IHubContext<MonitorHub> hub,
+        ILogger<MonitorEventForwarder> logger) : BackgroundService
+    {
+        private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+        protected override async Task ExecuteAsync(CancellationToken stop)
+        {
+            ChannelMessageQueue? q = null;
+            while (!stop.IsCancellationRequested)
+            {
+                try
+                {
+                    q = await redis.GetSubscriber().SubscribeAsync(RedisChannel.Literal(ART.BE.IL.Inference.MonitorKeys.Channel));
+                    q.OnMessage(async m =>
+                    {
+                        try
+                        {
+                            var ev = JsonSerializer.Deserialize<ART.BE.IL.Inference.MonitorEvent>(m.Message.ToString(), Json);
+                            if (ev is not null) await hub.Clients.All.SendAsync(ev.Type, ev, stop);
+                        }
+                        catch (OperationCanceledException) { }
+                        catch (Exception ex) { logger.LogWarning(ex, "Chuyển tiếp sự kiện giám sát xuống SignalR lỗi"); }
+                    });
+                    logger.LogInformation("Đã subscribe Redis {C}", ART.BE.IL.Inference.MonitorKeys.Channel);
+                    break;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogError(ex, "Subscribe Redis lỗi, thử lại sau 5 giây");
+                    try { await Task.Delay(5000, stop); } catch (OperationCanceledException) { return; }
+                }
+            }
+
+            try { await Task.Delay(Timeout.Infinite, stop); }
+            catch (OperationCanceledException) { }
+            finally { if (q is not null) await q.UnsubscribeAsync(); }
+        }
+    }
+}

@@ -52,6 +52,12 @@ namespace ART.BE.App.Controllers
             return View();
         }
 
+        /// <summary>Trang tạm theo dõi luồng dữ liệu (log vào MongoDB, chu kỳ suy luận) và quản lý thiết bị/khóa API.</summary>
+        public IActionResult Monitor()
+        {
+            return View();
+        }
+
         public IActionResult Mails()
         {
             return View();

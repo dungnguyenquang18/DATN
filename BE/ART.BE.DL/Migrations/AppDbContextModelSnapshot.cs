@@ -22,6 +22,185 @@ namespace ART.BE.DL.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("ART.BE.BL.DeviceContext.Entities.Device", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("ExternalId")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Hostname")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Ip")
+                        .IsRequired()
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<bool>("IsMonitored")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("Ip")
+                        .IsUnique();
+
+                    b.HasIndex("IsMonitored");
+
+                    b.ToTable("Devices", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.DeviceContext.Entities.DeviceApiKey", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("DeviceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTime?>("LastUsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique();
+
+                    b.ToTable("DeviceApiKeys", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.DeviceContext.Entities.LogWindow", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("DeviceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("Label")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("TokenCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int[]>("Tokens")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
+                    b.Property<DateTime>("WindowEndUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("WindowStartUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("WindowEndUtc");
+
+                    b.HasIndex("DeviceId", "WindowEndUtc")
+                        .IsUnique();
+
+                    b.ToTable("LogWindows", (string)null);
+                });
+
             modelBuilder.Entity("ART.BE.BL.IdentityContext.Entities.Permission", b =>
                 {
                     b.Property<long>("Id")
@@ -294,6 +473,317 @@ namespace ART.BE.DL.Migrations
                     b.ToTable("UserPermissions", (string)null);
                 });
 
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.AlertPolicy", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Mode")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.ToTable("AlertPolicies", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.DeviceQuality", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("DeviceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("LogCount")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("RunId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("UnkRate")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("RunId", "DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("DeviceQualities", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.InferenceRun", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<DateTime?>("FinishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("ModelVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("StartedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("WindowEndUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("WindowStartUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("ModelVersionId");
+
+                    b.HasIndex("WindowEndUtc")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "WindowEndUtc");
+
+                    b.ToTable("InferenceRuns", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.Prediction", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("DeviceId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsAlert")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<double>("PArt")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("PCombined")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("PLgbm")
+                        .HasColumnType("double precision");
+
+                    b.Property<long>("RunId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("RunId", "DeviceId")
+                        .IsUnique();
+
+                    b.HasIndex("RunId", "PCombined");
+
+                    b.ToTable("Predictions", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.PredictionCause", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ConceptId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<double>("Ct")
+                        .HasColumnType("double precision");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int>("Occurrences")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("PredictionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<short>("Rank")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("PredictionId", "Rank")
+                        .IsUnique();
+
+                    b.ToTable("PredictionCauses", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.RunQuality", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<double?>("Psi")
+                        .HasColumnType("double precision");
+
+                    b.Property<long>("RunId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TotalLogs")
+                        .HasColumnType("bigint");
+
+                    b.Property<double>("UnkRate")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("RunId")
+                        .IsUnique();
+
+                    b.ToTable("RunQualities", (string)null);
+                });
+
             modelBuilder.Entity("ART.BE.BL.JobContext.Entities.Job", b =>
                 {
                     b.Property<long>("Id")
@@ -511,6 +1001,161 @@ namespace ART.BE.DL.Migrations
                         .IsUnique();
 
                     b.ToTable("JobRunnerHosts", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.LogDictionary", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ConceptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("Version")
+                        .IsUnique();
+
+                    b.ToTable("LogDictionaries", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.LogTemplate", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ConceptId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("DictionaryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("DictionaryId", "ConceptId")
+                        .IsUnique();
+
+                    b.ToTable("LogTemplates", (string)null);
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelVersion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ArtPath")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<double>("CombineWeight")
+                        .HasColumnType("double precision");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("DictionaryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("LgbmPath")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DictionaryId");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("IsActive")
+                        .IsUnique()
+                        .HasFilter("\"IsActive\" = true");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("ModelVersions", (string)null);
                 });
 
             modelBuilder.Entity("ART.BE.BL.ResourceContext.Entities.UploadedFile", b =>
@@ -745,6 +1390,28 @@ namespace ART.BE.DL.Migrations
                     b.ToTable("Settings", (string)null);
                 });
 
+            modelBuilder.Entity("ART.BE.BL.DeviceContext.Entities.DeviceApiKey", b =>
+                {
+                    b.HasOne("ART.BE.BL.DeviceContext.Entities.Device", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.DeviceContext.Entities.LogWindow", b =>
+                {
+                    b.HasOne("ART.BE.BL.DeviceContext.Entities.Device", "Device")
+                        .WithMany("Windows")
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+                });
+
             modelBuilder.Entity("ART.BE.BL.IdentityContext.Entities.RolePermission", b =>
                 {
                     b.HasOne("ART.BE.BL.IdentityContext.Entities.Permission", "Permission")
@@ -794,6 +1461,77 @@ namespace ART.BE.DL.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.DeviceQuality", b =>
+                {
+                    b.HasOne("ART.BE.BL.DeviceContext.Entities.Device", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ART.BE.BL.InferenceContext.Entities.InferenceRun", "Run")
+                        .WithMany("DeviceQualities")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+
+                    b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.InferenceRun", b =>
+                {
+                    b.HasOne("ART.BE.BL.ModelContext.Entities.ModelVersion", "ModelVersion")
+                        .WithMany("Runs")
+                        .HasForeignKey("ModelVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ModelVersion");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.Prediction", b =>
+                {
+                    b.HasOne("ART.BE.BL.DeviceContext.Entities.Device", "Device")
+                        .WithMany()
+                        .HasForeignKey("DeviceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ART.BE.BL.InferenceContext.Entities.InferenceRun", "Run")
+                        .WithMany("Predictions")
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Device");
+
+                    b.Navigation("Run");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.PredictionCause", b =>
+                {
+                    b.HasOne("ART.BE.BL.InferenceContext.Entities.Prediction", "Prediction")
+                        .WithMany("Causes")
+                        .HasForeignKey("PredictionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Prediction");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.RunQuality", b =>
+                {
+                    b.HasOne("ART.BE.BL.InferenceContext.Entities.InferenceRun", "Run")
+                        .WithOne("Quality")
+                        .HasForeignKey("ART.BE.BL.InferenceContext.Entities.RunQuality", "RunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Run");
+                });
+
             modelBuilder.Entity("ART.BE.BL.JobContext.Entities.JobRun", b =>
                 {
                     b.HasOne("ART.BE.BL.JobContext.Entities.Job", "Job")
@@ -805,7 +1543,58 @@ namespace ART.BE.DL.Migrations
                     b.Navigation("Job");
                 });
 
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.LogTemplate", b =>
+                {
+                    b.HasOne("ART.BE.BL.ModelContext.Entities.LogDictionary", "Dictionary")
+                        .WithMany("Templates")
+                        .HasForeignKey("DictionaryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dictionary");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelVersion", b =>
+                {
+                    b.HasOne("ART.BE.BL.ModelContext.Entities.LogDictionary", "Dictionary")
+                        .WithMany()
+                        .HasForeignKey("DictionaryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Dictionary");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.DeviceContext.Entities.Device", b =>
+                {
+                    b.Navigation("Windows");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.InferenceRun", b =>
+                {
+                    b.Navigation("DeviceQualities");
+
+                    b.Navigation("Predictions");
+
+                    b.Navigation("Quality");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.InferenceContext.Entities.Prediction", b =>
+                {
+                    b.Navigation("Causes");
+                });
+
             modelBuilder.Entity("ART.BE.BL.JobContext.Entities.Job", b =>
+                {
+                    b.Navigation("Runs");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.LogDictionary", b =>
+                {
+                    b.Navigation("Templates");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelVersion", b =>
                 {
                     b.Navigation("Runs");
                 });

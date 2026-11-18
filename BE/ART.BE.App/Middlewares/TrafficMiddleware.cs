@@ -17,6 +17,8 @@ namespace ART.BE.App.Middlewares
             var path = ctx.Request.Path.Value ?? "/";
             if (path.StartsWith("/hubs", StringComparison.OrdinalIgnoreCase) ||
                 path.StartsWith("/health", StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith("/api/health", StringComparison.OrdinalIgnoreCase) ||
+                path.StartsWith("/api/ingest", StringComparison.OrdinalIgnoreCase) ||  // thiết bị gửi log: xác thực bằng khóa API, không bị giới hạn theo IP
                 path.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase) ||
                 TrafficStats.Classify(path) == null)
             {

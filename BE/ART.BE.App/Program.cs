@@ -93,6 +93,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSignalR()
     .AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(new UtcDateTimeConverter()));                            
 builder.Services.AddHostedService<RunEventForwarder>();
+builder.Services.AddHostedService<MonitorEventForwarder>();
 
 // Đăng ký DI cho DL, BL và IL
 builder.Services.AddDL(builder.Configuration).AddInterceptors(builder.Configuration);
@@ -137,8 +138,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapControllers();
-app.MapHealthChecks("/health").AllowAnonymous();
+var healthOptions = new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions { ResponseWriter = HealthResponseWriter.WriteAsync };
+app.MapHealthChecks("/health", healthOptions).AllowAnonymous();
+app.MapHealthChecks("/api/health", healthOptions).AllowAnonymous();
 app.MapHub<JobHub>("/hubs/jobs");
+app.MapHub<MonitorHub>("/hubs/monitor");
 using (var scope = app.Services.CreateScope())
 {
     var seeder = scope.ServiceProvider.GetRequiredService<DbChecker>();

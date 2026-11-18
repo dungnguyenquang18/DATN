@@ -2,6 +2,7 @@ using DotNetEnv;
 using ART.BE.DL;
 using ART.BE.IL.BackgroundJob;
 using ART.BE.IL.BackgroundJob.Worker;
+using ART.BE.IL.Inference;
 using ART.BE.IL.RabbitMQ;
 using ART.BE.JobRunner;
 using ART.BE.JobRunner.Services;
@@ -19,6 +20,7 @@ builder.Services.AddSerilog(new LoggerConfiguration()
     .CreateLogger());
 builder.Services.AddRawDbContext(builder.Configuration);
 builder.Services.AddRabbitMqJobs();
+builder.Services.AddInference();
 builder.Services.AddSingleton<JobRunner>();
 builder.Services.AddSingleton<HostAgent>();
 builder.Services.AddWorkers(typeof(Program).Assembly);     // tự đăng ký mọi IWorker trong project này

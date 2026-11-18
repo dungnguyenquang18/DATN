@@ -1,0 +1,290 @@
+using ART.BE.BL.DeviceContext.Services;
+using ART.BE.BL.DeviceContext.Entities;
+using ART.BE.BL.InferenceContext.DTOs;
+using ART.BE.BL.InferenceContext.Entities;
+using ART.BE.BL.InferenceContext.Enums;
+using ART.BE.BL.InferenceContext.Services;
+using ART.BE.BL.InferenceContext.Services.Impl;
+using ART.BE.BL.ModelContext.Entities;
+using ART.BE.DL;
+using ART.BE.Shared.Base;
+using Microsoft.EntityFrameworkCore;
+
+namespace ART.BE.IL.Inference
+{
+    /// <summary>
+    /// Chu kỳ suy luận: với mỗi thiết bị đang giám sát lấy cửa sổ log mới nhất trong (τ - độ dài cửa sổ, τ],
+    /// gọi AI server, ghi dự báo, áp chính sách cảnh báo và ghi chỉ số chất lượng dữ liệu.
+    /// Khoá duy nhất là τ (InferenceRun.WindowEndUtc) nên chạy lại cùng cửa sổ không tạo bản ghi trùng.
+    /// </summary>
+    public sealed class InferenceService(AppDbContext db, IAiInferenceClient ai, InferenceOptions opt, ILogEventStore store) : IInferenceService
+    {
+        private const int DeviceChunk = 50;
+        private const double HighUnkRate = 0.2;
+
+        /// <summary>Đọc cửa sổ từ MongoDB (luồng realtime) khi đã cấu hình; ngược lại đọc bảng LogWindows (dữ liệu nạp từ dataset).</summary>
+        private bool UseMongo => store.IsConfigured && !string.Equals(opt.Source, "postgres", StringComparison.OrdinalIgnoreCase);
+
+        public async Task<InferenceRunResultDto> RunCycleAsync(DateTime? windowEndUtc, Action<string>? log, CancellationToken ct)
+        {
+            log ??= _ => { };
+
+            var model = await db.Set<ModelVersion>().AsNoTracking().FirstOrDefaultAsync(m => m.IsActive, ct)
+                ?? throw new InvalidOperationException("Chưa có phiên bản mô hình nào được kích hoạt");
+
+            DateTime tau;
+            if (windowEndUtc.HasValue)
+            {
+                tau = AsUtc(windowEndUtc.Value);
+            }
+            else if (UseMongo)
+            {
+                // Luồng realtime: cửa sổ kết thúc ở mốc 5 phút gần nhất (cron chạy lệch sau mốc 1 phút để dữ liệu kịp về)
+                var n = DateTime.UtcNow;
+                tau = new DateTime(n.Ticks - n.Ticks % TimeSpan.FromMinutes(5).Ticks, DateTimeKind.Utc);
+            }
+            else
+            {
+                var latest = await db.Set<LogWindow>().MaxAsync(w => (DateTime?)w.WindowEndUtc, ct)
+                    ?? throw new InvalidOperationException("Chưa có cửa sổ log nào trong CSDL");
+                tau = latest;
+            }
+            var start = tau - TimeSpan.FromMinutes(opt.WindowMinutes);
+            var now = DateTime.UtcNow;
+
+            var run = await db.Set<InferenceRun>().FirstOrDefaultAsync(r => r.WindowEndUtc == tau, ct);
+            if (run is { Status: InferenceRunStatus.Done })
+            {
+                log($"Chu kỳ {tau:O} đã hoàn thành trước đó, bỏ qua");
+                var done = await db.Set<Prediction>().Where(p => p.RunId == run.Id).CountAsync(ct);
+                var alerts = await db.Set<Prediction>().Where(p => p.RunId == run.Id && p.IsAlert).CountAsync(ct);
+                return new InferenceRunResultDto(run.GuidId, tau, true, 0, done, alerts, 0);
+            }
+
+            if (run != null)
+            {
+                // chu kỳ Failed/Running bỏ dở: xóa kết quả dở dang rồi làm lại
+                await db.Set<Prediction>().Where(p => p.RunId == run.Id).ExecuteDeleteAsync(ct);
+                await db.Set<DeviceQuality>().Where(q => q.RunId == run.Id).ExecuteDeleteAsync(ct);
+                await db.Set<RunQuality>().Where(q => q.RunId == run.Id).ExecuteDeleteAsync(ct);
+                run.WindowStartUtc = start;
+                run.Status = InferenceRunStatus.Running;
+                run.Error = null;
+                run.ModelVersionId = model.Id;
+                run.StartedAtUtc = now;
+                run.FinishedAtUtc = null;
+                run.LastModifiedAt = now;
+            }
+            else
+            {
+                run = Stamp(new InferenceRun
+                {
+                    WindowStartUtc = start,
+                    WindowEndUtc = tau,
+                    StartedAtUtc = now,
+                    Status = InferenceRunStatus.Running,
+                    ModelVersionId = model.Id
+                });
+                db.Add(run);
+            }
+            await db.SaveChangesAsync(ct);
+            log($"Chu kỳ {tau:O}, mô hình '{model.Name}'");
+
+            try
+            {
+                return await ExecuteAsync(run, start, tau, log, ct);
+            }
+            catch (Exception ex)
+            {
+                run.Status = InferenceRunStatus.Failed;
+                run.Error = ex.Message.Length > 4000 ? ex.Message[..4000] : ex.Message;
+                run.FinishedAtUtc = DateTime.UtcNow;
+                run.LastModifiedAt = run.FinishedAtUtc.Value;
+                await db.SaveChangesAsync(CancellationToken.None);
+                throw;
+            }
+        }
+
+        private async Task<InferenceRunResultDto> ExecuteAsync(InferenceRun run, DateTime start, DateTime tau, Action<string> log, CancellationToken ct)
+        {
+            var devices = await db.Set<Device>().AsNoTracking().Where(d => d.IsMonitored)
+                .Select(d => new { d.Id, d.ExternalId }).OrderBy(d => d.Id).ToListAsync(ct);
+            log($"{devices.Count} thiết bị đang giám sát");
+
+            long totalLogs = 0, totalUnk = 0;
+            int predicted = 0, missing = 0;
+
+            var mongo = UseMongo;
+            var mongoWindows = mongo ? await store.ReadWindowsAsync(start, tau, ct) : null;
+            if (mongo) log($"Đọc cửa sổ từ MongoDB: {mongoWindows!.Count} thiết bị có log trong ({start:HH:mm}, {tau:HH:mm}] UTC");
+
+            foreach (var chunk in devices.Chunk(DeviceChunk))
+            {
+                ct.ThrowIfCancellationRequested();
+                var ids = chunk.Select(d => d.Id).ToList();
+
+                Dictionary<long, (int[] Tokens, int TokenCount)> latestByDevice;
+                if (mongo)
+                {
+                    latestByDevice = chunk.Where(d => mongoWindows!.ContainsKey(d.Id))
+                        .ToDictionary(d => d.Id, d => (mongoWindows![d.Id], mongoWindows[d.Id].Length));
+
+                    // Lưu bản sao cửa sổ vào LogWindows để tra cứu/RCA về sau (bỏ qua cửa sổ đã có)
+                    var have = await db.Set<LogWindow>().Where(w => w.WindowEndUtc == tau && ids.Contains(w.DeviceId))
+                        .Select(w => w.DeviceId).ToListAsync(ct);
+                    foreach (var (devId, win) in latestByDevice.Where(kv => !have.Contains(kv.Key)))
+                        db.Add(Stamp(new LogWindow { DeviceId = devId, WindowStartUtc = start, WindowEndUtc = tau, Tokens = win.Tokens, TokenCount = win.TokenCount }));
+                }
+                else
+                {
+                    var windows = await db.Set<LogWindow>().AsNoTracking()
+                        .Where(w => w.WindowEndUtc > start && w.WindowEndUtc <= tau && ids.Contains(w.DeviceId))
+                        .Select(w => new { w.DeviceId, w.WindowEndUtc, w.Tokens, w.TokenCount })
+                        .ToListAsync(ct);
+                    latestByDevice = windows.GroupBy(w => w.DeviceId)
+                        .ToDictionary(g => g.Key, g => { var w = g.OrderByDescending(x => x.WindowEndUtc).First(); return (w.Tokens, w.TokenCount); });
+                }
+
+                var inputs = new List<(long DeviceId, int[] Tokens, int[] DeviceIds)>();
+                foreach (var d in chunk)
+                {
+                    if (!latestByDevice.TryGetValue(d.Id, out var w) || w.Tokens.Length == 0)
+                    {
+                        missing++;
+                        db.Add(Stamp(new DeviceQuality { RunId = run.Id, DeviceId = d.Id, LogCount = 0, UnkRate = 0, Status = DeviceQualityStatus.MissingLog }));
+                        continue;
+                    }
+
+                    var tokens = opt.MaxTokens > 0 && w.Tokens.Length > opt.MaxTokens
+                        ? w.Tokens[^opt.MaxTokens..]
+                        : w.Tokens;
+
+                    var unk = opt.UnkConceptId >= 0 ? tokens.Count(t => t == opt.UnkConceptId) : 0;
+                    var unkRate = (double)unk / tokens.Length;
+                    totalLogs += w.TokenCount;
+                    totalUnk += unk;
+                    db.Add(Stamp(new DeviceQuality
+                    {
+                        RunId = run.Id,
+                        DeviceId = d.Id,
+                        LogCount = w.TokenCount,
+                        UnkRate = unkRate,
+                        Status = unkRate > HighUnkRate ? DeviceQualityStatus.HighUnk : DeviceQualityStatus.Ok
+                    }));
+
+                    inputs.Add((d.Id, tokens, Enumerable.Repeat(d.ExternalId, tokens.Length).ToArray()));
+                }
+
+                // AI server không nhận mặt nạ đệm: chỉ gộp các chuỗi cùng độ dài vào một lần gọi
+                foreach (var sameLength in inputs.GroupBy(i => i.Tokens.Length))
+                {
+                    foreach (var batch in sameLength.Chunk(opt.BatchSize))
+                    {
+                        var logits = await ai.ForwardAsync(
+                            batch.Select(b => new AiForwardItem(b.Tokens, b.DeviceIds)).ToList(), ct);
+
+                        for (int i = 0; i < batch.Length; i++)
+                        {
+                            var p = SoftmaxPositive(logits[i]);
+                            db.Add(Stamp(new Prediction
+                            {
+                                RunId = run.Id,
+                                DeviceId = batch[i].DeviceId,
+                                PArt = p,
+                                PLgbm = null,
+                                PCombined = p
+                            }));
+                            predicted++;
+                        }
+                    }
+                }
+
+                await db.SaveChangesAsync(ct);
+                db.ChangeTracker.Clear(); // giữ bộ nhớ thấp khi có nhiều thiết bị
+                log($"Đã xử lý {Math.Min(devices.Count, (predicted + missing))}/{devices.Count} thiết bị");
+            }
+
+            var alerts = await ApplyAlertPolicyAsync(run.Id, ct);
+
+            // Ghi kết quả vào log: các thiết bị có xác suất cao nhất (cảnh báo luôn nằm đầu danh sách)
+            var top = await (from p in db.Set<Prediction>().AsNoTracking()
+                             join d in db.Set<Device>().AsNoTracking() on p.DeviceId equals d.Id
+                             where p.RunId == run.Id
+                             orderby p.PCombined descending
+                             select new { d.Hostname, d.Ip, p.PCombined, p.IsAlert })
+                            .Take(Math.Max(10, alerts)).ToListAsync(ct);
+            if (top.Count > 0)
+            {
+                log($"Kết quả suy luận (xác suất sự cố cao nhất, {alerts} cảnh báo):");
+                foreach (var t in top)
+                    log($"  {(t.IsAlert ? "[CẢNH BÁO]" : "[bình thường]")} {t.Hostname} ({t.Ip}): {t.PCombined:P2}");
+            }
+
+            db.Add(Stamp(new RunQuality
+            {
+                RunId = run.Id,
+                TotalLogs = totalLogs,
+                UnkRate = totalLogs > 0 ? (double)totalUnk / totalLogs : 0,
+                Psi = null // cần phân phối tham chiếu của tập huấn luyện, chưa có
+            }));
+
+            var finished = DateTime.UtcNow;
+            await db.Set<InferenceRun>().Where(r => r.Id == run.Id).ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.Status, InferenceRunStatus.Done)
+                .SetProperty(r => r.FinishedAtUtc, finished)
+                .SetProperty(r => r.LastModifiedAt, finished), ct);
+            await db.SaveChangesAsync(ct);
+
+            log($"Hoàn tất: {predicted} dự báo, {alerts} cảnh báo, {missing} thiết bị mất log");
+            return new InferenceRunResultDto(run.GuidId, tau, false, devices.Count, predicted, alerts, missing);
+        }
+
+        private async Task<int> ApplyAlertPolicyAsync(long runId, CancellationToken ct)
+        {
+            var policy = await db.Set<AlertPolicy>().AsNoTracking().OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
+            var mode = policy?.Mode ?? AlertMode.Threshold;
+            var value = policy?.Value ?? AlertPolicyService.DefaultThreshold;
+
+            var preds = db.Set<Prediction>().Where(p => p.RunId == runId);
+            if (mode == AlertMode.Threshold)
+            {
+                return await preds.Where(p => p.PCombined >= value)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsAlert, true), ct);
+            }
+
+            var n = (int)Math.Max(1, value);
+            var topIds = await preds.OrderByDescending(p => p.PCombined).Take(n).Select(p => p.Id).ToListAsync(ct);
+            return await preds.Where(p => topIds.Contains(p.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsAlert, true), ct);
+        }
+
+        /// <summary>Xác suất lớp 1 (có sự cố) từ logits hai lớp</summary>
+        internal static double SoftmaxPositive(double[] logits)
+        {
+            if (logits.Length < 2) throw new InvalidOperationException("Logits phải có ít nhất 2 phần tử");
+            var max = Math.Max(logits[0], logits[1]);
+            var e0 = Math.Exp(logits[0] - max);
+            var e1 = Math.Exp(logits[1] - max);
+            return e1 / (e0 + e1);
+        }
+
+        private static DateTime AsUtc(DateTime d) => d.Kind switch
+        {
+            DateTimeKind.Utc => d,
+            DateTimeKind.Local => d.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(d, DateTimeKind.Utc)
+        };
+
+        /// <summary>DbContext thô (JobRunner) không có interceptor audit nên phải tự gán các trường nền</summary>
+        private static T Stamp<T>(T e) where T : BaseEntity
+        {
+            var now = DateTime.UtcNow;
+            e.GuidId = Guid.NewGuid();
+            e.CreatedAt = now;
+            e.LastModifiedAt = now;
+            e.CreatedBy = "system";
+            e.LastModifiedBy = "system";
+            return e;
+        }
+    }
+}

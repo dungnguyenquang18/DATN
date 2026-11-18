@@ -1,8 +1,8 @@
-# Chạy trên server test. Cần file .env cùng thư mục (xem ../.env.example).
-# Postgres, Redis, RabbitMQ, MinIO dùng dịch vụ có sẵn, khai báo trong .env.
+# Chạy trên VPS qua run.sh. IMAGE_TAG do run.sh truyền vào; cấu hình khác nằm trong .env cùng thư mục.
 services:
   app:
-    image: ${APP_IMAGE}
+    image: art-be-app:${IMAGE_TAG:?thiếu IMAGE_TAG}
+    container_name: art-be-app
     restart: unless-stopped
     env_file: .env
     environment:
@@ -16,7 +16,8 @@ services:
       - ./data/app-logs:/app/logs
 
   runner:
-    image: ${RUNNER_IMAGE}
+    image: art-be-runner:${IMAGE_TAG:?thiếu IMAGE_TAG}
+    container_name: art-be-runner
     restart: unless-stopped
     env_file: .env
     environment:
@@ -24,5 +25,3 @@ services:
     volumes:
       - ./data/job-logs:/data/job-logs
       - ./data/runner-logs:/app/logs
-    depends_on:
-      - app

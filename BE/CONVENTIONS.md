@@ -26,7 +26,7 @@ BL/<Name>Context/
   Services/    interface (I<Name>Service) ; Impl/ cho cài đặt chỉ cần BL+DL
   Utils/       hằng số, khóa cấu hình
 ```
-Context hiện có: Identity, Job, System, Resource.
+Context hiện có: Identity, Job, System, Resource, Device, Model, Inference (ba context cuối: xem `docs/DB-DESIGN.md`).
 
 ## Đặt tên
 - Interface `I<Name>Service`, cài đặt `<Name>Service`. Request `<Action><Name>Request`. DTO `<Name>Dto`.
@@ -37,7 +37,7 @@ Context hiện có: Identity, Job, System, Resource.
 
 ## Thêm một tính năng mới
 1. **Entity** trong `BL/<Ctx>/Entities` + config EF trong `DL` + migration:
-   `dotnet ef migrations add <Ten> -p ART.BE.DL -s ART.BE.App`.
+   `dotnet ef migrations add <Ten> -p ART.BE.DL -s ART.BE.DL`.
 2. **Request/DTO** trong `BL/<Ctx>`.
 3. **Interface** `I<Name>Service` trong `BL/<Ctx>/Services`; cài đặt ở `BL/.../Impl` (nếu chỉ cần DB) hoặc `IL/<Name>` (nếu cần Redis/HTTP/…); đăng ký trong `BL/DI.cs` hoặc `IL/DI.cs`.
 4. **Controller** mỏng trong `App/Controllers/Api`, chỉ gọi service. Action mới tự được quét vào bảng quyền (mã `{Controller}.{Action}`); mặc định chỉ Admin.

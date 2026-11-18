@@ -21,6 +21,9 @@ namespace ART.BE.BL
             services.AddScoped(typeof(ICRUDService<>), typeof(CRUDService<>));
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ISettingService, SettingService>();
+            services.AddScoped<DeviceContext.Services.IDeviceService, DeviceContext.Services.Impl.DeviceService>();
+            services.AddScoped<ModelContext.Services.IModelVersionService, ModelContext.Services.Impl.ModelVersionService>();
+            services.AddScoped<InferenceContext.Services.IAlertPolicyService, InferenceContext.Services.Impl.AlertPolicyService>();
             services.AddScoped<JobContext.Services.IJobRunnerHostService, ART.BE.BL.JobContext.Services.Impl.JobRunnerHostService>();
 
             return services;

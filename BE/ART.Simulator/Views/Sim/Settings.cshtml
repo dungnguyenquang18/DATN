@@ -1,0 +1,10 @@
+@model ART.Simulator.Models.SimConfig
+<form method="post" asp-action="Settings">
+    <p>URL của BE<br /><input type="text" name="backendUrl" value="@Model.BackendUrl" /></p>
+    <p>Tài khoản admin BE (để tạo thiết bị và cấp khóa)<br /><input type="text" name="adminAccount" value="@Model.AdminAccount" /></p>
+    <p>Mật khẩu admin (để trống = giữ nguyên)<br /><input type="password" name="adminPassword" autocomplete="off" /></p>
+    <p>File dữ liệu phát lại<br /><input type="text" name="dataFile" value="@Model.DataFile" /></p>
+    <p>Chu kỳ gửi (giây)<br /><input type="number" name="sendIntervalSeconds" value="@Model.SendIntervalSeconds" min="1" max="300" /></p>
+    <button>Lưu</button>
+</form>
+<p>Mật khẩu admin lưu dạng chữ thường trong <code>data/config.json</code> (chỉ dùng cho môi trường dev, thư mục này đã nằm trong .gitignore).</p>

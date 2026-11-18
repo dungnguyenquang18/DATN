@@ -1,0 +1,37 @@
+@model ART.Simulator.Controllers.SimController.IndexVm
+<p>
+    Trạng thái phát: @if (Model.Config.Running) { <b class="ok">ĐANG PHÁT</b> } else { <b class="bad">TẠM DỪNG</b> }
+    <form class="inline" method="post" asp-action="Toggle"><button>@(Model.Config.Running ? "Tạm dừng" : "Bắt đầu phát")</button></form>
+    &nbsp; Gửi mỗi @Model.Config.SendIntervalSeconds giây tới <code>@Model.Config.BackendUrl</code>
+</p>
+<p>BE: <code>@Model.Health</code></p>
+<p>
+    Dữ liệu: @if (Model.Data != null) { <span class="ok">@Model.Config.DataFile - @Model.Data.Devices.Count thiết bị, @Model.Data.Devices.Sum(d => d.Chunks.Count) đoạn, @Model.Data.Devices.Sum(d => d.IncidentChunks) đoạn sự cố</span> }
+    else { <span class="bad">@Model.DataError</span> }
+</p>
+
+<table>
+    <tr><th>IP</th><th>Mã nguồn</th><th>Bật</th><th>Đoạn tiếp theo</th><th>Sự cố trong dữ liệu</th><th>Đã gửi</th><th>Lỗi</th><th>Lần gửi cuối</th><th>Trạng thái</th><th>Thao tác</th></tr>
+    @foreach (var d in Model.Devices)
+    {
+        var src = Model.Data?.Devices.FirstOrDefault(x => x.Ext == d.Ext);
+        var next = src != null && src.Chunks.Count > 0 ? src.Chunks[Math.Min(d.Cursor, src.Chunks.Count - 1)] : null;
+        <tr>
+            <td>@d.Ip</td><td>@d.Ext</td>
+            <td>@(d.Enabled ? "có" : "không")</td>
+            <td>@(src == null ? "-" : $"{d.Cursor}/{src.Chunks.Count}")@(next?.Y == 1 ? " (SỰ CỐ)" : "")</td>
+            <td>@(src == null ? "-" : src.IncidentChunks.ToString())</td>
+            <td>@d.Sent</td><td>@d.Failed</td>
+            <td>@(d.LastSentUtc?.ToLocalTime().ToString("HH:mm:ss") ?? "-")</td>
+            <td style="max-width:360px;word-break:break-all">@d.LastStatus</td>
+            <td>
+                @foreach (var a in new[] { (d.Enabled ? "disable" : "enable", d.Enabled ? "Tắt" : "Bật"), ("incident", "Tới sự cố"), ("reset", "Về đầu"), ("remove", "Gỡ") })
+                {
+                    <form class="inline" method="post" asp-action="DeviceAction"><input type="hidden" name="id" value="@d.Id" /><input type="hidden" name="act" value="@a.Item1" /><button>@a.Item2</button></form>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Devices.Count == 0) { <tr><td colspan="10">Chưa có thiết bị nào. Vào "Thêm thiết bị".</td></tr> }
+</table>
+<script>setTimeout(() => location.reload(), 10000);</script>

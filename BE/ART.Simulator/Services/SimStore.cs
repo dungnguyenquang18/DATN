@@ -1,0 +1,72 @@
+using System.IO.Compression;
+using System.Text.Json;
+using ART.Simulator.Models;
+
+namespace ART.Simulator.Services
+{
+    /// <summary>
+    /// Trạng thái dùng chung: cấu hình, danh sách thiết bị demo (lưu file JSON) và dữ liệu phát lại (nạp vào bộ nhớ).
+    /// Mọi thay đổi đi qua lock để controller và worker không giẫm nhau.
+    /// </summary>
+    public sealed class SimStore
+    {
+        private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
+        private readonly object _lock = new();
+        private readonly string _dir;
+        private SimData? _data;
+        private string? _loadedFile;
+        private DateTime _lastSave = DateTime.MinValue;
+
+        public SimConfig Config { get; private set; } = new();
+        public List<SimDevice> Devices { get; private set; } = new();
+        public object Lock => _lock;
+
+        public SimStore(IHostEnvironment env)
+        {
+            _dir = Path.Combine(env.ContentRootPath, "data");
+            Directory.CreateDirectory(_dir);
+            Config = Read<SimConfig>("config.json") ?? new SimConfig();
+            Devices = Read<List<SimDevice>>("devices.json") ?? new List<SimDevice>();
+        }
+
+        private T? Read<T>(string name)
+        {
+            var p = Path.Combine(_dir, name);
+            if (!File.Exists(p)) return default;
+            try { return JsonSerializer.Deserialize<T>(File.ReadAllText(p)); } catch { return default; }
+        }
+
+        public void SaveConfig() { lock (_lock) File.WriteAllText(Path.Combine(_dir, "config.json"), JsonSerializer.Serialize(Config, Json)); }
+
+        /// <summary>Lưu danh sách thiết bị; force=false thì chỉ lưu tối đa mỗi 5 giây (con trỏ/bộ đếm đổi liên tục).</summary>
+        public void SaveDevices(bool force = true)
+        {
+            lock (_lock)
+            {
+                if (!force && DateTime.UtcNow - _lastSave < TimeSpan.FromSeconds(5)) return;
+                _lastSave = DateTime.UtcNow;
+                File.WriteAllText(Path.Combine(_dir, "devices.json"), JsonSerializer.Serialize(Devices, Json));
+            }
+        }
+
+        /// <summary>Dữ liệu phát lại; nạp lại khi đổi tên file. Null nếu file chưa có.</summary>
+        public SimData? GetData(out string? error)
+        {
+            error = null;
+            lock (_lock)
+            {
+                var path = Path.IsPathRooted(Config.DataFile) ? Config.DataFile : Path.Combine(Path.GetDirectoryName(_dir)!, Config.DataFile);
+                if (_data != null && _loadedFile == path) return _data;
+                if (!File.Exists(path)) { error = $"Không thấy file dữ liệu: {path}"; return null; }
+                try
+                {
+                    using var gz = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
+                    _data = JsonSerializer.Deserialize<SimData>(gz);
+                    _loadedFile = path;
+                    return _data;
+                }
+                catch (Exception ex) { error = "Không đọc được file dữ liệu: " + ex.Message; return null; }
+            }
+        }
+    }
+}

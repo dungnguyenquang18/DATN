@@ -9,6 +9,9 @@ namespace ART.BE.BL.IdentityContext.Enums
 
         [Description("Người dùng")]
         User,
+
+        [Description("Kỹ sư NOC")]
+        Noc,
     }
 
     public static class RoleNameExtensions
@@ -19,6 +22,7 @@ namespace ART.BE.BL.IdentityContext.Enums
             {
                 RoleName.Admin => "Quản trị viên",
                 RoleName.User => "Người dùng",
+                RoleName.Noc => "Kỹ sư NOC",
                 _ => roleName.ToString()
             };
         }
