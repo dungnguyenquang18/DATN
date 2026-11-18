@@ -1,3 +1,4 @@
+using ART.BE.BL.InferenceContext.DTOs;
 using ART.BE.BL.InferenceContext.Services;
 using ART.BE.BL.JobContext.Worker;
 using ART.BE.IL.BackgroundJob.Worker;
@@ -6,7 +7,7 @@ using System.Text.Json;
 
 namespace ART.BE.JobRunner.Workers
 {
-    public class InferenceWorker(IInferenceService inference) : IWorker
+    public class InferenceWorker(IInferenceService inference, IMonitorPublisher monitor) : IWorker
     {
         public string Name => nameof(InferenceWorker);
         public string DisplayName => "Suy luận dự báo sự cố";
@@ -25,7 +26,17 @@ namespace ART.BE.JobRunner.Workers
                 ? $"Bắt đầu chu kỳ suy luận, cửa sổ kết thúc {windowEnd:O}"
                 : "Bắt đầu chu kỳ suy luận, dùng cửa sổ log mới nhất");
 
-            var result = await inference.RunCycleAsync(windowEnd, context.Reporter.Log, ct);
+            InferenceRunResultDto result;
+            try
+            {
+                result = await inference.RunCycleAsync(windowEnd, context.Reporter.Log, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                await monitor.PublishFailedAsync(windowEnd, ex.Message);
+                throw;
+            }
+            if (!result.Skipped) await monitor.PublishRunAsync(result);
 
             await context.Reporter.ReportAsync(
                 result.Skipped ? "Chu kỳ đã hoàn thành trước đó" : $"Xong: {result.Predicted} dự báo, {result.Alerts} cảnh báo",

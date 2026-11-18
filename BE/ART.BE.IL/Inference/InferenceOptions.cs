@@ -19,8 +19,16 @@ namespace ART.BE.IL.Inference
         /// <summary>Độ dài cửa sổ log (phút)</summary>
         public int WindowMinutes { get; init; } = 15;
 
+        /// <summary>Số mã khái niệm của từ điển mô hình (kể cả token đặc biệt). Concept >= giá trị này được đổi về [UNK]. 0 = không kiểm tra.</summary>
+        public int VocabSize { get; init; }
+
+        /// <summary>Nguồn cửa sổ log: "auto" (MongoDB nếu đã cấu hình), "mongo" hoặc "postgres" (bảng LogWindows).</summary>
+        public string Source { get; init; } = "auto";
+
         public static InferenceOptions FromEnvironment() => new()
         {
+            VocabSize = Int("AI_VOCAB_SIZE", 0, 0),
+            Source = Env("INFERENCE_SOURCE") is { Length: > 0 } s ? s : "auto",
             BaseUrl = Env("AI_SERVER_URL") ?? string.Empty,
             ApiKey = Env("AI_SERVER_API_KEY") ?? string.Empty,
             TimeoutSeconds = Int("AI_SERVER_TIMEOUT_SECONDS", 60, 1),

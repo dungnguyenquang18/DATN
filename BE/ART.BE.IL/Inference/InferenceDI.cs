@@ -1,4 +1,7 @@
+using ART.BE.BL.DeviceContext.Services;
 using ART.BE.BL.InferenceContext.Services;
+using ART.BE.IL.Devices;
+using ART.BE.IL.Ingest;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -14,6 +17,10 @@ namespace ART.BE.IL.Inference
             services.TryAddScoped<IInferenceService, InferenceService>();
             services.TryAddScoped<IPredictionQueryService, PredictionQueryService>();
             services.TryAddScoped<IDemoReplayService, DemoReplayService>();
+            services.TryAddScoped<IDeviceApiKeyService, DeviceApiKeyService>();
+            services.TryAddScoped<IMonitorPublisher, MonitorEventPublisher>();
+            services.TryAddSingleton(_ => MongoOptions.FromEnvironment());
+            services.TryAddSingleton<ILogEventStore, MongoLogEventStore>();
             return services;
         }
     }

@@ -1,3 +1,4 @@
+using ART.BE.BL.DeviceContext.Services;
 using ART.BE.BL.DeviceContext.Entities;
 using ART.BE.BL.InferenceContext.DTOs;
 using ART.BE.BL.InferenceContext.Entities;
@@ -16,10 +17,13 @@ namespace ART.BE.IL.Inference
     /// gọi AI server, ghi dự báo, áp chính sách cảnh báo và ghi chỉ số chất lượng dữ liệu.
     /// Khoá duy nhất là τ (InferenceRun.WindowEndUtc) nên chạy lại cùng cửa sổ không tạo bản ghi trùng.
     /// </summary>
-    public sealed class InferenceService(AppDbContext db, IAiInferenceClient ai, InferenceOptions opt) : IInferenceService
+    public sealed class InferenceService(AppDbContext db, IAiInferenceClient ai, InferenceOptions opt, ILogEventStore store) : IInferenceService
     {
         private const int DeviceChunk = 50;
         private const double HighUnkRate = 0.2;
+
+        /// <summary>Đọc cửa sổ từ MongoDB (luồng realtime) khi đã cấu hình; ngược lại đọc bảng LogWindows (dữ liệu nạp từ dataset).</summary>
+        private bool UseMongo => store.IsConfigured && !string.Equals(opt.Source, "postgres", StringComparison.OrdinalIgnoreCase);
 
         public async Task<InferenceRunResultDto> RunCycleAsync(DateTime? windowEndUtc, Action<string>? log, CancellationToken ct)
         {
@@ -32,6 +36,12 @@ namespace ART.BE.IL.Inference
             if (windowEndUtc.HasValue)
             {
                 tau = AsUtc(windowEndUtc.Value);
+            }
+            else if (UseMongo)
+            {
+                // Luồng realtime: cửa sổ kết thúc ở mốc 5 phút gần nhất (cron chạy lệch sau mốc 1 phút để dữ liệu kịp về)
+                var n = DateTime.UtcNow;
+                tau = new DateTime(n.Ticks - n.Ticks % TimeSpan.FromMinutes(5).Ticks, DateTimeKind.Utc);
             }
             else
             {
@@ -104,17 +114,36 @@ namespace ART.BE.IL.Inference
             long totalLogs = 0, totalUnk = 0;
             int predicted = 0, missing = 0;
 
+            var mongo = UseMongo;
+            var mongoWindows = mongo ? await store.ReadWindowsAsync(start, tau, ct) : null;
+            if (mongo) log($"Đọc cửa sổ từ MongoDB: {mongoWindows!.Count} thiết bị có log trong ({start:HH:mm}, {tau:HH:mm}] UTC");
+
             foreach (var chunk in devices.Chunk(DeviceChunk))
             {
                 ct.ThrowIfCancellationRequested();
                 var ids = chunk.Select(d => d.Id).ToList();
 
-                var windows = await db.Set<LogWindow>().AsNoTracking()
-                    .Where(w => w.WindowEndUtc > start && w.WindowEndUtc <= tau && ids.Contains(w.DeviceId))
-                    .Select(w => new { w.DeviceId, w.WindowEndUtc, w.Tokens, w.TokenCount })
-                    .ToListAsync(ct);
-                var latestByDevice = windows.GroupBy(w => w.DeviceId)
-                    .ToDictionary(g => g.Key, g => g.OrderByDescending(w => w.WindowEndUtc).First());
+                Dictionary<long, (int[] Tokens, int TokenCount)> latestByDevice;
+                if (mongo)
+                {
+                    latestByDevice = chunk.Where(d => mongoWindows!.ContainsKey(d.Id))
+                        .ToDictionary(d => d.Id, d => (mongoWindows![d.Id], mongoWindows[d.Id].Length));
+
+                    // Lưu bản sao cửa sổ vào LogWindows để tra cứu/RCA về sau (bỏ qua cửa sổ đã có)
+                    var have = await db.Set<LogWindow>().Where(w => w.WindowEndUtc == tau && ids.Contains(w.DeviceId))
+                        .Select(w => w.DeviceId).ToListAsync(ct);
+                    foreach (var (devId, win) in latestByDevice.Where(kv => !have.Contains(kv.Key)))
+                        db.Add(Stamp(new LogWindow { DeviceId = devId, WindowStartUtc = start, WindowEndUtc = tau, Tokens = win.Tokens, TokenCount = win.TokenCount }));
+                }
+                else
+                {
+                    var windows = await db.Set<LogWindow>().AsNoTracking()
+                        .Where(w => w.WindowEndUtc > start && w.WindowEndUtc <= tau && ids.Contains(w.DeviceId))
+                        .Select(w => new { w.DeviceId, w.WindowEndUtc, w.Tokens, w.TokenCount })
+                        .ToListAsync(ct);
+                    latestByDevice = windows.GroupBy(w => w.DeviceId)
+                        .ToDictionary(g => g.Key, g => { var w = g.OrderByDescending(x => x.WindowEndUtc).First(); return (w.Tokens, w.TokenCount); });
+                }
 
                 var inputs = new List<(long DeviceId, int[] Tokens, int[] DeviceIds)>();
                 foreach (var d in chunk)
