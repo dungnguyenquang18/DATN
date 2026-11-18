@@ -7,7 +7,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 TAG="${1:?Cách dùng: ./run.sh <image-tag>}"
-COMPOSE="docker compose -f docker-compose.test.yml"
+# -p cố định tên project để không đụng container/project khác trên VPS
+COMPOSE="docker compose -p art-be-test -f docker-compose.test.yml"
 APP_IMG=art-be-app
 RUNNER_IMG=art-be-runner
 
@@ -30,7 +31,7 @@ load_image() {            # $1 = tên image
 
 start() {                 # $1 = tag
   export IMAGE_TAG="$1"
-  $COMPOSE up -d --remove-orphans
+  $COMPOSE up -d
 }
 
 wait_healthy() {
