@@ -12,7 +12,7 @@ APP_IMG=art-be-app
 RUNNER_IMG=art-be-runner
 
 [ -f .env ] || { echo "Thiếu file .env trong $(pwd) (xem BE/.env.example)"; exit 1; }
-mkdir -p data/uploads data/job-logs data/app-logs data/runner-logs data/mongo
+mkdir -p data/uploads data/job-logs data/app-logs data/runner-logs
 
 APP_PORT="$(grep -E '^APP_PORT=' .env | tail -n1 | cut -d= -f2- || true)"
 APP_PORT="${APP_PORT:-8080}"

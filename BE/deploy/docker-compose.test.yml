@@ -5,8 +5,6 @@ services:
     container_name: art-be-app
     restart: unless-stopped
     env_file: .env
-    depends_on:
-      - mongo
     environment:
       ASPNETCORE_URLS: http://+:8080
       JOB_LOG_DIR: /data/job-logs
@@ -22,21 +20,8 @@ services:
     container_name: art-be-runner
     restart: unless-stopped
     env_file: .env
-    depends_on:
-      - mongo
     environment:
       JOB_LOG_DIR: /data/job-logs
     volumes:
       - ./data/job-logs:/data/job-logs
       - ./data/runner-logs:/app/logs
-
-  # MongoDB lưu log đã xử lý. Không publish cổng; app/runner truy cập qua mạng compose (host: mongo).
-  mongo:
-    image: mongo:7
-    container_name: art-mongo
-    restart: unless-stopped
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?thiếu MONGO_ROOT_USER trong .env}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?thiếu MONGO_ROOT_PASSWORD trong .env}
-    volumes:
-      - ./data/mongo:/data/db
