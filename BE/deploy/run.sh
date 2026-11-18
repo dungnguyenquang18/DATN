@@ -57,24 +57,27 @@ start() {                 # $1 = tag
 
 wait_healthy() {
   if [ "$ROLE" = "app" ]; then
-    echo ">> Chờ http://localhost:${APP_PORT}/health ..."
+    echo ">> Chờ http://127.0.0.1:${APP_PORT}/health ..."
     for _ in $(seq 1 40); do
       # 200 = Healthy hoặc Degraded (AI server tạm tắt vẫn tính là chạy được); 503 = DB/Redis lỗi
-      if curl -fsS -m 5 "http://localhost:${APP_PORT}/health" >/dev/null 2>&1; then return 0; fi
+      if LAST_ERR="$(curl -fsS -m 5 "http://127.0.0.1:${APP_PORT}/health" 2>&1 >/dev/null)"; then return 0; fi
       sleep 3
     done
+    echo "!! curl cuối: ${LAST_ERR:-không có}"
     return 1
   fi
   # worker: simulator trả trang chủ và runner đang chạy ổn định (không bị restart liên tục)
-  echo ">> Chờ simulator http://localhost:${SIM_PORT}/healthz và runner ..."
+  echo ">> Chờ simulator http://127.0.0.1:${SIM_PORT}/healthz và runner ..."
   for _ in $(seq 1 40); do
-    if curl -fsS -m 5 "http://localhost:${SIM_PORT}/healthz" >/dev/null 2>&1; then
+    if LAST_ERR="$(curl -fsS -m 5 "http://127.0.0.1:${SIM_PORT}/healthz" 2>&1 >/dev/null)"; then
       sleep 10
       if [ "$(docker inspect -f '{{.State.Status}}' art-be-runner 2>/dev/null)" = "running" ] && \
          [ "$(docker inspect -f '{{.State.Status}}' art-be-sim 2>/dev/null)" = "running" ]; then return 0; fi
     fi
     sleep 3
   done
+  echo "!! curl cuối: ${LAST_ERR:-không có}"
+  echo "!! trạng thái: runner=$(docker inspect -f '{{.State.Status}}' art-be-runner 2>&1) sim=$(docker inspect -f '{{.State.Status}}' art-be-sim 2>&1) cổng=$(docker port art-be-sim 2>&1 | tr -s '[:space:]' ' ') SIM_PORT=${SIM_PORT}"
   return 1
 }
 
