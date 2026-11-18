@@ -15,11 +15,13 @@ case "$ROLE" in
   app)
     PROJECT=art-be-test;   FILE=docker-compose.test.yml
     IMGS="art-be-app"
+    CONTAINERS="art-be-app"
     DIRS="data/uploads data/job-logs data/app-logs"
     SUFFIX="" ;;
   worker)
     PROJECT=art-be-worker; FILE=docker-compose.worker.yml
     IMGS="art-be-runner art-be-sim"
+    CONTAINERS="art-be-runner art-be-sim"
     DIRS="data/job-logs data/runner-logs data/simulator"
     SUFFIX=".worker" ;;
   *) echo "Vai trò không hợp lệ: $ROLE (app|worker)"; exit 1 ;;
@@ -76,6 +78,16 @@ wait_healthy() {
   return 1
 }
 
+# An toàn: nếu đã có container trùng tên nhưng thuộc project khác thì dừng hẳn, KHÔNG đụng vào nó
+for c in $CONTAINERS; do
+  owner="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$c" 2>/dev/null || true)"
+  if docker inspect "$c" >/dev/null 2>&1 && [ "$owner" != "$PROJECT" ]; then
+    echo "Container '$c' đã tồn tại nhưng thuộc project '${owner:-(không phải compose)}' (cần '$PROJECT')."
+    echo "Script không tự dừng/xóa nó. Tự xử lý rồi chạy lại, ví dụ: docker rm -f $c  (chỉ khi chắc chắn đó là container ART cũ)"
+    exit 1
+  fi
+done
+
 for img in $IMGS; do load_image "$img"; done
 start "$TAG"
 
@@ -87,7 +99,6 @@ if wait_healthy; then
   for img in $IMGS; do
     docker images "$img" --format '{{.Tag}}' | grep -Ev "^(${KEEP})$" | xargs -r -I{} docker rmi "$img:{}" || true
   done
-  docker image prune -f >/dev/null || true
   echo "BUILD SUCCESS - đã triển khai $ROLE tag $TAG"
   exit 0
 fi
