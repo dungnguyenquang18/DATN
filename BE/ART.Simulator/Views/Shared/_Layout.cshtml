@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>ART Simulator</title>
+    <style>
+        body { font-family: sans-serif; font-size: 14px; margin: 16px; }
+        table { border-collapse: collapse; margin: 8px 0; }
+        th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; vertical-align: top; }
+        th { background: #eee; }
+        nav a { margin-right: 14px; }
+        .ok { color: #2b8a3e; } .bad { color: #c92a2a; } .msg { background: #fff3bf; padding: 6px 10px; margin: 8px 0; }
+        form.inline { display: inline; } input[type=text], input[type=password], input[type=number] { width: 320px; }
+    </style>
+</head>
+<body>
+    <nav><b>ART Simulator</b> &nbsp;
+        <a asp-action="Index">Thiết bị</a><a asp-action="Add">Thêm thiết bị</a><a asp-action="Settings">Cấu hình</a></nav>
+    <hr />
+    @if (ViewBag.Message is string m && m.Length > 0) { <div class="msg">@m</div> }
+    @RenderBody()
+</body>
+</html>
