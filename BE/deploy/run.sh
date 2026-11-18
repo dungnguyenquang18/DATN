@@ -66,9 +66,9 @@ wait_healthy() {
     return 1
   fi
   # worker: simulator trả trang chủ và runner đang chạy ổn định (không bị restart liên tục)
-  echo ">> Chờ simulator http://localhost:${SIM_PORT}/ và runner ..."
+  echo ">> Chờ simulator http://localhost:${SIM_PORT}/healthz và runner ..."
   for _ in $(seq 1 40); do
-    if curl -fsS -m 5 "http://localhost:${SIM_PORT}/" >/dev/null 2>&1; then
+    if curl -fsS -m 5 "http://localhost:${SIM_PORT}/healthz" >/dev/null 2>&1; then
       sleep 10
       if [ "$(docker inspect -f '{{.State.Status}}' art-be-runner 2>/dev/null)" = "running" ] && \
          [ "$(docker inspect -f '{{.State.Status}}' art-be-sim 2>/dev/null)" = "running" ]; then return 0; fi
