@@ -29,6 +29,8 @@ namespace ART.BE.IL.Ingest
         private readonly SemaphoreSlim _init = new(1, 1);
         private IMongoCollection<BsonDocument>? _col;
 
+        private readonly Lazy<MongoClient> _client = new(() => new MongoClient(opt.Connection), LazyThreadSafetyMode.PublicationOnly);
+
         public bool IsConfigured => !string.IsNullOrWhiteSpace(opt.Connection);
 
         private async Task<IMongoCollection<BsonDocument>> GetAsync(CancellationToken ct)
@@ -39,7 +41,7 @@ namespace ART.BE.IL.Ingest
             try
             {
                 if (_col != null) return _col;
-                var col = new MongoClient(opt.Connection).GetDatabase(opt.Database).GetCollection<BsonDocument>(Collection);
+                var col = _client.Value.GetDatabase(opt.Database).GetCollection<BsonDocument>(Collection);
                 await col.Indexes.CreateManyAsync(new[]
                 {
                     new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("d").Ascending("t")),
@@ -85,6 +87,28 @@ namespace ART.BE.IL.Ingest
                 }
             }
             return map.ToDictionary(kv => kv.Key, kv => kv.Value.ToArray());
+        }
+
+        public async Task<IReadOnlyList<LogEvent>> ReadDeviceEventsAsync(long deviceId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken ct = default)
+        {
+            var col = await GetAsync(ct);
+            var f = Builders<BsonDocument>.Filter;
+            var filter = f.Eq("d", deviceId)
+                & f.Gte("t", DateTime.SpecifyKind(fromUtc, DateTimeKind.Utc))
+                & f.Lte("t", DateTime.SpecifyKind(toUtc, DateTimeKind.Utc));
+            var docs = await col.Find(filter)
+                .Sort(Builders<BsonDocument>.Sort.Descending("t").Descending("_id"))
+                .Limit(limit)
+                .Project(Builders<BsonDocument>.Projection.Include("t").Include("c").Exclude("_id"))
+                .ToListAsync(ct);
+            return docs.Select(d => new LogEvent(d["t"].ToUniversalTime(), d["c"].ToInt32())).ToList();
+        }
+
+        public async Task PingAsync(CancellationToken ct = default)
+        {
+            if (!IsConfigured) throw new InvalidOperationException("Chưa cấu hình MONGO_CONNECTION");
+            var db = _client.Value.GetDatabase(opt.Database);
+            await db.RunCommandAsync<BsonDocument>(new BsonDocument("ping", 1), cancellationToken: ct);
         }
 
         public async Task<IngestStatsDto> GetStatsAsync(CancellationToken ct = default)

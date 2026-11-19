@@ -24,6 +24,25 @@ namespace ART.BE.BL.InferenceContext.DTOs
 
     public record AlertListDto(RunDto? Run, List<AlertItemDto> Items);
 
+    /// <summary>Một sự kiện log của thiết bị; Template tra từ từ điển của mô hình đang kích hoạt (null nếu không có)</summary>
+    public record DeviceLogDto(DateTime TsUtc, int ConceptId, string? Template);
+
+    /// <summary>Dự báo gần nhất của một thiết bị (null nếu chưa có)</summary>
+    public record LastPredictionDto(Guid PredictionId, Guid RunId, DateTime WindowEndUtc, double PCombined, bool IsAlert);
+
+    /// <summary>Chất lượng dữ liệu của thiết bị ở chu kỳ gần nhất có ghi nhận</summary>
+    public record LastQualityDto(Guid RunId, DateTime WindowEndUtc, int LogCount, double UnkRate, string Status);
+
+    public record DeviceSummaryDto(
+        Guid Id,
+        int ExternalId,
+        string Hostname,
+        string Ip,
+        bool IsMonitored,
+        LastPredictionDto? LastPrediction,
+        int AlertsLast24h,
+        LastQualityDto? LastQuality);
+
     public record CauseDto(short Rank, int ConceptId, string? Template, double Ct, int Occurrences);
 
     public record PredictionDetailDto(
