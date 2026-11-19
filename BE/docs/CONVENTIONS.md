@@ -1,4 +1,6 @@
-# Quy ước cấu trúc (dùng làm base project)
+# Quy ước cấu trúc và cách thêm tính năng
+
+Tổng quan hệ thống và bản đồ thư mục: xem `PROJECT-STRUCTURE.md`.
 
 ## Tầng và hướng phụ thuộc
 ```
@@ -7,7 +9,7 @@ Shared  <-  BL  <-  DL  <-  IL  <-  App / JobRunner
 - **Shared**: tiện ích thuần, exception, request/response chung. Không biết gì về DB hay framework web.
 - **BL**: entity, DTO, request, **interface** dịch vụ, enum, hằng số khóa cấu hình. Không phụ thuộc EF/Redis/HTTP.
 - **DL**: `AppDbContext`, cấu hình EF (`IEntityTypeConfiguration`), migration, repository/UnitOfWork.
-- **IL**: cài đặt hạ tầng và dịch vụ cần hạ tầng (JWT, Mail, RabbitMQ, Storage, Redis, phân quyền, dịch vụ nền Job, thống kê lưu lượng, dashboard, đọc log...). Đăng ký DI trong `DI.cs`.
+- **IL**: cài đặt hạ tầng và dịch vụ cần hạ tầng (JWT, Mail, RabbitMQ, Storage, Redis, MongoDB, AI server, suy luận, phân quyền, dịch vụ nền Job, thống kê lưu lượng, dashboard, đọc log...). Đăng ký DI trong `DI.cs`.
 - **App**: chỉ có controller mỏng, view, filter/middleware phụ thuộc HTTP (`Middlewares/`, `Filters/`), `Security/` (quét/giải quyết quyền theo MVC), `HealthChecks/`, `Hubs/`, `Program.cs`. Dịch vụ nền (scheduler, watchdog) và `PermissionService` nằm ở IL.
 - **JobRunner**: tiến trình chạy job, worker trong `Workers/`.
 
@@ -26,7 +28,7 @@ BL/<Name>Context/
   Services/    interface (I<Name>Service) ; Impl/ cho cài đặt chỉ cần BL+DL
   Utils/       hằng số, khóa cấu hình
 ```
-Context hiện có: Identity, Job, System, Resource, Device, Model, Inference (ba context cuối: xem `docs/DB-DESIGN.md`).
+Context hiện có: Identity, Job, System, Resource, Device, Model, Inference (ba context cuối: xem `DB-DESIGN.md`).
 
 ## Đặt tên
 - Interface `I<Name>Service`, cài đặt `<Name>Service`. Request `<Action><Name>Request`. DTO `<Name>Dto`.

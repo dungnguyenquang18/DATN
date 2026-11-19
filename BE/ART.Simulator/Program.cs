@@ -4,6 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<SimStore>();
 builder.Services.AddSingleton<BackendClient>();
+builder.Services.AddSingleton<SentBuffer>();
 builder.Services.AddSingleton<SimulatorWorker>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<SimulatorWorker>());
 

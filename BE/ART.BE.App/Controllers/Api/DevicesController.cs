@@ -34,6 +34,15 @@ namespace ART.BE.App.Controllers.Api
         public async Task<IActionResult> SetMonitored(Guid id, [FromBody] DeviceMonitorRequest request)
             => Ok(await _devices.SetMonitoredAsync(id, request.IsMonitored));
 
+        /// <summary>Tóm tắt một thiết bị: thông tin, dự báo gần nhất, số cảnh báo 24 giờ qua, chất lượng dữ liệu gần nhất</summary>
+        [HttpGet("{id:guid}")]
+        public async Task<IActionResult> GetSummary(Guid id) => Ok(await _predictions.GetDeviceSummaryAsync(id));
+
+        /// <summary>Log gần đây của một thiết bị từ MongoDB (mới nhất trước). Mặc định 15 phút gần nhất; limit tối đa 1000</summary>
+        [HttpGet("{id:guid}/logs")]
+        public async Task<IActionResult> GetLogs(Guid id, [FromQuery] DateTime? from, [FromQuery] DateTime? to, [FromQuery] int limit = 200)
+            => Ok(await _predictions.GetDeviceLogsAsync(id, from, to, limit));
+
         /// <summary>Lịch sử dự báo của một thiết bị theo khoảng thời gian (UTC)</summary>
         [HttpGet("{id:guid}/predictions")]
         public async Task<IActionResult> GetPredictions(Guid id, [FromQuery] DateTime? from, [FromQuery] DateTime? to,

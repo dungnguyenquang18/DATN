@@ -25,8 +25,19 @@ namespace ART.BE.IL.Inference
         /// <summary>Nguồn cửa sổ log: "auto" (MongoDB nếu đã cấu hình), "mongo" hoặc "postgres" (bảng LogWindows).</summary>
         public string Source { get; init; } = "auto";
 
+        /// <summary>File JSON phân phối mã khái niệm của tập huấn luyện để tính PSI. Bỏ trống = không tính PSI.</summary>
+        public string PsiReferencePath { get; init; } = string.Empty;
+
+        /// <summary>
+        /// Số mã khái niệm tối đa được ước lượng đóng góp (Ct) cho mỗi thiết bị cảnh báo, bằng cách thay mã đó bằng [UNK] rồi gọi lại AI server.
+        /// 0 = tắt. Cần đặt AI_UNK_CONCEPT_ID. Đây là xấp xỉ do BE tự tính, không phải Ct do mô hình xuất ra.
+        /// </summary>
+        public int CauseTopK { get; init; } = 5;
+
         public static InferenceOptions FromEnvironment() => new()
         {
+            PsiReferencePath = Env("PSI_REFERENCE_PATH") ?? string.Empty,
+            CauseTopK = Int("INFERENCE_CAUSE_TOPK", 5, 0),
             VocabSize = Int("AI_VOCAB_SIZE", 0, 0),
             Source = Env("INFERENCE_SOURCE") is { Length: > 0 } s ? s : "auto",
             BaseUrl = Env("AI_SERVER_URL") ?? string.Empty,

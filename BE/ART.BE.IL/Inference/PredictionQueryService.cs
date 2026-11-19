@@ -1,4 +1,5 @@
 using ART.BE.BL.DeviceContext.Entities;
+using ART.BE.BL.DeviceContext.Services;
 using ART.BE.BL.InferenceContext.DTOs;
 using ART.BE.BL.InferenceContext.Entities;
 using ART.BE.BL.InferenceContext.Enums;
@@ -11,9 +12,38 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ART.BE.IL.Inference
 {
-    public sealed class PredictionQueryService(AppDbContext db) : IPredictionQueryService
+    public sealed class PredictionQueryService(AppDbContext db, ILogEventStore logStore) : IPredictionQueryService
     {
         private const int MaxPageSize = 200;
+        private const int MaxLogLimit = 1000;
+
+        public async Task<List<DeviceLogDto>> GetDeviceLogsAsync(Guid deviceId, DateTime? fromUtc, DateTime? toUtc, int limit)
+        {
+            var deviceDbId = await db.Set<Device>().AsNoTracking().Where(d => d.GuidId == deviceId)
+                .Select(d => (long?)d.Id).FirstOrDefaultAsync()
+                ?? throw CustomException.NotFound($"Không tìm thấy thiết bị với ID = {deviceId}");
+            if (!logStore.IsConfigured)
+                throw CustomException.BadRequest("Hệ thống chưa cấu hình MongoDB (MONGO_CONNECTION)");
+
+            var to = toUtc.HasValue ? ToUtc(toUtc.Value) : DateTime.UtcNow;
+            var from = fromUtc.HasValue ? ToUtc(fromUtc.Value) : to.AddMinutes(-15);
+            if (from > to) throw CustomException.BadRequest("Khoảng thời gian không hợp lệ: from phải trước to");
+            limit = Math.Clamp(limit, 1, MaxLogLimit);
+
+            var events = await logStore.ReadDeviceEventsAsync(deviceDbId, from, to, limit);
+
+            var dictId = await db.Set<ModelVersion>().AsNoTracking().Where(m => m.IsActive)
+                .Select(m => (long?)m.DictionaryId).FirstOrDefaultAsync();
+            var templates = new Dictionary<int, string>();
+            if (dictId.HasValue && events.Count > 0)
+            {
+                var ids = events.Select(e => e.Concept).Distinct().ToList();
+                templates = await db.Set<LogTemplate>().AsNoTracking()
+                    .Where(t => t.DictionaryId == dictId.Value && ids.Contains(t.ConceptId))
+                    .ToDictionaryAsync(t => t.ConceptId, t => t.Content);
+            }
+            return events.Select(e => new DeviceLogDto(e.TsUtc, e.Concept, templates.GetValueOrDefault(e.Concept))).ToList();
+        }
 
         public async Task<RunDto?> GetLatestRunAsync()
         {
@@ -23,15 +53,81 @@ namespace ART.BE.IL.Inference
             return id == null ? null : await GetRunAsync(id.Value);
         }
 
-        public async Task<AlertListDto> GetAlertsAsync(Guid? runId)
+        public async Task<Paginated<RunDto>> GetRunsAsync(DateTime? fromUtc, DateTime? toUtc, string? status, int pageIndex, int pageSize)
+        {
+            pageIndex = Math.Max(1, pageIndex);
+            pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
+
+            var q = db.Set<InferenceRun>().AsNoTracking().AsQueryable();
+            if (fromUtc.HasValue) { var f = ToUtc(fromUtc.Value); q = q.Where(r => r.WindowEndUtc >= f); }
+            if (toUtc.HasValue) { var t = ToUtc(toUtc.Value); q = q.Where(r => r.WindowEndUtc <= t); }
+            if (!string.IsNullOrWhiteSpace(status))
+            {
+                if (!Enum.TryParse<InferenceRunStatus>(status, true, out var st))
+                    throw CustomException.BadRequest($"Trạng thái không hợp lệ: {status} (Running, Done, Failed)");
+                q = q.Where(r => r.Status == st);
+            }
+
+            var total = await q.CountAsync();
+            var rows = await q.OrderByDescending(r => r.WindowEndUtc)
+                .Skip((pageIndex - 1) * pageSize).Take(pageSize)
+                .Select(r => new
+                {
+                    r.GuidId, r.WindowStartUtc, r.WindowEndUtc, r.StartedAtUtc, r.FinishedAtUtc, r.Status, r.Error,
+                    ModelName = r.ModelVersion.Name,
+                    Count = r.Predictions.Count(),
+                    Alerts = r.Predictions.Count(p => p.IsAlert)
+                })
+                .ToListAsync();
+
+            var items = rows.Select(r => new RunDto(r.GuidId, r.WindowStartUtc, r.WindowEndUtc, r.StartedAtUtc,
+                r.FinishedAtUtc, r.Status.ToString(), r.Error, r.ModelName, r.Count, r.Alerts)).ToList();
+            return new Paginated<RunDto> { TotalItems = total, PageIndex = pageIndex, PageSize = pageSize, Items = items };
+        }
+
+        public async Task<DeviceSummaryDto> GetDeviceSummaryAsync(Guid deviceId)
+        {
+            var d = await db.Set<Device>().AsNoTracking().Where(x => x.GuidId == deviceId)
+                .Select(x => new { x.Id, x.GuidId, x.ExternalId, x.Hostname, x.Ip, x.IsMonitored })
+                .FirstOrDefaultAsync()
+                ?? throw CustomException.NotFound($"Không tìm thấy thiết bị với ID = {deviceId}");
+
+            var last = await db.Set<Prediction>().AsNoTracking()
+                .Where(p => p.DeviceId == d.Id && p.Run.Status == InferenceRunStatus.Done)
+                .OrderByDescending(p => p.Run.WindowEndUtc)
+                .Select(p => new LastPredictionDto(p.GuidId, p.Run.GuidId, p.Run.WindowEndUtc, p.PCombined, p.IsAlert))
+                .FirstOrDefaultAsync();
+
+            var since = DateTime.UtcNow.AddHours(-24);
+            var alerts = await db.Set<Prediction>().AsNoTracking()
+                .CountAsync(p => p.DeviceId == d.Id && p.IsAlert && p.Run.WindowEndUtc >= since);
+
+            var q = await db.Set<DeviceQuality>().AsNoTracking()
+                .Where(x => x.DeviceId == d.Id)
+                .OrderByDescending(x => x.Run.WindowEndUtc)
+                .Select(x => new { RunGuid = x.Run.GuidId, x.Run.WindowEndUtc, x.LogCount, x.UnkRate, x.Status })
+                .FirstOrDefaultAsync();
+
+            return new DeviceSummaryDto(d.GuidId, d.ExternalId, d.Hostname, d.Ip, d.IsMonitored, last, alerts,
+                q == null ? null : new LastQualityDto(q.RunGuid, q.WindowEndUtc, q.LogCount, q.UnkRate, q.Status.ToString()));
+        }
+
+        public async Task<AlertListDto> GetAlertsAsync(Guid? runId, bool onlyAlerts = true, string? search = null)
         {
             var run = runId.HasValue ? await GetRunAsync(runId.Value) : await GetLatestRunAsync();
             if (run == null && runId.HasValue)
                 throw CustomException.NotFound($"Không tìm thấy chu kỳ với ID = {runId}");
             if (run == null) return new AlertListDto(null, []);
 
-            var items = await db.Set<Prediction>().AsNoTracking()
-                .Where(p => p.Run.GuidId == run.Id && p.IsAlert)
+            var q = db.Set<Prediction>().AsNoTracking().Where(p => p.Run.GuidId == run.Id);
+            if (onlyAlerts) q = q.Where(p => p.IsAlert);
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var s = search.Trim().ToLower();
+                q = q.Where(p => p.Device.Hostname.ToLower().Contains(s) || p.Device.Ip.ToLower().Contains(s));
+            }
+
+            var items = await q
                 .OrderByDescending(p => p.PCombined)
                 .Select(p => new AlertItemDto(p.GuidId, p.Device.GuidId, p.Device.Hostname, p.Device.Ip,
                     p.PArt, p.PLgbm, p.PCombined, p.IsAlert))

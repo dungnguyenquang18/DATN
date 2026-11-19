@@ -35,5 +35,11 @@ namespace ART.BE.BL.DeviceContext.Services
         Task<IReadOnlyDictionary<long, int[]>> ReadWindowsAsync(DateTime startUtc, DateTime endUtc, CancellationToken ct = default);
 
         Task<IngestStatsDto> GetStatsAsync(CancellationToken ct = default);
+
+        /// <summary>Sự kiện của một thiết bị trong [fromUtc, toUtc], mới nhất trước, tối đa limit phần tử</summary>
+        Task<IReadOnlyList<LogEvent>> ReadDeviceEventsAsync(long deviceId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken ct = default);
+
+        /// <summary>Kiểm tra kết nối (ping). Ném lỗi nếu không kết nối được.</summary>
+        Task PingAsync(CancellationToken ct = default);
     }
 }

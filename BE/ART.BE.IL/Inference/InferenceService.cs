@@ -50,6 +50,96 @@ namespace ART.BE.IL.Inference
                 tau = latest;
             }
             var start = tau - TimeSpan.FromMinutes(opt.WindowMinutes);
+
+            // Khóa tư vấn Postgres theo τ: mỗi chu kỳ chỉ một tiến trình xử lý (hai job/runner trùng lịch không giẫm lên nhau).
+            // Khóa gắn với kết nối nên giữ kết nối mở suốt chu kỳ; tự nhả khi kết nối đóng nếu tiến trình chết.
+            await db.Database.OpenConnectionAsync(ct);
+            var locked = false;
+            try
+            {
+                locked = await TryAdvisoryLockAsync(tau, ct);
+                if (!locked)
+                {
+                    log($"Chu kỳ {tau:O} đang được tiến trình khác xử lý, bỏ qua");
+                    return new InferenceRunResultDto(Guid.Empty, tau, true, 0, 0, 0, 0);
+                }
+                return await RunLockedAsync(model, tau, start, log, ct);
+            }
+            finally
+            {
+                if (locked) await AdvisoryUnlockAsync(tau);
+                await db.Database.CloseConnectionAsync();
+            }
+        }
+
+        private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => PsiCalculator.LoadReference(opt.PsiReferencePath));
+
+        /// <summary>
+        /// Ước lượng nguyên nhân (Ct xấp xỉ) cho các thiết bị đã cảnh báo: với mỗi mã khái niệm xuất hiện nhiều nhất trong cửa sổ,
+        /// thay mọi lần xuất hiện bằng [UNK] (giữ nguyên độ dài chuỗi để gộp lô), gọi lại AI server; Ct = xác suất gốc − xác suất sau khi che.
+        /// Chỉ giữ các mã làm giảm xác suất (Ct &gt; 0). Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
+        /// </summary>
+        private async Task EstimateCausesAsync(long runId, Dictionary<long, (int[] Tokens, int[] DeviceIds)> tokenMap, Action<string> log, CancellationToken ct)
+        {
+            if (opt.CauseTopK <= 0) return;
+            if (opt.UnkConceptId < 0) { log("Bỏ qua gợi ý nguyên nhân: chưa đặt AI_UNK_CONCEPT_ID"); return; }
+
+            var alerted = await db.Set<Prediction>().AsNoTracking()
+                .Where(p => p.RunId == runId && p.IsAlert)
+                .OrderByDescending(p => p.PCombined).Take(10)
+                .Select(p => new { p.Id, p.DeviceId, p.PArt }).ToListAsync(ct);
+            if (alerted.Count == 0) return;
+
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var budget = TimeSpan.FromSeconds(90);
+            int devicesDone = 0, causes = 0;
+            foreach (var a in alerted)
+            {
+                if (sw.Elapsed > budget) { log("Hết thời gian ước lượng nguyên nhân, bỏ qua các thiết bị còn lại"); break; }
+                if (!tokenMap.TryGetValue(a.DeviceId, out var seq)) continue;
+
+                var candidates = seq.Tokens.Where(t => t != opt.UnkConceptId)
+                    .GroupBy(t => t).Select(g => new { Concept = g.Key, Count = g.Count() })
+                    .OrderByDescending(x => x.Count).Take(opt.CauseTopK).ToList();
+                if (candidates.Count == 0) continue;
+
+                var items = candidates.Select(c => new AiForwardItem(
+                    seq.Tokens.Select(t => t == c.Concept ? opt.UnkConceptId : t).ToArray(), seq.DeviceIds)).ToList();
+                var logits = new List<double[]>(items.Count);
+                foreach (var batch in items.Chunk(opt.BatchSize))
+                    logits.AddRange(await ai.ForwardAsync(batch, ct));
+
+                var scored = candidates
+                    .Select((c, i) => new { c.Concept, c.Count, Ct = a.PArt - SoftmaxPositive(logits[i]) })
+                    .Where(x => x.Ct > 0).OrderByDescending(x => x.Ct).ToList();
+
+                short rank = 1;
+                foreach (var s in scored)
+                    db.Add(Stamp(new PredictionCause { PredictionId = a.Id, Rank = rank++, ConceptId = s.Concept, Ct = s.Ct, Occurrences = s.Count }));
+                await db.SaveChangesAsync(ct);
+                db.ChangeTracker.Clear();
+                devicesDone++; causes += scored.Count;
+            }
+            log($"Gợi ý nguyên nhân (xấp xỉ): {causes} mã cho {devicesDone}/{alerted.Count} thiết bị cảnh báo");
+        }
+
+        private const long LockNamespace = 0x4152540000000000L; // "ART" để khác khóa của ứng dụng khác dùng chung Postgres
+
+        private async Task<bool> TryAdvisoryLockAsync(DateTime tau, CancellationToken ct)
+        {
+            var key = LockNamespace ^ tau.Ticks;
+            return await db.Database.SqlQuery<bool>($"SELECT pg_try_advisory_lock({key}) AS \"Value\"").SingleAsync(ct);
+        }
+
+        private async Task AdvisoryUnlockAsync(DateTime tau)
+        {
+            var key = LockNamespace ^ tau.Ticks;
+            try { await db.Database.SqlQuery<bool>($"SELECT pg_advisory_unlock({key}) AS \"Value\"").SingleAsync(CancellationToken.None); }
+            catch { /* kết nối đóng sẽ tự nhả khóa */ }
+        }
+
+        private async Task<InferenceRunResultDto> RunLockedAsync(ModelVersion model, DateTime tau, DateTime start, Action<string> log, CancellationToken ct)
+        {
             var now = DateTime.UtcNow;
 
             var run = await db.Set<InferenceRun>().FirstOrDefaultAsync(r => r.WindowEndUtc == tau, ct);
@@ -112,6 +202,8 @@ namespace ART.BE.IL.Inference
             log($"{devices.Count} thiết bị đang giám sát");
 
             long totalLogs = 0, totalUnk = 0;
+            var hist = new Dictionary<int, long>();                           // phân phối mã khái niệm của cả chu kỳ (để tính PSI)
+            var tokenMap = new Dictionary<long, (int[] Tokens, int[] DeviceIds)>(); // chuỗi đã gửi AI, để ước lượng nguyên nhân cho thiết bị cảnh báo
             int predicted = 0, missing = 0;
 
             var mongo = UseMongo;
@@ -171,6 +263,7 @@ namespace ART.BE.IL.Inference
 
                     var unk = opt.UnkConceptId >= 0 ? tokens.Count(t => t == opt.UnkConceptId) : 0;
                     var unkRate = (double)unk / tokens.Length;
+                    foreach (var t in tokens) hist[t] = hist.GetValueOrDefault(t) + 1;
                     totalLogs += w.TokenCount;
                     totalUnk += unk;
                     db.Add(Stamp(new DeviceQuality
@@ -182,7 +275,9 @@ namespace ART.BE.IL.Inference
                         Status = unkRate > HighUnkRate ? DeviceQualityStatus.HighUnk : DeviceQualityStatus.Ok
                     }));
 
-                    inputs.Add((d.Id, tokens, Enumerable.Repeat(d.ExternalId, tokens.Length).ToArray()));
+                    var devIds = Enumerable.Repeat(d.ExternalId, tokens.Length).ToArray();
+                    inputs.Add((d.Id, tokens, devIds));
+                    tokenMap[d.Id] = (tokens, devIds);
                 }
 
                 // AI server không nhận mặt nạ đệm: chỉ gộp các chuỗi cùng độ dài vào một lần gọi
@@ -216,6 +311,14 @@ namespace ART.BE.IL.Inference
 
             var alerts = await ApplyAlertPolicyAsync(run.Id, ct);
 
+            // Gợi ý nguyên nhân (xấp xỉ): lỗi ở bước này không được làm hỏng chu kỳ
+            try { await EstimateCausesAsync(run.Id, tokenMap, log, ct); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                db.ChangeTracker.Clear();
+                log($"Bỏ qua gợi ý nguyên nhân do lỗi: {ex.Message}");
+            }
+
             // Ghi kết quả vào log: các thiết bị có xác suất cao nhất (cảnh báo luôn nằm đầu danh sách)
             var top = await (from p in db.Set<Prediction>().AsNoTracking()
                              join d in db.Set<Device>().AsNoTracking() on p.DeviceId equals d.Id
@@ -235,7 +338,7 @@ namespace ART.BE.IL.Inference
                 RunId = run.Id,
                 TotalLogs = totalLogs,
                 UnkRate = totalLogs > 0 ? (double)totalUnk / totalLogs : 0,
-                Psi = null // cần phân phối tham chiếu của tập huấn luyện, chưa có
+                Psi = PsiCalculator.Compute(hist, _psiReference.Value) // null khi chưa có PSI_REFERENCE_PATH
             }));
 
             var finished = DateTime.UtcNow;

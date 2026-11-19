@@ -19,6 +19,8 @@ BE phát sự kiện RunCompleted/RunFailed qua Redis -> SignalR hub /hubs/monit
 5. Trang **Thêm thiết bị**: chọn thiết bị (hoặc "thêm N thiết bị đầu tiên"). Simulator đăng nhập BE, tạo thiết bị nếu chưa có và cấp khóa API.
 6. Trang **Thiết bị**: bấm **Bắt đầu phát**. Mỗi thiết bị có nút Bật/Tắt, **Tới sự cố** (nhảy tới đoạn có nhãn sự cố, sau vài đoạn bình thường), Về đầu, Gỡ.
 
+Cột **Nội dung đã gửi** của trang Thiết bị hiển thị lô log gửi gần nhất (mã khái niệm); nội dung dài được thu gọn, bấm để mở hết. Nút **Xem trực tiếp** mở bảng cập nhật mỗi 1,5 giây các sự kiện vừa gửi (giờ GMT+7), có Tạm dừng/Xóa/Đóng. Dữ liệu chỉ giữ trong bộ nhớ (1000 sự kiện gần nhất mỗi thiết bị), mất khi khởi động lại; trang tự làm mới 10 giây một lần, trừ khi đang xem trực tiếp hoặc đang mở nội dung.
+
 Mỗi mốc 5 phút (đồng hồ thật), mỗi thiết bị lấy đoạn kế tiếp trong dữ liệu, rải đều các sự kiện trong 5 phút và gửi dần mỗi N giây. Cửa sổ 15 phút BE gom = 3 đoạn liên tiếp = cửa sổ gốc của dataset (khớp ~97% do ranh giới đầu ngày và chuỗi lặp).
 
 ## Tạo dữ liệu phát lại từ dataset (pkl)

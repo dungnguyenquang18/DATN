@@ -42,7 +42,7 @@ const Monitor = (() => {
             const o = await api('GET', '/api/monitor/overview');
             const r = o.latestRun;
             $('mn-run').textContent = r
-                ? `Chu kỳ gần nhất: cửa sổ ${fmt(r.windowEndUtc)} - ${r.status} - ${r.alerts ?? '?'} cảnh báo. Thiết bị: ${o.monitored}/${o.devices} đang giám sát.`
+                ? `Chu kỳ gần nhất: cửa sổ ${fmt(r.windowEndUtc)} - ${r.status} - ${r.alertCount ?? '?'} cảnh báo. Thiết bị: ${o.monitored}/${o.devices} đang giám sát.`
                 : `Chưa có chu kỳ nào. Thiết bị: ${o.monitored}/${o.devices} đang giám sát.`;
         } catch (e) { $('mn-run').textContent = 'Lỗi: ' + e.message; }
     }
@@ -54,13 +54,32 @@ const Monitor = (() => {
         loadRun();
     }
 
-    function feed(text, bad) {
+    function feed(text, bad, when) {
         const box = $('mn-feed');
         if (box.dataset.empty !== '0') { box.innerHTML = ''; box.dataset.empty = '0'; }
         const row = document.createElement('div');
         row.className = bad ? 'bad' : '';
-        row.textContent = `[${new Date().toLocaleTimeString('vi-VN')}] ${text}`;
+        row.textContent = `[${(when ? new Date(when) : new Date()).toLocaleTimeString('vi-VN')}] ${text}`;
         box.prepend(row);
+    }
+
+    // Nạp lại lịch sử khi mở/tải lại trang: danh sách chu kỳ gần đây và bảng thiết bị của chu kỳ mới nhất.
+    // (Trước đây hai phần này chỉ có khi nhận sự kiện SignalR nên tải lại trang là mất.)
+    async function loadHistory() {
+        try {
+            const d = await api('GET', '/api/runs?pageIndex=1&pageSize=20');
+            const runs = (d.items || []).slice().reverse(); // cũ trước, feed() chèn lên đầu nên mới nhất nằm trên cùng
+            runs.forEach(r => {
+                const when = r.finishedAtUtc || r.startedAtUtc;
+                if (r.status === 'Failed') feed(`Chu kỳ ${fmt(r.windowEndUtc)} LỖI: ${r.error || ''}`, true, when);
+                else feed(`Chu kỳ ${fmt(r.windowEndUtc)} (${r.status}): ${r.predictionCount} dự báo, ${r.alertCount} cảnh báo`, false, when);
+            });
+        } catch (e) { feed('Không nạp được lịch sử chu kỳ: ' + e.message, true); }
+
+        try {
+            const a = await api('GET', '/api/alerts?onlyAlerts=false');
+            showTop({ topAlerts: (a.items || []).slice(0, Math.max(10, a.run ? a.run.alertCount : 0)) });
+        } catch (e) { /* bảng sẽ có khi có sự kiện mới */ }
     }
 
     function showTop(ev) {
@@ -144,7 +163,7 @@ const Monitor = (() => {
     function go(p) { page = p; loadDevices(); }
 
     document.addEventListener('DOMContentLoaded', () => {
-        loadIngest(); loadRun(); loadDevices(); startHub();
+        loadIngest(); loadRun(); loadHistory(); loadDevices(); startHub();
         setInterval(() => { if (!document.hidden) loadIngest(); }, 5000);
     });
 
