@@ -134,6 +134,16 @@ namespace ART.BE.IL.Inference
                         .Select(w => w.DeviceId).ToListAsync(ct);
                     foreach (var (devId, win) in latestByDevice.Where(kv => !have.Contains(kv.Key)))
                         db.Add(Stamp(new LogWindow { DeviceId = devId, WindowStartUtc = start, WindowEndUtc = tau, Tokens = win.Tokens, TokenCount = win.TokenCount }));
+
+                    // Hai runner cùng chạy một τ: runner kia đã ghi trước giữa lúc kiểm tra và lưu => trùng khoá (23505).
+                    // Bản sao cửa sổ chỉ để tra cứu nên bỏ qua; các bản ghi khác vẫn được lưu ở lần SaveChanges kế.
+                    try { await db.SaveChangesAsync(ct); }
+                    catch (DbUpdateException ex) when (ex.InnerException?.Message.Contains("23505") == true)
+                    {
+                        log("Cửa sổ log đã được runner khác ghi, bỏ qua bản sao trùng");
+                        foreach (var e in db.ChangeTracker.Entries<LogWindow>().Where(e => e.State == EntityState.Added).ToList())
+                            e.State = EntityState.Detached;
+                    }
                 }
                 else
                 {
