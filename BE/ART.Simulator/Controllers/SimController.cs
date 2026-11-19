@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ART.Simulator.Controllers
 {
-    public class SimController(SimStore store, BackendClient backend, SimulatorWorker worker) : Controller
+    public class SimController(SimStore store, BackendClient backend, SimulatorWorker worker, SentBuffer sent) : Controller
     {
         public class IndexVm
         {
+            /// <summary>Nội dung đã gửi gần nhất của từng thiết bị (khóa = Id thiết bị)</summary>
+            public Dictionary<string, SentBuffer.Snapshot> Sent { get; set; } = new();
             public SimConfig Config { get; set; } = new();
             public List<SimDevice> Devices { get; set; } = new();
             public SimData? Data { get; set; }
@@ -19,10 +21,25 @@ namespace ART.Simulator.Controllers
         {
             var vm = new IndexVm { Config = store.Config, Health = await backend.HealthAsync(ct) };
             lock (store.Lock) vm.Devices = store.Devices.ToList();
+            foreach (var d in vm.Devices) vm.Sent[d.Id] = sent.Get(d.Id, 0, 100);
             vm.Data = store.GetData(out var err);
             vm.DataError = err;
             ViewBag.Message = TempData["msg"];
             return View(vm);
+        }
+
+        /// <summary>Nội dung đã gửi của một thiết bị (JSON), dùng cho nút "Xem trực tiếp". after = Seq cuối cùng client đã có.</summary>
+        [HttpGet]
+        public IActionResult Sent(string id, long after = 0, int limit = 200)
+        {
+            var s = sent.Get(id, after, limit);
+            return Json(new
+            {
+                lastSeq = s.LastSeq,
+                lastBatchUtc = s.LastBatchUtc,
+                lastBatchCount = s.LastBatchCount,
+                items = s.Items.Select(i => new { seq = i.Seq, ts = i.TsUtc.ToString("O"), c = i.Concept })
+            });
         }
 
         [HttpPost]
@@ -55,7 +72,7 @@ namespace ART.Simulator.Controllers
                         worker.ResetDevice(id);
                         TempData["msg"] = $"{dev.Ip}: sẽ phát từ đoạn {dev.Cursor}, sự cố bắt đầu ở đoạn {first}";
                         break;
-                    case "remove": store.Devices.Remove(dev); worker.ResetDevice(id); break;
+                    case "remove": store.Devices.Remove(dev); worker.ResetDevice(id); sent.Clear(id); break;
                 }
             }
             store.SaveDevices();

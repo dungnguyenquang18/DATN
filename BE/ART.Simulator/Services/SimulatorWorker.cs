@@ -7,7 +7,7 @@ namespace ART.Simulator.Services
     /// rải đều các sự kiện của đoạn đó trong 5 phút (ts nằm trong (mốc, mốc+5p]) và gửi dần lên BE mỗi SendIntervalSeconds giây.
     /// Nhờ vậy cửa sổ 15 phút do BE gom (3 đoạn liên tiếp) giống cửa sổ gốc của dataset.
     /// </summary>
-    public sealed class SimulatorWorker(SimStore store, BackendClient backend, ILogger<SimulatorWorker> log) : BackgroundService
+    public sealed class SimulatorWorker(SimStore store, BackendClient backend, SentBuffer sent, ILogger<SimulatorWorker> log) : BackgroundService
     {
         private const int MaxBatch = 5000;
         private static readonly TimeSpan Slot = TimeSpan.FromMinutes(5);
@@ -75,6 +75,7 @@ namespace ART.Simulator.Services
                 var res = await backend.SendAsync(dev, due, ct);
                 if (res.Ok)
                 {
+                    sent.Record(dev.Id, due);
                     rt.Pending.RemoveRange(0, due.Count); // due là đoạn đầu của Pending (Pending sắp theo thời gian)
                     dev.Sent += due.Count;
                     dev.LastSentUtc = DateTime.UtcNow;
