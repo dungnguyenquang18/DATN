@@ -11,7 +11,7 @@
 </p>
 
 <table>
-    <tr><th>IP</th><th>Mã nguồn</th><th>Bật</th><th>Đoạn tiếp theo</th><th>Sự cố trong dữ liệu</th><th>Đã gửi</th><th>Lỗi</th><th>Lần gửi cuối</th><th>Trạng thái</th><th>Thao tác</th></tr>
+    <tr><th>IP</th><th>Mã nguồn</th><th>Bật</th><th>Đoạn tiếp theo</th><th>Sự cố trong dữ liệu</th><th>Đã gửi</th><th>Lỗi</th><th>Lần gửi cuối (GMT+7)</th><th>Trạng thái</th><th>Thao tác</th></tr>
     @foreach (var d in Model.Devices)
     {
         var src = Model.Data?.Devices.FirstOrDefault(x => x.Ext == d.Ext);
