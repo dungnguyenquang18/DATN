@@ -1,0 +1,130 @@
+@model ART.Simulator.Controllers.SimController.IndexVm
+<p>
+    Trạng thái phát: @if (Model.Config.Running) { <b class="ok">ĐANG PHÁT</b> } else { <b class="bad">TẠM DỪNG</b> }
+    <form class="inline" method="post" asp-action="Toggle"><button>@(Model.Config.Running ? "Tạm dừng" : "Bắt đầu phát")</button></form>
+    &nbsp; Gửi mỗi @Model.Config.SendIntervalSeconds giây tới <code>@Model.Config.BackendUrl</code>
+</p>
+<p>BE: <code>@Model.Health</code></p>
+<p>
+    Dữ liệu: @if (Model.Data != null) { <span class="ok">@Model.Config.DataFile - @Model.Data.Devices.Count thiết bị, @Model.Data.Devices.Sum(d => d.Chunks.Count) đoạn, @Model.Data.Devices.Sum(d => d.IncidentChunks) đoạn sự cố</span> }
+    else { <span class="bad">@Model.DataError</span> }
+</p>
+
+<table>
+    <tr><th>IP</th><th>Mã nguồn</th><th>Bật</th><th>Đoạn tiếp theo</th><th>Sự cố trong dữ liệu</th><th>Đã gửi</th><th>Lỗi</th><th>Lần gửi cuối (GMT+7)</th><th>Nội dung đã gửi</th><th>Trạng thái</th><th>Thao tác</th></tr>
+    @foreach (var d in Model.Devices)
+    {
+        var src = Model.Data?.Devices.FirstOrDefault(x => x.Ext == d.Ext);
+        var next = src != null && src.Chunks.Count > 0 ? src.Chunks[Math.Min(d.Cursor, src.Chunks.Count - 1)] : null;
+        <tr>
+            <td>@d.Ip</td><td>@d.Ext</td>
+            <td>@(d.Enabled ? "có" : "không")</td>
+            <td>@(src == null ? "-" : $"{d.Cursor}/{src.Chunks.Count}")@(next?.Y == 1 ? " (SỰ CỐ)" : "")</td>
+            <td>@(src == null ? "-" : src.IncidentChunks.ToString())</td>
+            <td>@d.Sent</td><td>@d.Failed</td>
+            <td>@(d.LastSentUtc?.ToLocalTime().ToString("HH:mm:ss") ?? "-")</td>
+            <td class="sentcell">
+                @{
+                    var snap = Model.Sent.TryGetValue(d.Id, out var sn) ? sn : null;
+                    var lastBatch = snap == null ? new List<ART.Simulator.Services.SentBuffer.Item>() : snap.Items.TakeLast(Math.Min(snap.LastBatchCount, snap.Items.Count)).ToList();
+                    var full = string.Join(", ", lastBatch.Select(i => i.Concept));
+                    var preview = full.Length > 60 ? full[..60] + "…" : full;
+                }
+                @if (lastBatch.Count == 0)
+                {
+                    <span>-</span>
+                }
+                else if (full.Length <= 60)
+                {
+                    <span>@full</span> <small>(@lastBatch.Count sự kiện)</small>
+                }
+                else
+                {
+                    <details>
+                        <summary>@preview <small>(@lastBatch.Count sự kiện, bấm để xem hết)</small></summary>
+                        <pre class="sentbox">@string.Join("\n", lastBatch.Select(i => i.TsUtc.ToLocalTime().ToString("HH:mm:ss.fff") + "  " + i.Concept))</pre>
+                    </details>
+                }
+                <div><button type="button" onclick="startLive('@d.Id', '@d.Ip')">Xem trực tiếp</button></div>
+            </td>
+            <td style="max-width:360px;word-break:break-all">@d.LastStatus</td>
+            <td>
+                @foreach (var a in new[] { (d.Enabled ? "disable" : "enable", d.Enabled ? "Tắt" : "Bật"), ("incident", "Tới sự cố"), ("reset", "Về đầu"), ("remove", "Gỡ") })
+                {
+                    <form class="inline" method="post" asp-action="DeviceAction"><input type="hidden" name="id" value="@d.Id" /><input type="hidden" name="act" value="@a.Item1" /><button>@a.Item2</button></form>
+                }
+            </td>
+        </tr>
+    }
+    @if (Model.Devices.Count == 0) { <tr><td colspan="11">Chưa có thiết bị nào. Vào "Thêm thiết bị".</td></tr> }
+</table>
+
+<div id="live" hidden style="border:1px solid #888;padding:8px;margin-top:12px">
+    <b>Xem trực tiếp: <span id="liveTitle"></span></b>
+    <span id="liveInfo" style="margin-left:12px;color:#555"></span>
+    <div style="margin:6px 0">
+        <button type="button" id="liveToggle" onclick="toggleLive()">Tạm dừng cập nhật</button>
+        <button type="button" onclick="document.getElementById('liveOut').textContent=''">Xóa màn hình</button>
+        <button type="button" onclick="stopLive()">Đóng</button>
+    </div>
+    <pre id="liveOut" class="sentbox" style="height:260px"></pre>
+</div>
+
+<style>
+    .sentcell { max-width: 340px; }
+    .sentcell summary { cursor: pointer; word-break: break-all; }
+    pre.sentbox { max-height: 180px; overflow: auto; background: #f6f6f6; border: 1px solid #ddd; padding: 4px 6px; margin: 4px 0; font-size: 12px; }
+</style>
+<script>
+    var liveId = null, liveAfter = 0, liveTimer = null, livePaused = false;
+    var fmt = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 });
+
+    function startLive(id, ip) {
+        liveId = id; liveAfter = 0; livePaused = false;
+        document.getElementById('liveTitle').textContent = ip;
+        document.getElementById('liveOut').textContent = '';
+        document.getElementById('liveToggle').textContent = 'Tạm dừng cập nhật';
+        document.getElementById('live').hidden = false;
+        document.getElementById('live').scrollIntoView({ behavior: 'smooth' });
+        if (liveTimer) clearInterval(liveTimer);
+        pollLive();
+        liveTimer = setInterval(pollLive, 1500);
+    }
+    function toggleLive() {
+        livePaused = !livePaused;
+        document.getElementById('liveToggle').textContent = livePaused ? 'Tiếp tục cập nhật' : 'Tạm dừng cập nhật';
+    }
+    function stopLive() {
+        liveId = null;
+        if (liveTimer) clearInterval(liveTimer);
+        liveTimer = null;
+        document.getElementById('live').hidden = true;
+    }
+    async function pollLive() {
+        if (!liveId || livePaused) return;
+        try {
+            var r = await fetch('@Url.Action("Sent")?id=' + encodeURIComponent(liveId) + '&after=' + liveAfter + '&limit=500');
+            if (!r.ok) return;
+            var d = await r.json();
+            var out = document.getElementById('liveOut');
+            if (d.lastSeq < liveAfter) { liveAfter = 0; out.textContent = ''; } // bộ đệm đã bị xóa/khởi động lại
+            if (d.items.length > 0) {
+                var stick = out.scrollTop + out.clientHeight >= out.scrollHeight - 20;
+                out.textContent += d.items.map(function (i) { return fmt.format(new Date(i.ts)) + '  ' + i.c; }).join('\n') + '\n';
+                var lines = out.textContent.split('\n');
+                if (lines.length > 1500) out.textContent = lines.slice(lines.length - 1000).join('\n');
+                if (stick) out.scrollTop = out.scrollHeight;
+                liveAfter = d.items[d.items.length - 1].seq;
+            }
+            document.getElementById('liveInfo').textContent = d.lastBatchUtc
+                ? 'Lô gần nhất: ' + d.lastBatchCount + ' sự kiện lúc ' + fmt.format(new Date(d.lastBatchUtc))
+                : 'Chưa gửi lô nào (kiểm tra "ĐANG PHÁT" và thiết bị đang bật)';
+        } catch (e) { /* bỏ qua, thử lại lần sau */ }
+    }
+
+    // Tự làm mới trang, trừ khi đang xem trực tiếp hoặc đang mở phần nội dung đã gửi
+    setInterval(function () {
+        if (liveId || document.querySelector('details[open]')) return;
+        location.reload();
+    }, 10000);
+</script>

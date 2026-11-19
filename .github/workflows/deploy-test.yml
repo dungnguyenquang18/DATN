@@ -1,0 +1,80 @@
+name: Deploy test
+
+# Nhánh deploy_test: test -> build image -> nén tar.gz -> scp lên VPS -> gọi run.sh
+on:
+  push:
+    branches: [deploy_test]
+    paths: ["BE/**", ".github/workflows/deploy-test.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test BE/ART.BE.sln -c Release
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image App + JobRunner, nén tar.gz
+        run: |
+          set -e
+          TAG="${GITHUB_SHA::12}"
+          mkdir -p out
+          docker build -f BE/Dockerfile.app       -t art-be-app:$TAG    BE
+          docker build -f BE/Dockerfile.jobrunner -t art-be-runner:$TAG BE
+          docker save art-be-app:$TAG    | gzip > out/art-be-app-$TAG.tar.gz
+          docker save art-be-runner:$TAG | gzip > out/art-be-runner-$TAG.tar.gz
+          cp BE/deploy/run.sh BE/deploy/docker-compose.test.yml out/
+          echo "$TAG" > out/TAG
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deploy-bundle
+          path: out/
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deploy-bundle
+          path: out
+      - name: Đọc tag
+        id: tag
+        run: echo "value=$(cat out/TAG)" >> "$GITHUB_OUTPUT"
+      - name: Gửi file lên VPS (scp)
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          source: "out/*.tar.gz,out/run.sh,out/docker-compose.test.yml"
+          target: ${{ secrets.TEST_DEPLOY_PATH }}
+          strip_components: 1
+      - name: Chạy run.sh trên VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            cd "${{ secrets.TEST_DEPLOY_PATH }}"
+            chmod +x run.sh
+            ./run.sh ${{ steps.tag.outputs.value }}

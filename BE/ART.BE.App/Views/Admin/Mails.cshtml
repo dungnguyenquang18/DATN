@@ -1,0 +1,91 @@
+@section Scripts {
+    <script src="~/lib/ckeditor/ckeditor.js"></script>
+    <script asp-append-version="true" src="~/js/mails.js"></script>
+    <script>$(document).ready(() => FeatureConfig.mount('mails', 'Mẫu mail'));</script>
+    <style>
+        .ck-editor {
+            display: flex !important;
+            flex-direction: column !important;
+            height: calc(100% - 25px) !important;
+            min-height: 0 !important;
+        }
+        .ck-editor__main {
+            flex: 1 1 0% !important;
+            min-height: 0 !important;
+            overflow-y: auto !important;
+        }
+        .ck-editor__editable_inline {
+            min-height: 100% !important;
+        }
+    </style>
+}
+
+<div class="d-flex">
+    <input class="cinput" placeholder="Nhập từ khóa tìm kiếm" oninput="onSeach(event)" />
+    <div class="flex-fill"></div>
+    <button class="cbtn" onclick="showAddMailTemplateDialog2()">Tạo template</button>
+</div>
+
+<div id="list-mails" class="mt-2"></div>
+
+@* <div class="ctable-content mt-2">
+    <div class="ctable-wrapper">
+        <table class="ctable">
+            <thead>
+                <tr>
+                    <th class="col-check"><input type="checkbox"/></th>
+                    <th class="col-text" style="min-width: 240px">Tên template</th>
+                    <th class="col-text" style="min-width: 1240px">Key</th>
+                    <th class="col-date" style="min-width: 1240px">Thay đổi cuối</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="copy">loasdadkasdnj ss hsd jbc ádhasd</td>
+                    <td>template_1</td>
+                    <td>01/01/2024</td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="copy">loasdadkasdnj ss hsd jbc ádhasd</td>
+                    <td>template_1</td>
+                    <td>01/01/2024</td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="copy">loasdadkasdnj ss hsd jbc ádhasd</td>
+                    <td>template_1</td>
+                    <td>01/01/2024</td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="copy">loasdadkasdnj ss hsd jbc ádhasd</td>
+                    <td>template_1</td>
+                    <td>01/01/2024</td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="copy">loasdadkasdnj ss hsd jbc ádhasd</td>
+                    <td>template_1</td>
+                    <td>01/01/2024</td>
+                </tr>
+                <tr>
+                    <td><input type="checkbox" /></td>
+                    <td class="copy">loasdadkasdnj ss hsd jbc ádhasd</td>
+                    <td>template_1</td>
+                    <td>01/01/2024</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="cpagination">
+        <div class="d-flex gap-2 align-items-center h-100">
+            <label class="clabel flex-fill">Hiển thị trang <b>1/36</b> với <b>32</b> kết quả (từ <b>1</b> đến <b>32</b>), tổng cộng <b>1834</b> bản ghi</label>
+            <label class="cactiontext text-black">Đầu</label>
+            <label class="cactiontext text-black">Trước</label>
+            <label class="cactiontext text-black">Sau</label>
+            <label class="cactiontext text-black">Cuối</label>
+        </div>
+    </div>
+</div> *@

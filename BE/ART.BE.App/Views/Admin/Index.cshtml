@@ -1,0 +1,123 @@
+﻿@{
+    ViewBag.Title = "Tổng quan";
+}
+
+@section Styles {
+    <style>
+        .dash-section { background: white; border: 1px solid #dee2e6; padding: 12px 16px; }
+        .dash-row { display: grid; grid-template-columns: 3fr 2fr; gap: 14px; margin-bottom: 14px; }
+        .dash-section h6 { font-size: 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+                .dash-list { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.9; }
+        .dash-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .dash-list li { break-inside: avoid; }
+        .dash-two { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start; }
+        @@media (max-width: 900px) { .dash-two, .dash-row { grid-template-columns: 1fr; } .dash-cols { grid-template-columns: 1fr; } }
+        .dash-list li span { font-weight: 600; }
+        .dash-section select { font-size: 13px; padding: 2px 6px; border: 1px solid #ced4da; background: white; font-weight: normal; }
+        .dash-tbl { font-size: 13px; width: 100%; }
+        .dash-tbl th, .dash-tbl td { padding: 4px 18px 4px 0; border-bottom: 1px solid #f1f3f5; text-align: left; }
+        .dash-tbl th.r, .dash-tbl td.r { text-align: right; }
+        .dash-ok { color: #2b8a3e; } .dash-bad { color: #c92a2a; } .dash-warn { color: #e67700; }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        const TZ_MIN = -new Date().getTimezoneOffset();
+        const num = n => Number(n || 0).toLocaleString('vi-VN');
+        const ms = v => v == null ? '<span class="dash-bad">không phản hồi</span>' : `${v} ms`;
+        const pct = (v, warn, bad) => v == null ? '--' : `<span class="${v >= bad ? 'dash-bad' : v >= warn ? 'dash-warn' : ''}">${v}%</span>`;
+        const li = (name, value) => `<li>${esc(name)}: <span>${value}</span></li>`;
+
+        async function loadSystem() {
+            const d = await getData('/api/dashboard/system');
+            if (!d || d === true) return;
+            $('#dash-ping').html(d.pings.map(p => li(`Ping ${p.name}`, ms(p.ms))).join('') || '<li class="text-muted">Chưa cấu hình host cần ping</li>');
+            $('#dash-live').html([
+                li('CPU', pct(d.cpu, 70, 90)),
+                li('RAM đã dùng', pct(d.memPercent, 80, 92)),
+                li('Ổ đĩa còn trống', d.diskFreePercent == null ? '--' : `<span class="${d.diskFreePercent < 10 ? 'dash-bad' : d.diskFreePercent < 20 ? 'dash-warn' : ''}">${d.diskFreePercent}%</span>`)
+            ].join(''));
+        }
+
+        async function loadCounts() {
+            const d = await getData(`/api/dashboard/counts?range=${$('#dash-range-sys').val()}&tz=${TZ_MIN}`);
+            if (!d || d === true) return;
+            $('#dash-counts').html([
+                li('Số request', num(d.requests)),
+                li('Số lỗi 5xx', `<span class="${d.errors5xx > 0 ? 'dash-bad' : ''}">${num(d.errors5xx)}</span>`),
+                li('Số người dùng', num(d.users)),
+                li('Số tác vụ đang chạy', num(d.runningJobs))
+            ].join(''));
+        }
+
+        async function loadTraffic() {
+            const d = await getData(`/api/dashboard/traffic?range=${$('#dash-range-tf').val()}&tz=${TZ_MIN}`);
+            if (!d || d === true) return;
+            trafficChart('#dash-chart', {
+                title: 'Lượt truy cập', yTitle: 'Lượt truy cập', xTitle: BUCKET_TITLE[d.bucket],
+                points: d.series.map(b => ({ label: bucketLabel(b.tsUtc, d.bucket), value: b.total }))
+            });
+            $('#dash-top-ips').html(d.topIps.map(x => `<tr><td>${esc(x.ip)}</td><td class="r">${num(x.visits)}</td><td class="r">${num(x.requests)}</td></tr>`).join('')
+                || '<tr><td colspan="3" class="text-muted">Chưa có dữ liệu</td></tr>');
+        }
+
+        function refreshAll() { loadSystem(); loadCounts(); loadTraffic(); }
+
+        $(document).ready(() => {
+            FeatureConfig.mount('dashboard', 'Thống kê');
+            refreshAll();
+            $(window).on('resize', () => loadTraffic());
+            setInterval(() => { if (!document.hidden) refreshAll(); }, 30000);
+        });
+    </script>
+}
+
+<div style="height:100%;overflow-y:auto;padding-right:6px">
+    <div class="d-flex mb-2">
+        <button class="cbtn" style="margin-left:auto" onclick="refreshAll()">Làm mới</button>
+    </div>
+
+    <div class="dash-row">
+        <div class="dash-section">
+            <h6>Hệ thống</h6>
+            <div class="dash-cols">
+                <ul id="dash-live" class="dash-list"></ul>
+                <ul id="dash-ping" class="dash-list"></ul>
+            </div>
+        </div>
+
+        <div class="dash-section">
+            <h6>Thống kê
+                <select id="dash-range-sys" onchange="loadCounts()" style="margin-left:auto">
+                    <option value="24h">24 giờ qua</option>
+                    <option value="7d">7 ngày qua</option>
+                    <option value="30d">30 ngày qua</option>
+                </select>
+            </h6>
+            <ul id="dash-counts" class="dash-list"></ul>
+        </div>
+    </div>
+
+    <div class="dash-section">
+        <h6>Truy cập
+            <select id="dash-range-tf" onchange="loadTraffic()" style="margin-left:auto">
+                <option value="24h">24 giờ (theo giờ)</option>
+                <option value="7d">7 ngày (theo ngày)</option>
+                <option value="30d">30 ngày (theo ngày)</option>
+                <option value="12m">12 tháng (theo tháng)</option>
+            </select>
+            <a class="cactiontext" style="font-weight:normal;text-decoration:none" href="/admin/traffic">Xem chi tiết</a>
+        </h6>
+        <div class="dash-two">
+            <div id="dash-chart"></div>
+            <div>
+                <div class="mb-1" style="font-size:14px;font-weight:600">Top 5 IP truy cập nhiều nhất</div>
+                <table class="dash-tbl">
+                    <thead><tr><th>IP</th><th class="r">Lượt truy cập</th><th class="r">Request</th></tr></thead>
+                    <tbody id="dash-top-ips"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

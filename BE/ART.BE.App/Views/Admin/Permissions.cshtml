@@ -1,0 +1,61 @@
+﻿@{
+    ViewData["Title"] = "Vai trò và quyền";
+}
+
+@section Styles {
+    <style>
+        .pm-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .pm-seg { display: inline-flex; border: 1px solid #dee2e6; border-radius: 4px; overflow: hidden; }
+        .pm-seg button { border: 0; background: white; padding: 2px 12px; height: 28px; font-size: 13px; }
+        .pm-seg button.active { background: #212529; color: white; }
+        .pm-body { display: flex; gap: 12px; margin-top: 10px; align-items: flex-start; }
+        .pm-col { display: flex; flex-direction: column; max-height: calc(100vh - 190px); border: 1px solid #dee2e6; background: white; }
+        .pm-left { width: 300px; flex: 0 0 300px; }
+        .pm-right { flex: 1; min-width: 0; }
+        .pm-search { padding: 6px; border-bottom: 1px solid #dee2e6; background: white; }
+        .pm-search input { width: 100%; }
+        .pm-list { overflow: auto; flex: 1; min-height: 0; }
+        .pm-item { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; cursor: pointer; font-size: 13px; }
+        .pm-item:hover { background: #f5f5f5; }
+        .pm-item.active { background: #212529; color: white; }
+        .pm-item.active .text-muted { color: #ced4da !important; }
+        .pm-module { position: sticky; top: 0; background: #f8f9fa; padding: 6px 12px; font-weight: 600; font-size: 13px; border-bottom: 1px solid #dee2e6; display: flex; align-items: center; gap: 8px; z-index: 1; }
+        .pm-row { padding: 5px 12px 5px 32px; border-bottom: 1px solid #f5f5f5; display: flex; align-items: center; gap: 8px; font-size: 13px; }
+        .pm-row:hover { background: #fafafa; }
+        .pm-row label { display: flex; gap: 8px; align-items: center; margin: 0; cursor: pointer; flex: 1; min-width: 0; }
+        .pm-row code { font-size: 12px; color: #6c757d; }
+        .pm-row .pm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .pm-head { padding: 10px 12px; border-bottom: 1px solid #dee2e6; background: white; position: sticky; top: 0; z-index: 2; }
+        .pm-empty { padding: 24px; text-align: center; color: #6c757d; font-style: italic; font-size: 13px; }
+        .pm-badge { font-size: 11px; background: #e9ecef; border-radius: 10px; padding: 0 7px; color: #495057; white-space: nowrap; }
+        .pm-tag { font-size: 11px; background: #ffe3e3; color: #c92a2a; border-radius: 3px; padding: 0 5px; }
+        @@media (max-width: 800px) { .pm-body { flex-direction: column; } .pm-left { width: 100%; flex: none; max-height: 320px; } }
+    </style>
+}
+
+@section Scripts {
+    <script asp-append-version="true" src="~/js/permissions.js"></script>
+    <script>$(document).ready(() => FeatureConfig.mount('roles', 'Vai trò và quyền'));</script>
+}
+
+<div class="pm-toolbar">
+    <div class="pm-seg">
+        <button id="pm-mode-role" class="active" onclick="PermissionPage.setMode('role')">Theo vai trò → quyền</button>
+        <button id="pm-mode-perm" onclick="PermissionPage.setMode('perm')">Theo quyền → vai trò</button>
+    </div>
+    <div class="flex-fill"></div>
+    <span id="pm-summary" class="text-muted" style="font-size: 13px"></span>
+    <button class="cbtn" onclick="PermissionPage.openRoleDialog()">+ Thêm vai trò</button>
+    <button class="cbtn" onclick="PermissionPage.rescan()" title="Quét lại các action của API và cập nhật danh sách quyền">Quét lại quyền</button>
+</div>
+
+<div class="pm-body">
+    <div class="pm-col pm-left">
+        <div class="pm-search"><input id="pm-search-left" class="cinput" oninput="PermissionPage.onSearch('left', event)" /></div>
+        <div class="pm-list" id="pm-left"></div>
+    </div>
+    <div class="pm-col pm-right">
+        <div class="pm-search"><input id="pm-search-right" class="cinput" oninput="PermissionPage.onSearch('right', event)" /></div>
+        <div class="pm-list" id="pm-right"></div>
+    </div>
+</div>

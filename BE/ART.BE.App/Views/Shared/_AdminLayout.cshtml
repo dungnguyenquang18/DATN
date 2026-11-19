@@ -1,0 +1,108 @@
+@{
+    Layout = "_Layout";
+    int sidebarWidth = 250;
+    int headerHeight = 50;
+}
+
+@section Styles {
+    <style>
+        .admin-header {
+            height: @(headerHeight)px;
+            position: fixed;
+            top: 0;
+            left: @(sidebarWidth)px;
+            right: 0;
+        }
+
+        .admin-sidebar {
+            width: @(sidebarWidth)px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+        }
+
+        .admin-content {
+            left: @(sidebarWidth)px;
+            top: @(headerHeight)px;
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            overflow-y: auto;      /* trang dài hơn màn hình thì cuộn ở đây */
+        }
+
+        .nav-item {
+            padding: 4px 8px;
+        }
+        
+        .nav-item:not(.active):hover, .nav-item.active {
+            background-color: white;
+            color: black;
+        }
+    </style>
+
+    @await RenderSectionAsync("Styles", false);
+}
+
+<body>
+    <!--Header-->
+    <div class="admin-header">
+        <header class="border border h-100 flex px-3 items-center justify-between shrink-0 shadow-sm">
+            <div class="flex items-center gap-3">
+                <span id="pageLabel" class="font-bold text-slate-900 text-sm">--</span>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-medium">
+                <span id="loggedInUserName" class="text-slate-500 font-mono">--</span>
+                <span class="text-slate-300">|</span>
+                <button id="btnLogout" class="text-slate-500 hover:underline font-mono">Đăng xuất</button>
+            </div>
+        </header>
+    </div>
+
+    <!--Sidebar-->
+    <div class="admin-sidebar">
+        <aside class="bg-slate-900 border-r border-slate-800 text-white flex flex-col justify-between shrink-0 min-h-screen">
+            <div>
+                <!-- Sidebar Header / Branding -->
+                <div class="bg-slate-950 p-2 border-b border-slate-800 flex items-center justify-between" style="height: 50px">
+                     <span class="font-bold text-sm tracking-tight">ADMIN</span>
+                </div>
+
+                <!-- Vertical Navigation Menu -->
+                <nav class="p-2 flex flex-col gap-1.5">
+                    <a class="nav-item" href="/admin">Thống kê</a>
+                    <a class="nav-item" href="/admin/permissions">Vai trò và quyền</a>
+                    <a class="nav-item" href="/admin/users">Người dùng</a>
+                    <a class="nav-item" href="/admin/mails">Mail</a>
+                    <a class="nav-item" href="/admin/jobs">Tác vụ</a>
+                    <a class="nav-item" href="/admin/jobrunnerhosts">Host tác vụ</a>
+                    <a class="nav-item" href="/admin/monitor">Theo dõi demo</a>
+                    <a class="nav-item" href="/admin/traffic">Truy cập và bảo mật</a>
+                    <a class="nav-item" href="/admin/logs">Nhật ký hệ thống</a>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer / User Info -->
+            @* <div class="p-2 bg-slate-950 border-t border-slate-800 flex flex-col gap-3">
+                <button class="w-full bg-slate-900 hover:bg-slate-800  text-slate-300 font-bold py-1.5 px-3 text-xs flex items-center justify-center gap-1.5 transition-colors">
+                    <span>Đăng xuất</span>
+                </button>
+            </div> *@
+        </aside>
+    </div>
+
+    <!--Content-->
+    <div class="admin-content">
+        <div id="fc-root" class="d-flex flex-column p-2" style="height: 100%; width: 100%;">
+            @RenderBody()
+        </div>
+    </div>
+
+</body>
+
+@section Scripts {
+    <script asp-append-version="true" src="~/js/adminLayout.js"></script>
+    <script asp-append-version="true" src="~/js/featureConfig.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+}

@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/logs/
+**/job-logs/
+**/*.user
+.env
+.env.*
+!.env.example
+deploy/
+docs/
+ART.BE.Tests/
+Dockerfile*

@@ -1,0 +1,19 @@
+@model ART.Simulator.Models.SimData?
+@{ var existing = (HashSet<int>)ViewBag.Existing; }
+@if (Model == null) { <p class="bad">@ViewBag.Error</p> return; }
+<p>Thêm thiết bị sẽ đăng nhập BE bằng tài khoản admin ở trang Cấu hình, tạo thiết bị (nếu chưa có) và cấp khóa API.</p>
+<form method="post" asp-action="Add">
+    <p>Nhanh: thêm <input type="number" name="first" value="0" min="0" max="500" style="width:70px" /> thiết bị đầu tiên chưa thêm (ưu tiên thiết bị có sự cố)
+        <button>Thêm</button></p>
+    <table>
+        <tr><th></th><th>IP</th><th>Mã nguồn</th><th>Số đoạn</th><th>Đoạn sự cố</th></tr>
+        @foreach (var d in Model.Devices.OrderByDescending(x => x.IncidentChunks).ThenBy(x => x.Ip))
+        {
+            <tr>
+                <td>@if (existing.Contains(d.Ext)) { <span class="ok">đã thêm</span> } else { <input type="checkbox" name="ext" value="@d.Ext" /> }</td>
+                <td>@d.Ip</td><td>@d.Ext</td><td>@d.Chunks.Count</td><td>@d.IncidentChunks</td>
+            </tr>
+        }
+    </table>
+    <button>Thêm các thiết bị đã chọn</button>
+</form>

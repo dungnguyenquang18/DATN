@@ -1,0 +1,27 @@
+# Chạy trên VPS qua run.sh. IMAGE_TAG do run.sh truyền vào; cấu hình khác nằm trong .env cùng thư mục.
+services:
+  app:
+    image: art-be-app:${IMAGE_TAG:?thiếu IMAGE_TAG}
+    container_name: art-be-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      JOB_LOG_DIR: /data/job-logs
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      - ./data/uploads:/app/uploads
+      - ./data/job-logs:/data/job-logs
+      - ./data/app-logs:/app/logs
+
+  runner:
+    image: art-be-runner:${IMAGE_TAG:?thiếu IMAGE_TAG}
+    container_name: art-be-runner
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      JOB_LOG_DIR: /data/job-logs
+    volumes:
+      - ./data/job-logs:/data/job-logs
+      - ./data/runner-logs:/app/logs

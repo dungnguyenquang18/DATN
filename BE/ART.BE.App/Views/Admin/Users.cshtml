@@ -1,0 +1,76 @@
+@{
+    ViewBag.Title = "Quản lý người dùng";
+}
+
+@section Scripts {
+    <script asp-append-version="true" src="~/js/users.js"></script>
+    <script>$(document).ready(() => FeatureConfig.mount('users', 'Người dùng'));</script>
+}
+
+<div class="flex items-center justify-end w-full mb-2">
+    <button class="cbtn" onclick="showAddUserDialog()">Tạo người dùng mới</button>
+</div>
+
+<!--Content-->
+<div class="bg-white border border-slate-300 p-3 flex flex-col gap-2 shadow-sm w-full">
+    <!-- Header & Search Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+        <!-- Filter Dropdowns & Search Input -->
+        <div class="flex items-center gap-2 flex-wrap">
+            <!-- Input Tìm Kiếm -->
+            <input id="search" type="text" autocomplete="off" class="cinput w-60" placeholder="Tìm kiếm tài khoản, họ tên, email...">
+            
+            <!-- Dropdown Lọc Trạng Thái -->
+            <select id="isLockedFilter" class="cselect">
+                <option value="">-- Tất cả Trạng thái --</option>
+                <option value="false">Hoạt động</option>
+                <option value="true">Bị khóa</option>
+            </select>
+
+            <!-- Dropdown Lọc Vai Trò -->
+            <select id="roleFilter" class="cselect">
+                <option value="">-- Tất cả Vai trò --</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="w-full overflow-x-auto border border-slate-300">
+        <table class="w-full text-left border-collapse min-w-[1250px] table-fixed">
+            <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs uppercase border-b border-slate-300">
+                    <!-- Cột 1: Checkbox -->
+                    <th class="w-12 text-center p-2.5 border-r border-slate-200 shrink-0">
+                        <input type="checkbox" class="accent-slate-900 cursor-pointer">
+                    </th>
+                    <!-- Thông tin chi tiết -->
+                    <th class="w-36 p-2.5 border-r border-slate-200 shrink-0">TÀI KHOẢN</th>
+                    <th class="w-36 p-2.5 border-r border-slate-200 shrink-0">HỌ ĐỆM</th>
+                    <th class="w-28 p-2.5 border-r border-slate-200 shrink-0">TÊN</th>
+                    <th class="w-48 p-2.5 border-r border-slate-200 shrink-0">EMAIL</th>
+                    <th class="w-36 p-2.5 border-r border-slate-200 shrink-0">TRẠNG THÁI</th>
+                    <th class="w-36 p-2.5 border-r border-slate-200 shrink-0">KÍCH HOẠT EMAIL</th>
+                    <th class="w-32 p-2.5 border-r border-slate-200 shrink-0">VAI TRÒ</th>
+                    <!-- Các cột Action -->
+                    <th class="w-20 text-center p-2.5 border-r border-slate-200 shrink-0">XEM</th>
+                    <th class="w-20 text-center p-2.5 border-r border-slate-200 shrink-0">SỬA</th>
+                    <th class="w-20 text-center p-2.5 border-r border-slate-200 shrink-0">XÓA</th>
+                    <th class="w-32 text-center p-2.5 shrink-0">KHÓA / MỞ</th>
+                </tr>
+            </thead>
+            <tbody id="listUsers" class="divide-y divide-slate-200 text-xs">
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Footer Pagination Bar -->
+    <div id="paging" class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+        <div class="text-slate-600 font-mono">
+            <span id="totalInfo"></span>
+            <span class="mx-1.5 text-slate-300">|</span>
+            <span id="pageInfo"></span>
+            <button class="cbtn">Trang trước</button>
+            <button class="cbtn">Trang sau</button>
+        </div>
+    </div>
+</div>
+
