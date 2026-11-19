@@ -21,6 +21,7 @@ services:
     restart: unless-stopped
     environment:
       ASPNETCORE_URLS: http://+:8080
+      TZ: Asia/Ho_Chi_Minh   # chỉ để hiển thị giờ địa phương; gửi log vẫn dùng UTC
       SIM_BACKEND_URL: ${SIM_BACKEND_URL:?thiếu SIM_BACKEND_URL trong .env (URL công khai của App)}
       SIM_ADMIN_ACCOUNT: ${SIM_ADMIN_ACCOUNT:-}
       SIM_ADMIN_PASSWORD: ${SIM_ADMIN_PASSWORD:-}
