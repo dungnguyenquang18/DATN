@@ -34,7 +34,7 @@ namespace ART.BE.IL.JWT
             var setting = await _settingService.GetAllSettingsAsync();
             List<Claim> claims = new()
             {
-                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new(ClaimTypes.NameIdentifier, user.GuidId.ToString()),
                 new(ClaimTypes.Name, user.UserName),
                 new(ClaimTypes.Email, user.Email)
             };
@@ -61,10 +61,12 @@ namespace ART.BE.IL.JWT
             if (isEnabledRefreshToken)
             {
                 refreshToken = GenerateRefreshToken();
-                var refreshTokenKey = $"refresh_token:{user.Id}";
+                var refreshTokenKey = $"refresh_token:{user.GuidId}";
+                var tokenToUserKey = $"token_to_user:{refreshToken}";
                 var refreshTokenTTL = TimeSpan.FromMinutes(
                     setting.GetValue<int>(IdentityConfigKeys.REFRESH_TOKEN_TTL_MIN));
                 await _cacheService.SetAsync(refreshTokenKey, refreshToken, refreshTokenTTL);
+                await _cacheService.SetAsync(tokenToUserKey, user.GuidId.ToString(), refreshTokenTTL);
             }
 
             return new UserTokenDto
@@ -126,6 +128,13 @@ namespace ART.BE.IL.JWT
                 return false;
             }
             return true;
+        }
+
+        public async Task<string?> GetUserIdByRefreshTokenAsync(string refreshToken)
+        {
+            var tokenToUserKey = $"token_to_user:{refreshToken}";
+            var (exists, userId) = await _cacheService.GetAsync<string>(tokenToUserKey);
+            return exists ? userId : null;
         }
 
         public async Task RevokeToken(string accessToken)

@@ -183,18 +183,19 @@ namespace ART.BE.BL.IdentityContext.Services.Impl
                 throw CustomException.Unauthorized("Không tìm thấy Refresh token trong Cookie.");
             }
 
-            if (string.IsNullOrEmpty(accessToken))
+            string? userIdClaim = null;
+            if (!string.IsNullOrEmpty(accessToken))
             {
-                throw CustomException.Unauthorized("Access token không hợp lệ.");
+                var principal = await _tokenService.ValidateAccessTokenAsync(accessToken);
+                userIdClaim = principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             }
 
-            var principal = await _tokenService.ValidateAccessTokenAsync(accessToken);
-            if (principal == null)
+            // Nếu access_token bị thiếu hoặc hết hạn bị browser xóa cookie, tra cứu qua refresh_token
+            if (string.IsNullOrEmpty(userIdClaim))
             {
-                throw CustomException.Unauthorized("Access token không hợp lệ.");
+                userIdClaim = await _tokenService.GetUserIdByRefreshTokenAsync(refreshToken);
             }
 
-            var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId))
             {
                 throw CustomException.Unauthorized("Thông tin người dùng trong token không hợp lệ.");
