@@ -9,6 +9,7 @@ namespace ART.BE.BL.IdentityContext.Services
         Task<UserTokenDto> IssueToken(User user, List<string> userRoleNames, bool isLogin);
         Task<ClaimsPrincipal?> ValidateAccessTokenAsync(string accessToken);
         Task<bool> ValidateRefreshTokenAsync(string userId, string refreshToken);
+        Task<string?> GetUserIdByRefreshTokenAsync(string refreshToken);
         Task RevokeToken(string accessToken);
         Task<bool> IsRevokedToken(string accessToken);
     }
