@@ -7,6 +7,7 @@
 
     <!-- Tooltip tích hợp: Khi có error hiển thị tooltip đỏ, bình thường hiển thị tooltip đen nếu có -->
     <BaseTooltip
+      block
       :content="activeTooltipContent"
       :variant="activeTooltipVariant"
       :disabled="!activeTooltipContent"
@@ -34,26 +35,30 @@
 
         <span v-if="$slots.suffix || type === 'password'" class="base-input__suffix">
           <slot name="suffix">
-            <button
+            <BaseTooltip
               v-if="type === 'password'"
-              type="button"
-              class="password-toggle-btn"
-              :title="isPasswordVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
-              @click="isPasswordVisible = !isPasswordVisible"
+              :content="isPasswordVisible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'"
+              placement="top"
             >
-              <!-- Biểu tượng ẩn mật khẩu -->
-              <svg v-if="isPasswordVisible" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
-                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
-                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
-                <line x1="2" y1="2" x2="22" y2="22"></line>
-              </svg>
-              <!-- Biểu tượng hiện mật khẩu -->
-              <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
+              <button
+                type="button"
+                class="password-toggle-btn"
+                @click="isPasswordVisible = !isPasswordVisible"
+              >
+                <!-- Biểu tượng ẩn mật khẩu -->
+                <svg v-if="isPasswordVisible" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                  <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                  <line x1="2" y1="2" x2="22" y2="22"></line>
+                </svg>
+                <!-- Biểu tượng hiện mật khẩu -->
+                <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </BaseTooltip>
           </slot>
         </span>
       </div>

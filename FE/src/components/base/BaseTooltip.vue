@@ -1,7 +1,7 @@
 <template>
   <div
     ref="triggerRef"
-    class="base-tooltip-trigger"
+    :class="['base-tooltip-trigger', { 'base-tooltip-trigger--block': block }]"
     @mouseenter="onMouseEnter"
     @mouseleave="onMouseLeave"
     @focusin="onMouseEnter"
@@ -70,6 +70,10 @@ const props = defineProps({
     validator: (val) => ['auto', 'bottom', 'top'].includes(val)
   },
   disabled: {
+    type: Boolean,
+    default: false
+  },
+  block: {
     type: Boolean,
     default: false
   },
@@ -204,8 +208,17 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .base-tooltip-trigger {
-  display: inline-block;
-  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: max-content;
+  max-width: 100%;
+
+  &--block {
+    display: block;
+    width: 100%;
+  }
 }
 
 .base-tooltip {
