@@ -14,16 +14,19 @@
       <span>Kế tiếp: <strong>{{ formattedCountdown }}</strong></span>
     </div>
 
-    <button class="cycle-refresh-btn" :disabled="refreshing" title="Chạy đồng bộ chu kỳ mới" @click="handleRefresh">
-      <svg :class="{ 'is-spinning': refreshing }" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-      </svg>
-    </button>
+    <BaseTooltip content="Chạy đồng bộ chu kỳ mới" placement="bottom">
+      <button class="cycle-refresh-btn" :disabled="refreshing" @click="handleRefresh">
+        <svg :class="{ 'is-spinning': refreshing }" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+        </svg>
+      </button>
+    </BaseTooltip>
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
+import BaseTooltip from '@/components/base/BaseTooltip.vue'
 
 const props = defineProps({
   currentCycle: {
@@ -82,12 +85,14 @@ onUnmounted(() => {
   border-radius: $radius-full;
   font-size: $font-xs;
   box-shadow: $shadow-xs;
+  white-space: nowrap;
 }
 
 .cycle-status {
   display: flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .live-indicator {
@@ -123,15 +128,20 @@ onUnmounted(() => {
 }
 
 .cycle-refresh-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 24px;
+  height: 24px;
   color: $color-text-secondary;
-  padding: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
   border-radius: $radius-sm;
+  cursor: pointer;
   transition: all $transition-fast;
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: $color-primary;
     background-color: $color-bg-subtle;
   }

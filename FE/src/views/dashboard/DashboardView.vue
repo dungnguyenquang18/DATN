@@ -29,14 +29,16 @@
           Làm mới
         </BaseButton>
 
-        <BaseButton variant="outline" size="md" :loading="triggeringInference" @click="handleManualRun" title="Chạy tay một chu kỳ suy luận mới">
-          <template #icon>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="5 3 19 12 5 21 5 3"></polygon>
-            </svg>
-          </template>
-          Chạy chu kỳ
-        </BaseButton>
+        <BaseTooltip content="Chạy tay một chu kỳ suy luận mới" placement="bottom">
+          <BaseButton variant="outline" size="md" :loading="triggeringInference" @click="handleManualRun">
+            <template #icon>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </template>
+            Chạy chu kỳ
+          </BaseButton>
+        </BaseTooltip>
       </div>
     </div>
 
@@ -174,6 +176,7 @@
           <RiskBadge
             :probability="row.pCombined"
             :threshold="alertsStore.policyThreshold"
+            :is-alert="row.isAlert"
             :show-label="true"
           />
         </template>
@@ -224,6 +227,7 @@ import BaseSelect from '@/components/base/BaseSelect.vue'
 import BaseCombobox from '@/components/base/BaseCombobox.vue'
 import BaseAlert from '@/components/base/BaseAlert.vue'
 import BaseStatCard from '@/components/base/BaseStatCard.vue'
+import BaseTooltip from '@/components/base/BaseTooltip.vue'
 import RiskBadge from '@/components/common/RiskBadge.vue'
 
 const router = useRouter()
@@ -282,12 +286,12 @@ let searchDebounce = null
 const onSearchChange = () => {
   clearTimeout(searchDebounce)
   searchDebounce = setTimeout(() => {
-    alertsStore.fetchAlerts()
+    alertsStore.fetchAlerts(alertsStore.selectedRunId)
   }, 300)
 }
 
 const onToggleOnlyAlerts = () => {
-  alertsStore.fetchAlerts()
+  alertsStore.fetchAlerts(alertsStore.selectedRunId)
 }
 
 const onCycleChange = async (newRunId) => {
@@ -299,7 +303,7 @@ const refreshData = async () => {
     alertsStore.fetchPolicy(),
     alertsStore.fetchRuns()
   ])
-  await alertsStore.fetchAlerts()
+  await alertsStore.fetchAlerts(alertsStore.selectedRunId)
 }
 
 const handleManualRun = async () => {
@@ -315,22 +319,25 @@ const handleManualRun = async () => {
     } else if (alertsStore.latestRun?.id) {
       await alertsStore.selectRun(alertsStore.latestRun.id)
     } else {
-      await alertsStore.fetchAlerts()
+      await alertsStore.fetchAlerts(alertsStore.selectedRunId)
     }
     await alertsStore.fetchPolicy()
+
+    const predictedCount = res?.predicted ?? res?.predictionCount ?? 0
+    const alertCount = res?.alerts ?? res?.alertCount ?? 0
 
     if (res?.skipped) {
       const windowTimeStr = res.windowEndUtc || alertsStore.latestRun?.windowEndUtc
       actionNotice.value = {
         variant: 'info',
         title: 'Chu kỳ đã hoàn thành trước đó',
-        message: `Chu kỳ gần nhất kết thúc lúc ${windowTimeStr ? formatDateTimeVN(windowTimeStr, 'time-hm') : 'gần đây'} đã được thực hiện xong. Chu kỳ suy luận tự động định kỳ 5 phút/lần, bạn có thể chờ đến mốc chu kỳ kế tiếp để hệ thống tạo chu kỳ mới.`
+        message: `Chu kỳ gần nhất kết thúc lúc ${windowTimeStr ? formatDateTimeVN(windowTimeStr, 'time-hm') : 'gần đây'} đã được thực hiện xong (${predictedCount} thiết bị được dự báo, ${alertCount} cảnh báo). Hệ thống đã tự động chọn và nạp kết quả của chu kỳ này. Bạn có thể đợi đến mốc 5 phút tiếp theo để chạy chu kỳ mới.`
       }
     } else {
       actionNotice.value = {
         variant: 'success',
         title: 'Chạy chu kỳ thành công',
-        message: `Đã hoàn thành chu kỳ suy luận mới (${res?.predictionCount ?? 0} thiết bị được dự báo, ${res?.alertCount ?? 0} cảnh báo). Dropdown và bảng danh sách đã tự động cập nhật kết quả vừa suy luận.`
+        message: `Đã hoàn thành chu kỳ suy luận mới (${predictedCount} thiết bị được dự báo, ${alertCount} cảnh báo). Dropdown và bảng danh sách đã tự động cập nhật kết quả vừa suy luận.`
       }
     }
   } catch (err) {

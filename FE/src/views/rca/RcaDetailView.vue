@@ -305,14 +305,36 @@ const fetchPredictionDetail = async () => {
   error.value = ''
   try {
     predictionData.value = await monitoringService.getPrediction(predictionId.value)
-    if (predictionData.value?.deviceId) {
+    const targetRunId = predictionData.value?.run?.id
+    const targetDeviceId = predictionData.value?.deviceId
+
+    if (targetRunId && targetDeviceId) {
       try {
-        const summary = await monitoringService.getDeviceSummary(predictionData.value.deviceId)
-        if (summary?.lastQuality) {
-          deviceQuality.value = summary.lastQuality
+        // Lấy đúng chất lượng dữ liệu của thiết bị trong chu kỳ suy luận này
+        const qualityList = await monitoringService.getDeviceQuality(targetRunId)
+        const matched = qualityList?.find(q => q.deviceId === targetDeviceId)
+        if (matched) {
+          deviceQuality.value = matched
+        } else {
+          // Fallback nếu chu kỳ chưa lưu bảng device-quality
+          const summary = await monitoringService.getDeviceSummary(targetDeviceId)
+          if (summary?.lastQuality) {
+            deviceQuality.value = summary.lastQuality
+          }
         }
       } catch (qErr) {
-        console.warn('Could not load device summary quality:', qErr)
+        console.warn('Lỗi lấy chất lượng theo chu kỳ, fallback sang summary:', qErr)
+        try {
+          const summary = await monitoringService.getDeviceSummary(targetDeviceId)
+          if (summary?.lastQuality) {
+            deviceQuality.value = summary.lastQuality
+          }
+        } catch (_) {}
+      }
+    } else if (targetDeviceId) {
+      const summary = await monitoringService.getDeviceSummary(targetDeviceId)
+      if (summary?.lastQuality) {
+        deviceQuality.value = summary.lastQuality
       }
     }
   } catch (err) {

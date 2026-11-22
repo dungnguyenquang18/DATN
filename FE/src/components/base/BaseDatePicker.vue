@@ -18,6 +18,7 @@
     <div class="base-datepicker__wrapper">
       <!-- Tooltip tích hợp: Khi có error hiển thị tooltip đỏ, bình thường hiển thị tooltip đen nếu có -->
       <BaseTooltip
+        block
         :content="activeTooltipContent"
         :variant="activeTooltipVariant"
         :disabled="!activeTooltipContent"
@@ -50,18 +51,18 @@
         </div>
 
         <div class="trigger-actions">
-          <button
-            v-if="clearable && modelValue"
-            type="button"
-            class="clear-btn"
-            title="Xóa lựa chọn"
-            @click.stop="clearDate"
-          >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <BaseTooltip v-if="clearable && modelValue" content="Xóa lựa chọn" placement="top">
+            <button
+              type="button"
+              class="clear-btn"
+              @click.stop="clearDate"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </BaseTooltip>
 
           <span class="arrow-icon" :class="{ 'is-rotated': isOpen }">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -81,17 +82,21 @@
               <!-- Calendar Navigation Header -->
               <div class="calendar-header">
                 <div class="nav-group">
-                  <button type="button" class="nav-btn" title="Năm trước" @click="prevYear">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="11 17 6 12 11 7"></polyline>
-                      <polyline points="18 17 13 12 18 7"></polyline>
-                    </svg>
-                  </button>
-                  <button type="button" class="nav-btn" title="Tháng trước" @click="prevMonth">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="15 18 9 12 15 6"></polyline>
-                    </svg>
-                  </button>
+                  <BaseTooltip content="Năm trước" placement="top">
+                    <button type="button" class="nav-btn" @click="prevYear">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="11 17 6 12 11 7"></polyline>
+                        <polyline points="18 17 13 12 18 7"></polyline>
+                      </svg>
+                    </button>
+                  </BaseTooltip>
+                  <BaseTooltip content="Tháng trước" placement="top">
+                    <button type="button" class="nav-btn" @click="prevMonth">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                      </svg>
+                    </button>
+                  </BaseTooltip>
                 </div>
 
                 <div class="current-month-year">
@@ -99,17 +104,21 @@
                 </div>
 
                 <div class="nav-group">
-                  <button type="button" class="nav-btn" title="Tháng sau" @click="nextMonth">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                  </button>
-                  <button type="button" class="nav-btn" title="Năm sau" @click="nextYear">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="13 17 18 12 13 7"></polyline>
-                      <polyline points="6 17 11 12 6 7"></polyline>
-                    </svg>
-                  </button>
+                  <BaseTooltip content="Tháng sau" placement="top">
+                    <button type="button" class="nav-btn" @click="nextMonth">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="9 18 15 12 9 6"></polyline>
+                      </svg>
+                    </button>
+                  </BaseTooltip>
+                  <BaseTooltip content="Năm sau" placement="top">
+                    <button type="button" class="nav-btn" @click="nextYear">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="13 17 18 12 13 7"></polyline>
+                        <polyline points="6 17 11 12 6 7"></polyline>
+                      </svg>
+                    </button>
+                  </BaseTooltip>
                 </div>
               </div>
 

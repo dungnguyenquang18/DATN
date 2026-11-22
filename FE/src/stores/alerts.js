@@ -31,7 +31,10 @@ export const useAlertsStore = defineStore('alerts', () => {
     if (policy.value?.mode === 'Threshold') {
       return policy.value.value
     }
-    return 0.65
+    if (policy.value?.mode === 'TopN') {
+      return null
+    }
+    return 0.5
   })
 
   const fetchPolicy = async () => {
@@ -60,10 +63,10 @@ export const useAlertsStore = defineStore('alerts', () => {
     }
   }
 
-  const fetchAlerts = async (runId = null) => {
+  const fetchAlerts = async (runId = undefined) => {
     loading.value = true
     try {
-      const targetRunId = runId !== undefined ? runId : selectedRunId.value
+      const targetRunId = (runId !== undefined && runId !== null) ? runId : selectedRunId.value
 
       const res = await monitoringService.getAlerts({
         runId: targetRunId || undefined,
@@ -97,6 +100,9 @@ export const useAlertsStore = defineStore('alerts', () => {
       // Nếu người dùng đang xem chu kỳ mới nhất hoặc chu kỳ vừa hoàn thành
       if (wasViewingLatest || selectedRunId.value === payload.runId) {
         selectedRunId.value = payload.runId || latestRun.value?.id
+        await fetchAlerts(selectedRunId.value)
+      } else {
+        // Người dùng đang tra cứu chu kỳ lịch sử khác: giữ nguyên chu kỳ đã chọn
         await fetchAlerts(selectedRunId.value)
       }
     })

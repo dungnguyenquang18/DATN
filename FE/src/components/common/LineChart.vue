@@ -20,12 +20,12 @@
         <!-- Grid lines -->
         <g class="grid-lines">
           <line
-            v-for="i in 5"
+            v-for="(tick, i) in yTicks"
             :key="i"
             :x1="padding.left"
-            :y1="getY((i - 1) * 0.25)"
+            :y1="getY(tick)"
             :x2="width - padding.right"
-            :y2="getY((i - 1) * 0.25)"
+            :y2="getY(tick)"
             stroke="#f1f5f9"
             stroke-width="1"
           />
@@ -33,7 +33,7 @@
 
         <!-- Threshold line -->
         <line
-          v-if="threshold !== null"
+          v-if="threshold !== null && threshold !== undefined"
           :x1="padding.left"
           :y1="getY(threshold)"
           :x2="width - padding.right"
@@ -54,20 +54,21 @@
             stroke-linejoin="round"
           />
           <!-- Points -->
-          <circle
-            v-for="(val, idx) in s.data"
-            :key="idx"
-            :cx="getX(idx)"
-            :cy="getY(val)"
-            :r="s.highlightThreshold && val >= threshold ? 5.5 : 4"
-            :fill="s.highlightThreshold && val >= threshold ? '#ef4444' : s.color"
-            stroke="#ffffff"
-            stroke-width="2"
-            class="chart-point"
-            @mouseenter="showPointTooltip($event, idx, s.name, val, s.color)"
-            @mouseleave="hidePointTooltip"
-            @click="$emit('point-click', { index: idx, label: labels[idx], series: s.name, value: val })"
-          />
+          <template v-for="(val, idx) in s.data" :key="idx">
+            <circle
+              v-if="val !== null && val !== undefined && !isNaN(val)"
+              :cx="getX(idx)"
+              :cy="getY(val)"
+              :r="isAlertPoint(s, idx, val) ? 5.5 : 4"
+              :fill="isAlertPoint(s, idx, val) ? '#ef4444' : s.color"
+              stroke="#ffffff"
+              stroke-width="2"
+              class="chart-point"
+              @mouseenter="showPointTooltip($event, idx, s.name, val, s.color)"
+              @mouseleave="hidePointTooltip"
+              @click="$emit('point-click', { index: idx, label: labels[idx], series: s.name, value: val })"
+            />
+          </template>
         </g>
 
         <!-- X Axis Labels -->
@@ -89,16 +90,16 @@
         <!-- Y Axis Labels -->
         <g class="y-labels">
           <text
-            v-for="i in 5"
+            v-for="(tick, i) in yTicks"
             :key="i"
             :x="padding.left - 8"
-            :y="getY((i - 1) * 0.25) + 4"
+            :y="getY(tick) + 4"
             text-anchor="end"
             fill="#94a3b8"
             font-size="10"
             font-family="Inter, sans-serif"
           >
-            {{ formatY ? formatY((i - 1) * 0.25) : `${Math.round((i - 1) * 25)}%` }}
+            {{ formatY ? formatY(tick) : `${Math.round(tick * 100)}%` }}
           </text>
         </g>
       </svg>
@@ -226,6 +227,41 @@ const formatValue = (seriesName, val) => {
   return `${(val * 100).toFixed(1)}%`
 }
 
+const yMax = computed(() => {
+  let max = 1.0
+  if (props.threshold !== null && props.threshold !== undefined && !isNaN(props.threshold)) {
+    max = Math.max(max, props.threshold)
+  }
+  if (props.series && props.series.length > 0) {
+    for (const s of props.series) {
+      if (Array.isArray(s.data)) {
+        for (const v of s.data) {
+          if (typeof v === 'number' && !isNaN(v)) {
+            max = Math.max(max, v)
+          }
+        }
+      }
+    }
+  }
+  if (max <= 1.0) return 1.0
+  // Nếu max > 1, làm tròn lên nấc đẹp (ví dụ bước 0.25 hoặc 0.5)
+  const step = max > 2 ? 0.5 : 0.25
+  return Math.ceil(max / step) * step
+})
+
+const yTicks = computed(() => {
+  const max = yMax.value
+  return [0, max * 0.25, max * 0.5, max * 0.75, max]
+})
+
+const isAlertPoint = (s, idx, val) => {
+  if (val === null || val === undefined || isNaN(val)) return false
+  if (s.alerts && s.alerts[idx] !== undefined) {
+    return Boolean(s.alerts[idx])
+  }
+  return Boolean(s.highlightThreshold && props.threshold !== null && props.threshold !== undefined && val >= props.threshold)
+}
+
 const getX = (index) => {
   const count = props.labels.length
   if (count <= 1) return padding.left
@@ -234,17 +270,31 @@ const getX = (index) => {
 }
 
 const getY = (value) => {
+  if (value === null || value === undefined || isNaN(value)) return null
   const chartHeight = props.height - padding.top - padding.bottom
-  const clamped = Math.max(0, Math.min(1, value))
-  return props.height - padding.bottom - clamped * chartHeight
+  const ratio = Math.max(0, value) / (yMax.value || 1.0)
+  return props.height - padding.bottom - ratio * chartHeight
 }
 
 const getLinePath = (data) => {
   if (!data || data.length === 0) return ''
-  return data.map((val, idx) => {
-    const cmd = idx === 0 ? 'M' : 'L'
-    return `${cmd} ${getX(idx)} ${getY(val)}`
-  }).join(' ')
+  let path = ''
+  let isDrawing = false
+  data.forEach((val, idx) => {
+    if (val === null || val === undefined || isNaN(val)) {
+      isDrawing = false
+      return
+    }
+    const y = getY(val)
+    const x = getX(idx)
+    if (!isDrawing) {
+      path += `M ${x} ${y} `
+      isDrawing = true
+    } else {
+      path += `L ${x} ${y} `
+    }
+  })
+  return path.trim()
 }
 
 const visibleLabels = computed(() => {
