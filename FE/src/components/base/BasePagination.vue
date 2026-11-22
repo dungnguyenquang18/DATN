@@ -13,28 +13,14 @@
       <div v-if="showSizeChanger" class="base-pagination__size-changer">
         <span class="base-pagination__size-label">Số dòng/trang</span>
         <div class="base-pagination__select-wrapper">
-          <select
-            :value="activePageSize"
-            class="base-pagination__select"
-            @change="onSizeChange($event.target.value)"
-          >
-            <option v-for="opt in pageSizeOptions" :key="opt" :value="opt">
-              {{ opt }}
-            </option>
-          </select>
-          <svg
-            class="base-pagination__select-arrow"
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+          <BaseCombobox
+            :model-value="activePageSize"
+            :options="pageSizeOptions"
+            :searchable="false"
+            size="sm"
+            placement="top"
+            @update:model-value="onSizeChange"
+          />
         </div>
       </div>
 
@@ -150,6 +136,7 @@
 <script setup>
 import { computed } from 'vue'
 import BaseTooltip from '@/components/base/BaseTooltip.vue'
+import BaseCombobox from '@/components/base/BaseCombobox.vue'
 
 const props = defineProps({
   currentPage: {
@@ -302,6 +289,7 @@ const onSizeChange = (newSize) => {
   position: relative;
   display: inline-flex;
   align-items: center;
+  width: 72px;
 }
 
 .base-pagination__select {

@@ -3,6 +3,7 @@
     ref="comboboxRef"
     :class="[
       'base-combobox-group',
+      `base-combobox-group--${size}`,
       {
         'has-error': !!error,
         'is-disabled': disabled,
@@ -44,18 +45,18 @@
         </div>
 
         <div class="base-combobox__actions">
-          <button
-            v-if="clearable && modelValue"
-            type="button"
-            class="action-btn clear-btn"
-            title="Xóa lựa chọn"
-            @click.stop="clearSelection"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-          </button>
+          <BaseTooltip v-if="clearable && modelValue" content="Xóa lựa chọn" placement="top">
+            <button
+              type="button"
+              class="action-btn clear-btn"
+              @click.stop="clearSelection"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </BaseTooltip>
 
           <span class="chevron-icon" :class="{ 'is-rotated': isOpen }">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -67,7 +68,7 @@
 
       <!-- Custom Dropdown Menu -->
       <Transition name="dropdown-slide">
-        <div v-if="isOpen" class="base-combobox__dropdown">
+        <div v-if="isOpen" :class="['base-combobox__dropdown', { 'is-dropup': isDropup }]">
           <!-- Search box inside dropdown if searchable -->
           <div v-if="searchable" class="dropdown-search">
             <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -151,11 +152,22 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import BaseTooltip from '@/components/base/BaseTooltip.vue'
 
 const props = defineProps({
   modelValue: {
     type: [String, Number],
     default: ''
+  },
+  size: {
+    type: String,
+    default: 'md',
+    validator: v => ['sm', 'md'].includes(v)
+  },
+  placement: {
+    type: String,
+    default: 'auto',
+    validator: v => ['auto', 'top', 'bottom'].includes(v)
   },
   options: {
     type: Array,
@@ -207,8 +219,26 @@ const emit = defineEmits(['update:modelValue', 'change'])
 const comboboxRef = ref(null)
 const searchInputRef = ref(null)
 const isOpen = ref(false)
+const isDropup = ref(false)
 const searchQuery = ref('')
 const highlightedIndex = ref(-1)
+
+const updatePlacement = () => {
+  if (props.placement === 'top') {
+    isDropup.value = true
+    return
+  }
+  if (props.placement === 'bottom') {
+    isDropup.value = false
+    return
+  }
+  if (comboboxRef.value) {
+    const rect = comboboxRef.value.getBoundingClientRect()
+    const spaceBelow = window.innerHeight - rect.bottom
+    const spaceAbove = rect.top
+    isDropup.value = spaceBelow < 220 && spaceAbove > spaceBelow
+  }
+}
 
 // Normalize options
 const normalizedOptions = computed(() => {
@@ -256,6 +286,7 @@ const toggleDropdown = () => {
 }
 
 const openDropdown = () => {
+  updatePlacement()
   isOpen.value = true
   searchQuery.value = ''
   highlightedIndex.value = filteredOptions.value.findIndex(opt => opt.value === props.modelValue)
@@ -458,6 +489,40 @@ onUnmounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+
+  &.is-dropup {
+    top: auto;
+    bottom: calc(100% + 4px);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.base-combobox-group--sm {
+  .base-combobox__trigger {
+    min-height: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: $radius-sm;
+  }
+
+  .base-combobox__selected {
+    .selected-text {
+      font-size: 12px;
+    }
+    .placeholder-text {
+      font-size: 12px;
+    }
+  }
+
+  .chevron-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .option-item {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
 }
 
 .dropdown-search {
