@@ -123,6 +123,48 @@ Thiếu `Upgrade`/`Connection` hoặc `proxy_read_timeout` quá ngắn thì hub 
 ### 4.3 Mở cổng cho VPS worker
 Các dịch vụ dùng chung phải cho phép IP của VPS worker: Postgres, Redis, RabbitMQ, MongoDB, MinIO, AI server, và URL công khai của App.
 
+### 4.4 Giao diện FE (tĩnh) trên VPS chính
+Workflow `.github/workflows/deploy-fe-test.yml` (chạy khi đẩy `FE/**` lên `deploy_test`, hoặc chạy tay `workflow_dispatch`): build FE bằng Vite với `VITE_API_BASE_URL` để trống (FE gọi `/api` và `/hubs` cùng origin), nén `dist`, `scp` lên VPS chính, giải nén vào `$FE/releases/<tag>` rồi đổi symlink `$FE/current`. Giữ 3 bản gần nhất để quay lui (`ln -sfn $FE/releases/<tag-cũ> $FE/current`). Dùng chung các secret `TEST_SSH_*`, `TEST_DEPLOY_PATH`; thư mục `$FE` mặc định `/var/www/art-fe`, đổi bằng secret tùy chọn `TEST_FE_PATH`.
+
+Chuẩn bị một lần trên VPS chính (thay `deploy` bằng user SSH của secret `TEST_SSH_USER`):
+```bash
+sudo mkdir -p /var/www/art-fe && sudo chown deploy: /var/www/art-fe
+```
+Nginx: FE ở `/`, các đường dẫn của BE đi qua proxy. Dùng cùng origin nên cookie đăng nhập hoạt động mà không cần CORS.
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+    listen 443 ssl;
+    server_name art.hoangcn.com;
+    # ssl_certificate ... (Let's Encrypt)
+
+    root /var/www/art-fe/current;
+    index index.html;
+
+    # FE: file băm tên trong /assets giữ cache lâu, index.html không cache
+    location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }
+    location = /index.html { add_header Cache-Control "no-store"; }
+    location / { try_files $uri $uri/ /index.html; }     # vue-router (history mode)
+
+    # BE: API, SignalR, health, swagger, trang quản trị (/admin, gồm /admin/login) và tài nguyên của nó
+    location ~ ^/(api|hubs|health|swagger|admin|css|js|uploads|forbidden|favicon.ico) {
+        proxy_pass http://127.0.0.1:8001;          # trùng APP_PORT
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_buffering off;
+    }
+}
+```
+Lưu ý: `/assets` của FE trùng tên với thư mục `wwwroot/assets` của BE, nên không proxy `/assets` về BE; trang Razor của BE (Admin/Monitor, `/css`, `/js`) không còn ở gốc, nếu cần thì thêm `location` riêng cho chúng. `/uploads/public` cũng thêm vào regex nếu dùng. Kiểm tra: `curl -I https://art.hoangcn.com/` trả `200` và `text/html`, mở thẳng `/dashboard` không bị `404`, `/health` trả `Healthy`.
+
 ## 5. Hoạt động của `run.sh`
 
 Cách dùng: `./run.sh <image-tag> [app|worker]` (mặc định `app`).

@@ -1,0 +1,90 @@
+name: Deploy FE test
+
+# Nhánh deploy_test: build FE (Vite) -> nén tar.gz -> scp lên VPS chính (secrets TEST_*) -> giải nén thành bản phát hành mới
+# và đổi symlink "current". nginx trên VPS phục vụ tĩnh thư mục current, proxy /api và /hubs về BE.
+# Thư mục đích mặc định /var/www/art-fe (đổi bằng secret TEST_FE_PATH). Xem BE/docs/DEPLOY.md.
+on:
+  push:
+    branches: [deploy_test]
+    paths: ["FE/**", ".github/workflows/deploy-fe-test.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-fe-test
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: FE/package-lock.json
+      - name: Cài gói và build
+        working-directory: FE
+        env:
+          # Để trống: FE gọi /api và /hubs cùng origin (nginx proxy về BE), cookie đăng nhập không cần CORS
+          VITE_API_BASE_URL: ""
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+      - name: Nén bản build
+        run: |
+          set -e
+          TAG="${GITHUB_SHA::12}"
+          mkdir -p out
+          tar -czf out/art-fe-$TAG.tar.gz -C FE/dist .
+          echo "$TAG" > out/TAG
+          ls -lh out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fe-bundle
+          path: out/
+          retention-days: 1
+
+  deploy-fe:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: fe-bundle
+          path: out
+      - name: Đọc tag
+        id: tag
+        run: echo "value=$(cat out/TAG)" >> "$GITHUB_OUTPUT"
+      - name: Gửi bản build lên VPS chính (scp)
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          source: "out/art-fe-*.tar.gz"
+          target: ${{ secrets.TEST_DEPLOY_PATH }}
+          strip_components: 1
+      - name: Giải nén và chuyển sang bản mới
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          script_stop: true
+          script: |
+            set -e
+            TAG="${{ steps.tag.outputs.value }}"
+            FE="${{ secrets.TEST_FE_PATH || '/var/www/art-fe' }}"
+            PKG="${{ secrets.TEST_DEPLOY_PATH }}/art-fe-$TAG.tar.gz"
+            mkdir -p "$FE/releases/$TAG"
+            tar -xzf "$PKG" -C "$FE/releases/$TAG"
+            test -f "$FE/releases/$TAG/index.html"
+            ln -sfn "$FE/releases/$TAG" "$FE/current"
+            rm -f "$PKG"
+            # giữ 3 bản gần nhất để quay lui
+            ls -1dt "$FE"/releases/* | tail -n +4 | xargs -r rm -rf
+            echo "FE đang chạy bản $TAG"
