@@ -101,7 +101,7 @@
         <LineChart
           :labels="chartTimestamps"
           :series="chartSeries"
-          :threshold="0.65"
+          :threshold="policyThreshold"
           @point-click="handlePointClick"
         />
       </div>
@@ -166,6 +166,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { deviceService } from '@/services/deviceService'
 import { monitoringService } from '@/services/monitoringService'
+import { alertPolicyService } from '@/services/alertPolicyService'
 import { formatDateTimeVN, toUtcIsoString } from '@/utils/date'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -188,6 +189,14 @@ const toDateError = ref('')
 const loading = ref(false)
 const deviceSummary = ref(null)
 const historicalRecords = ref([])
+const policy = ref(null)
+
+const policyThreshold = computed(() => {
+  if (policy.value?.mode === 'Threshold') {
+    return policy.value.value
+  }
+  return null
+})
 
 const onDateChange = () => {
   fromDateError.value = ''
@@ -215,6 +224,7 @@ const chartSeries = computed(() => {
       name: 'Xác suất kết hợp (P_combined)',
       color: '#ef4444',
       data: reversed.map(r => r.pCombined),
+      alerts: reversed.map(r => r.isAlert),
       highlightThreshold: true,
       strokeWidth: 3
     },
@@ -295,9 +305,10 @@ const handleSearch = async () => {
   }
 }
 
-const handlePointClick = (index) => {
+const handlePointClick = (point) => {
+  const idx = typeof point === 'object' && point !== null ? point.index : point
   const reversed = [...historicalRecords.value].reverse()
-  const record = reversed[index]
+  const record = reversed[idx]
   if (record && record.predictionId) {
     viewRca(record.predictionId)
   }
@@ -307,7 +318,12 @@ const viewRca = (predictionId) => {
   router.push({ name: 'RcaDetail', params: { id: predictionId } })
 }
 
-onMounted(() => {
+onMounted(async () => {
+  try {
+    policy.value = await alertPolicyService.getPolicy()
+  } catch (e) {
+    console.warn('Could not load alert policy:', e)
+  }
   loadDevices()
 })
 </script>

@@ -16,7 +16,11 @@ const props = defineProps({
   },
   threshold: {
     type: Number,
-    default: 0.65
+    default: 0.5
+  },
+  isAlert: {
+    type: Boolean,
+    default: null
   },
   showLabel: {
     type: Boolean,
@@ -25,8 +29,18 @@ const props = defineProps({
 })
 
 const level = computed(() => {
-  if (props.probability >= props.threshold) return 'danger'
-  if (props.probability >= props.threshold * 0.7) return 'warning'
+  // Ưu tiên cờ isAlert từ Backend
+  if (props.isAlert !== null && props.isAlert !== undefined) {
+    if (props.isAlert) return 'danger'
+    const warnThreshold = (props.threshold !== null && props.threshold !== undefined ? props.threshold : 0.5) * 0.7
+    if (props.probability >= warnThreshold) return 'warning'
+    return 'normal'
+  }
+
+  // Fallback theo ngưỡng xác suất
+  const effThreshold = props.threshold !== null && props.threshold !== undefined ? props.threshold : 0.5
+  if (props.probability >= effThreshold) return 'danger'
+  if (props.probability >= effThreshold * 0.7) return 'warning'
   return 'normal'
 })
 
