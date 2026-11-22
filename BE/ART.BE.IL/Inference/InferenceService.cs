@@ -61,7 +61,10 @@ namespace ART.BE.IL.Inference
                 if (!locked)
                 {
                     log($"Chu kỳ {tau:O} đang được tiến trình khác xử lý, bỏ qua");
-                    return new InferenceRunResultDto(Guid.Empty, tau, true, 0, 0, 0, 0);
+                    // Trả mã chu kỳ đang được xử lý để dashboard không chọn nhầm một ID rỗng (Guid.Empty chỉ khi bản ghi chưa kịp tạo)
+                    var existing = await db.Set<InferenceRun>().AsNoTracking()
+                        .Where(r => r.WindowEndUtc == tau).Select(r => (Guid?)r.GuidId).FirstOrDefaultAsync(ct);
+                    return new InferenceRunResultDto(existing ?? Guid.Empty, tau, true, 0, 0, 0, 0);
                 }
                 return await RunLockedAsync(model, tau, start, log, ct);
             }
