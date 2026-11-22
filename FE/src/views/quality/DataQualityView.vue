@@ -70,8 +70,8 @@
         title="Chỉ số trôi phân phối (PSI)"
         :value="latestQuality?.psi !== null && latestQuality?.psi !== undefined ? latestQuality.psi.toFixed(3) : 'Chưa có'"
         unit=""
-        description="Cần file phân phối tham chiếu để kích hoạt"
-        :status="latestQuality?.psi !== null && latestQuality?.psi >= 0.25 ? 'danger' : 'success'"
+        :description="latestQuality?.psi !== null && latestQuality?.psi !== undefined ? 'Mức độ trôi phân phối so với mẫu tham chiếu' : 'Cần file phân phối tham chiếu để kích hoạt'"
+        :status="latestQuality?.psi !== null && latestQuality?.psi !== undefined ? (latestQuality.psi >= 0.25 ? 'danger' : 'success') : 'normal'"
       >
         <template #icon>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -263,10 +263,18 @@ const monitoringStatus = computed(() => {
   }
   const timeStr = formatDateTimeVN(latestQuality.value.windowEndUtc, 'time-hm')
   if (latestQuality.value.psi !== null && latestQuality.value.psi !== undefined && latestQuality.value.psi >= 0.25) {
-    return { text: 'Trôi phân phối', desc: `Chu kỳ ${timeStr} vượt ngưỡng PSI`, status: 'danger' }
+    return { text: 'Trôi phân phối', desc: `Chu kỳ ${timeStr} vượt ngưỡng PSI (>= 0.25)`, status: 'danger' }
   }
   if (latestQuality.value.unkRate > 0.05) {
     return { text: 'UNK vượt ngưỡng', desc: `Chu kỳ ${timeStr} có UNK > 5%`, status: 'warning' }
+  }
+  // Nếu PSI chưa đo (null/undefined): Không được kết luận Ổn định (OK)
+  if (latestQuality.value.psi === null || latestQuality.value.psi === undefined) {
+    return {
+      text: 'Chưa đo PSI',
+      desc: `Chu kỳ ${timeStr} chưa tính PSI (UNK: ${(latestQuality.value.unkRate * 100).toFixed(1)}%)`,
+      status: 'normal'
+    }
   }
   return { text: 'Ổn định (OK)', desc: `Chu kỳ ${timeStr} dữ liệu tốt`, status: 'success' }
 })
@@ -284,7 +292,7 @@ const chartSeries = computed(() => {
     {
       name: 'Chỉ số PSI (Drift)',
       color: '#2563eb',
-      data: reversed.map(q => q.psi !== null && q.psi !== undefined ? q.psi : 0),
+      data: reversed.map(q => q.psi !== null && q.psi !== undefined ? q.psi : null),
       highlightThreshold: true,
       strokeWidth: 3
     },

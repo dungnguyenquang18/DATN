@@ -42,7 +42,7 @@
       v-if="closable"
       type="button"
       class="base-toast__close"
-      title="Đóng thông báo"
+      aria-label="Đóng thông báo"
       @click="close"
     >
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">

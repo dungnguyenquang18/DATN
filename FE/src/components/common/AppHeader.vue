@@ -35,13 +35,15 @@
         </div>
       </div>
 
-      <button class="logout-btn" title="Đăng xuất" @click="handleLogout">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-          <polyline points="16 17 21 12 16 7"></polyline>
-          <line x1="21" y1="12" x2="9" y2="12"></line>
-        </svg>
-      </button>
+      <BaseTooltip content="Đăng xuất" placement="bottom">
+        <button class="logout-btn" @click="handleLogout">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </BaseTooltip>
     </div>
   </header>
 </template>
@@ -53,6 +55,7 @@ import { useAlertsStore } from '@/stores/alerts'
 import { useRouter } from 'vue-router'
 import { formatDateTimeVN } from '@/utils/date'
 import CycleTimerBadge from '@/components/common/CycleTimerBadge.vue'
+import BaseTooltip from '@/components/base/BaseTooltip.vue'
 
 const authStore = useAuthStore()
 const alertsStore = useAlertsStore()
@@ -71,8 +74,12 @@ const userAvatarInitial = computed(() => {
 })
 
 const handleCycleRefresh = async () => {
+  const wasViewingLatest = !alertsStore.selectedRunId || alertsStore.selectedRunId === alertsStore.latestRun?.id
   await alertsStore.fetchRuns()
-  await alertsStore.fetchAlerts()
+  if (wasViewingLatest && alertsStore.latestRun?.id) {
+    alertsStore.selectedRunId = alertsStore.latestRun.id
+  }
+  await alertsStore.fetchAlerts(alertsStore.selectedRunId)
 }
 
 const handleLogout = async () => {
@@ -187,13 +194,16 @@ const handleLogout = async () => {
 .logout-btn {
   background: none;
   border: none;
-  padding: $spacing-2;
+  width: 34px;
+  height: 34px;
+  padding: 0;
   color: $color-text-muted;
   border-radius: $radius-md;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: all 0.2s;
 
   &:hover {
