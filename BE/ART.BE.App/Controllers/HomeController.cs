@@ -14,9 +14,10 @@ namespace ART.BE.App.Controllers
             return View();
         }
 
+        /// <summary>Đường dẫn cũ, giữ để liên kết/bookmark cũ vẫn dùng được; trang đăng nhập nay ở /admin/login.</summary>
         public IActionResult Login()
         {
-            return View();
+            return RedirectPermanent("/admin/login" + Request.QueryString);
         }
     }
 }

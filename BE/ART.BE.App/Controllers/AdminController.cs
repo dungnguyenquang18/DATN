@@ -12,6 +12,13 @@ namespace ART.BE.App.Controllers
         {
         }
 
+        /// <summary>Trang đăng nhập quản trị (/admin/login); phải cho phép truy cập ẩn danh vì controller yêu cầu vai trò Admin.</summary>
+        [AllowAnonymous]
+        public IActionResult Login()
+        {
+            return View();
+        }
+
         public IActionResult Index()
         {
             return View();
