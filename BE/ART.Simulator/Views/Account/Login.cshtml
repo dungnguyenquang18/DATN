@@ -1,0 +1,12 @@
+@model string?
+@{
+    Layout = "_Layout";
+}
+<h3>Đăng nhập ART Simulator</h3>
+@if (ViewBag.Error is string e && e.Length > 0) { <div class="msg bad">@e</div> }
+<form method="post" asp-action="Login">
+    <input type="hidden" name="returnUrl" value="@Model" />
+    <p>Tài khoản<br /><input type="text" name="user" autocomplete="username" autofocus /></p>
+    <p>Mật khẩu<br /><input type="password" name="password" autocomplete="current-password" /></p>
+    <button type="submit">Đăng nhập</button>
+</form>
