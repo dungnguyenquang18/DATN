@@ -13,7 +13,7 @@ services:
       - ./data/job-logs:/data/job-logs
       - ./data/runner-logs:/app/logs
 
-  # Simulator không có đăng nhập: chỉ bind 127.0.0.1, truy cập qua SSH tunnel hoặc nginx có auth_basic.
+  # Simulator có đăng nhập (SIM_UI_USER/SIM_UI_PASSWORD), vẫn chỉ bind 127.0.0.1: truy cập qua SSH tunnel hoặc nginx.
   # Gọi App qua URL công khai (SIM_BACKEND_URL). Cần đặt file dữ liệu phát lại vào ./data/simulator/ một lần.
   simulator:
     image: art-be-sim:${IMAGE_TAG:?thiếu IMAGE_TAG}
@@ -25,6 +25,8 @@ services:
       SIM_BACKEND_URL: ${SIM_BACKEND_URL:?thiếu SIM_BACKEND_URL trong .env (URL công khai của App)}
       SIM_ADMIN_ACCOUNT: ${SIM_ADMIN_ACCOUNT:-}
       SIM_ADMIN_PASSWORD: ${SIM_ADMIN_PASSWORD:-}
+      SIM_UI_USER: ${SIM_UI_USER:?thiếu SIM_UI_USER trong .env (tài khoản đăng nhập giao diện Simulator)}
+      SIM_UI_PASSWORD: ${SIM_UI_PASSWORD:?thiếu SIM_UI_PASSWORD trong .env}
     ports:
       - "127.0.0.1:${SIM_PORT:-5200}:8080"
     volumes:

@@ -1,3 +1,5 @@
 data/*.json
 data/*.json.gz
 !data/.gitkeep
+data/keys/
+seed/

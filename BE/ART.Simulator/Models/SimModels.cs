@@ -10,7 +10,7 @@ namespace ART.Simulator.Models
         public string AdminAccount { get; set; } = "";
         public string AdminPassword { get; set; } = "";
         /// <summary>File dữ liệu phát lại do tools/pkl/export_sim.py tạo ra.</summary>
-        public string DataFile { get; set; } = "seed/sim-2025-12-21.json.gz";
+        public string DataFile { get; set; } = "data/sim-2025-12-21.json.gz";
         /// <summary>Chu kỳ gửi log lên BE (giây). Nhỏ hơn = đều hơn; log vẫn rải đều trong đoạn 5 phút.</summary>
         public int SendIntervalSeconds { get; set; } = 10;
         /// <summary>Đang phát hay tạm dừng (toàn bộ).</summary>

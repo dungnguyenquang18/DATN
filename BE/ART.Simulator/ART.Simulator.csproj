@@ -7,9 +7,4 @@
     <RootNamespace>ART.Simulator</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
-    <!-- dữ liệu phát lại mặc định, đi kèm khi publish (data/ được mount từ VPS nên không để ở đó) -->
-    <Content Include="seed\**" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-
 </Project>

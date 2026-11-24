@@ -25,7 +25,7 @@ Triển khai tự động bằng GitHub Actions khi có commit mới trên nhán
 Nguyên tắc:
 - **Không dùng DB local**: Postgres, Redis, MongoDB, MinIO đều ở máy chủ remote dùng chung (`BE/deploy/docker-compose.mongo.local.yml` chỉ để dev trên máy cá nhân).
 - Hai VPS dùng **cùng giá trị** cho các biến kết nối (Postgres, Redis, Mongo, MinIO, RabbitMQ, AI server, `BASE_SECRETKEY`...).
-- Runner và Simulator **không có đăng nhập ở cổng web**, nên chỉ bind `127.0.0.1`; truy cập qua SSH tunnel hoặc nginx có `auth_basic`.
+- Runner không có giao diện web. Simulator có đăng nhập (`SIM_UI_USER`/`SIM_UI_PASSWORD`) nhưng vẫn chỉ bind `127.0.0.1`; truy cập qua SSH tunnel hoặc nginx.
 
 ## 2. Quy trình phát hành
 
@@ -90,6 +90,7 @@ Mỗi VPS cần: Docker Engine + Docker Compose plugin, user SSH thuộc nhóm `
 | `RUNNER_NAME` | **Chỉ VPS worker**, đặt tên riêng để phân biệt host trên trang "Host tác vụ" |
 | `SIM_BACKEND_URL` | **Chỉ VPS worker**, URL công khai của App (ví dụ `https://art.hoangcn.com`) |
 | `SIM_ADMIN_ACCOUNT`, `SIM_ADMIN_PASSWORD`, `SIM_PORT` | **Chỉ VPS worker**; tài khoản admin chỉ để Simulator tạo thiết bị và cấp khóa API |
+| `SIM_UI_USER`, `SIM_UI_PASSWORD` | **Chỉ VPS worker, bắt buộc**; tài khoản đăng nhập giao diện Simulator (thiếu thì compose không chạy). File dữ liệu phát lại `sim-2025-12-21.json.gz` không còn đóng vào image: đặt vào `./data/simulator/` một lần |
 
 > `env_file` chỉ được đọc **khi container được tạo**. Sửa `.env` xong phải tạo lại container: `docker compose -p <project> -f <file> up -d --force-recreate`. `docker restart` không nạp lại biến.
 

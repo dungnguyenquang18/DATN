@@ -13,8 +13,8 @@ BE phát sự kiện RunCompleted/RunFailed qua Redis -> SignalR hub /hubs/monit
 
 ## Chạy
 1. Cần: BE (App) đang chạy, MongoDB (`docker compose --env-file .env -f deploy/docker-compose.mongo.local.yml up -d` trong thư mục `BE`), `MONGO_CONNECTION` trong `.env` của BE.
-2. File dữ liệu phát lại mặc định đã có sẵn trong repo (`ART.Simulator/seed/sim-2025-12-21.json.gz`, đi kèm image khi publish). Muốn dữ liệu khác thì tạo bằng `tools/pkl/export_sim.py` (xem phần dưới), đặt vào `ART.Simulator/data/` và đổi đường dẫn ở trang Cấu hình.
-3. `dotnet run --project ART.Simulator` (mặc định http://localhost:5200).
+2. Tạo file dữ liệu phát lại (một lần) bằng `tools/pkl/export_sim.py`, đặt vào `ART.Simulator/data/` (xem phần dưới). File này chứa IP thiết bị nên KHÔNG đưa lên git; trên VPS đặt vào `./data/simulator/`.
+3. Đặt biến môi trường `SIM_UI_USER`, `SIM_UI_PASSWORD` (đăng nhập giao diện), rồi `dotnet run --project ART.Simulator` (mặc định http://localhost:5200).
 4. Trang **Cấu hình**: URL BE, tài khoản admin BE (chỉ để tạo thiết bị và cấp khóa), file dữ liệu, chu kỳ gửi.
 5. Trang **Thêm thiết bị**: chọn thiết bị (hoặc "thêm N thiết bị đầu tiên"). Simulator đăng nhập BE, tạo thiết bị nếu chưa có và cấp khóa API.
 6. Trang **Thiết bị**: bấm **Bắt đầu phát**. Mỗi thiết bị có nút Bật/Tắt, **Tới sự cố** (nhảy tới đoạn có nhãn sự cố, sau vài đoạn bình thường), Về đầu, Gỡ.

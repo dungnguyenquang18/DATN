@@ -93,7 +93,6 @@ Thiết kế bảng ở `DB-DESIGN.md`.
 | `.github/workflows/deploy-test.yml` | CI/CD (nhánh `deploy_test`) |
 | `tools/pkl/` | Script Python xuất dữ liệu từ dataset `.pkl` (`export_sim.py`, `export_vocab.py`); `.pkl` có thể chạy mã khi nạp nên chỉ mở trong container cách ly |
 | `docs/` | Tài liệu (xem mục 9) |
-| `ART.Simulator/seed/` | Dữ liệu phát lại mặc định của Simulator (đóng vào image) |
 
 ## 4. Luồng chính: từ log đến cảnh báo
 
