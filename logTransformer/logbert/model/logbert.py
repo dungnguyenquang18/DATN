@@ -98,7 +98,8 @@ class LogBertClassifier(nn.Module):
         else:
             self.register_buffer("class_weight", weight.clone())
 
-    def forward(self, input_ids, device_ids=None, labels=None, causal_labels=None):
+    def forward(self, input_ids, device_ids=None, labels=None, causal_labels=None,
+                return_hidden: bool = False):
         x = self.bert(input_ids, device_info=device_ids)          # [B, L, H]
 
         attn_mask = (input_ids > 0).float()
@@ -123,10 +124,13 @@ class LogBertClassifier(nn.Module):
                 loss_causal = x.new_zeros(())
             loss = loss_causal if loss is None else loss + self.cfg.alpha_causal_lm * loss_causal
 
-        return {
+        out = {
             "logits": logits,
             "loss": loss,
             "loss_cls": loss_cls,
             "loss_causal": loss_causal,
             "attn_weights": alpha
         }
+        if return_hidden:
+            out["hidden_states"] = x
+        return out

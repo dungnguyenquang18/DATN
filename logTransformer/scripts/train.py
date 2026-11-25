@@ -6,6 +6,7 @@ import argparse
 import importlib.util
 import logging
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -98,6 +99,17 @@ def main(config_path: str):
     logger.info(f"parameters: {total:,}")
 
     Trainer(model, train_dl, eval_dl, train_cfg).fit()
+
+    is_main = (dist.get_rank() == 0) if dist.is_initialized() else (int(os.environ.get("RANK", 0)) == 0)
+    if is_main:
+        out_dir = Path(train_cfg.output_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for src, name in ((data_cfg.vocab_path, "vocab.pkl"),
+                          (data_cfg.device_vocab_path, "dev_vocab.pkl")):
+            if src and Path(src).is_file():
+                dst = out_dir / name
+                if Path(src).resolve() != dst.resolve():
+                    shutil.copy2(src, dst)
 
     if world_size > 1:
         dist.destroy_process_group()

@@ -40,6 +40,8 @@ train = TrainConfig(output_dir=r"{out_dir}", epochs=1, lr=1e-3, grad_accum_steps
     assert any("eval_loss" in h for h in hist)
     final = torch.load(out_dir / "model_final.pt", map_location="cpu", weights_only=False)
     assert final["config"]["vocab_size"] == 25   # 20 tokens + 5 specials (filled at runtime)
+    assert (out_dir / "vocab.pkl").is_file()
+    assert (out_dir / "dev_vocab.pkl").is_file()
 
 
 def test_calc_class_weight():
