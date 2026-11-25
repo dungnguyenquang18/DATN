@@ -6,7 +6,7 @@ import torch
 
 from .config import ModelConfig
 from .model import LogBertClassifier
-from .vocab import DeviceVocab, WordVocab
+from .vocab import WordVocab
 
 DeviceIdsInput = Union[Sequence[int], Sequence[Sequence[int]]]
 
@@ -102,24 +102,20 @@ def prepare_tensors(
     return t_ids, t_devs
 
 
-def _decode_device(device_id: int, device_vocab: Optional[DeviceVocab]) -> Optional[str]:
-    if device_vocab is None:
-        return None
-    if 0 <= device_id < len(device_vocab.itos):
-        return device_vocab.itos[device_id]
-    return device_vocab.itos[device_vocab.unk_index]
-
-
 def forward_sequences(
     model: LogBertClassifier,
     input_ids: Sequence[Sequence[int]],
     device_ids: Optional[DeviceIdsInput] = None,
-    device_vocab: Optional[DeviceVocab] = None,
     prepend_sos: bool = False,
     batch_size: Optional[int] = None,
     device: Optional[torch.device] = None,
 ) -> Dict[str, Optional[list]]:
-    """Run model forward pass in eval mode and return logits, probs, and predictions."""
+    """Run model forward pass in eval mode and return logits and probabilities.
+
+    Deliberately returns only ``logits``/``probs``/``pred_proba``: the HTTP layer
+    must not decode device IDs into hostnames/IPs nor pick a decision threshold.
+    Both are backend concerns.
+    """
     if not input_ids:
         raise ValueError("input_ids batch must not be empty")
     if device_ids is not None and len(device_ids) != len(input_ids):
@@ -129,7 +125,6 @@ def forward_sequences(
     logits_all: list = []
     probs_all: list = []
     pred_proba_all: list = []
-    preds_all: list = []
 
     for start in range(0, len(input_ids), chunk_size):
         end = start + chunk_size
@@ -145,27 +140,16 @@ def forward_sequences(
             out = model(input_ids=t_ids, device_ids=t_devs)
             logits = out["logits"]
             probs = torch.softmax(logits, dim=-1)
-            preds = logits.argmax(dim=-1)
 
         logits_all.extend(logits.detach().cpu().tolist())
         probs_all.extend(probs.detach().cpu().tolist())
         pred_proba_all.extend(probs[:, 1].detach().cpu().tolist())
-        preds_all.extend(preds.detach().cpu().tolist())
-
-    seq_dev_ids = _extract_device_ids_per_seq(device_ids)
-    seq_devices = (
-        [_decode_device(d, device_vocab) for d in seq_dev_ids]
-        if (seq_dev_ids is not None and device_vocab is not None)
-        else None
-    )
 
     return {
         "logits": logits_all,
         "probs": probs_all,
         "pred_proba": pred_proba_all,
-        "preds": preds_all,
-        "device_ids": seq_dev_ids,
-        "devices": seq_devices,
+        "device_ids": _extract_device_ids_per_seq(device_ids),
     }
 
 
@@ -182,7 +166,6 @@ def explain_root_cause(
     input_ids: Sequence[Sequence[int]],
     device_ids: Optional[DeviceIdsInput] = None,
     vocab: Optional[WordVocab] = None,
-    device_vocab: Optional[DeviceVocab] = None,
     prepend_sos: bool = False,
     top_k: Optional[int] = 10,
     aggregate_by_token: bool = True,
@@ -222,7 +205,6 @@ def explain_root_cause(
             out = model(input_ids=t_ids, device_ids=t_devs, return_hidden=True)
             logits = out["logits"]
             probs = torch.softmax(logits, dim=-1)
-            preds = logits.argmax(dim=-1)
             alpha = out["attn_weights"]                # [B, L], 0 on SOS & PAD
             hidden = out["hidden_states"]              # [B, L, H]
 
@@ -234,7 +216,6 @@ def explain_root_cause(
         ids_cpu = t_ids.detach().cpu().tolist()
         logits_cpu = logits.detach().cpu().tolist()
         probs_cpu = probs.detach().cpu().tolist()
-        preds_cpu = preds.detach().cpu().tolist()
         alpha_cpu = alpha.detach().cpu().tolist()
         g_cpu = g.detach().cpu().tolist()
         c_cpu = c.detach().cpu().tolist()
@@ -298,8 +279,6 @@ def explain_root_cause(
             dev_id = seq_dev_ids[start + b] if seq_dev_ids is not None else None
             item = {
                 "device_id": dev_id,
-                "device": _decode_device(dev_id, device_vocab) if dev_id is not None else None,
-                "pred_label": int(preds_cpu[b]),
                 "pred_proba": float(probs_cpu[b][1]),
                 "logits": [float(logits_cpu[b][0]), float(logits_cpu[b][1])],
                 "logit_margin": float(logits_cpu[b][1] - logits_cpu[b][0]),

@@ -35,11 +35,11 @@ docker info >/dev/null 2>&1 || die "Docker daemon không chạy (thử: sudo sys
 [ -f requirements-serve.txt ] || die "Thiếu requirements-serve.txt (Dockerfile COPY file này)."
 [ -d "$MODEL_SRC" ] || die "Không thấy thư mục model '$MODEL_SRC' (đặt lại bằng MODEL_SRC=...)."
 [ -f "$MODEL_SRC/model_final.pt" ] || die "'$MODEL_SRC/model_final.pt' không tồn tại."
-# vocab.pkl / dev_vocab.pkl là sidecar TUỲ CHỌN: API vẫn khởi động và /forward vẫn
-# chạy khi thiếu chúng (chỉ /rootcause dạng 'tokens' cần vocab, giải mã device_ids
-# cần dev_vocab). Nên chỉ cảnh báo, không chặn build.
+# vocab.pkl là sidecar TUỲ CHỌN: API vẫn khởi động và /forward vẫn chạy khi thiếu;
+# chỉ /rootcause dạng 'tokens' (chuỗi thô) cần vocab. Nên chỉ cảnh báo, không chặn.
+# dev_vocab.pkl KHÔNG còn được API dùng để giải mã IP (backend tự map index -> IP),
+# nên thiếu nó là hoàn toàn bình thường — không cảnh báo.
 [ -f "$MODEL_SRC/vocab.pkl" ] || printf 'CẢNH BÁO: thiếu %s/vocab.pkl — endpoint /rootcause dạng "tokens" sẽ trả 400.\n' "$MODEL_SRC" >&2
-[ -f "$MODEL_SRC/dev_vocab.pkl" ] || printf 'CẢNH BÁO: thiếu %s/dev_vocab.pkl — sẽ không giải mã được device_ids thành IP.\n' "$MODEL_SRC" >&2
 [ -n "$API_KEY" ] || die "API_KEY rỗng."
 
 # --- Bước 2: dọn container cũ TRƯỚC khi kiểm tra port ---

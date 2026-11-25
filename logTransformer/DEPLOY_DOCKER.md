@@ -170,7 +170,7 @@ Kết quả mong đợi:
 
 > **Lưu ý:**
 > - `input_ids` nhận **theo batch** (`List[List[int]]`), không cần các chuỗi dài bằng nhau.
-> - `device_ids` (tuỳ chọn): truyền **1 index thiết bị cho mỗi chuỗi trong batch** dạng `List[int]` (ví dụ `[2, 5]`), API sẽ trả lại `device_ids` và giải mã `devices` (IP theo `dev_vocab.pkl`) để tiện truy xuất.
+> - `device_ids` (tuỳ chọn): truyền **1 index thiết bị cho mỗi chuỗi trong batch** dạng `List[int]` (ví dụ `[2, 5]`). API **chỉ trả lại đúng các index đó**, không giải mã ra IP/tên thiết bị — việc map index → IP do backend tự làm (backend chính là bên sinh ra index).
 > - `batch_size` (tuỳ chọn): chia nhỏ mini-batch trên server nếu 1 request gửi quá nhiều chuỗi.
 > - `prepend_sos`: nếu chuỗi `input_ids` **chưa có** token `<sos>` (`3`) ở đầu (ví dụ lấy trực tiếp từ file `.pkl`), truyền `"prepend_sos": true`. Nếu **đã có** `3` ở đầu, để `"prepend_sos": false` (mặc định).
 
@@ -234,7 +234,6 @@ curl -X POST http://127.0.0.1:8000/rootcause \
 | `MODEL_DIR` | `/app/model` | Thư mục chứa `model_final.pt`, `vocab.pkl`, `dev_vocab.pkl` |
 | `MODEL_PATH` | *(rỗng)* | Trỏ thẳng tới file `.pt` khác (ghi đè `MODEL_DIR`) |
 | `VOCAB_PATH` | *(tự lấy từ `MODEL_DIR`)* | Đường dẫn file `vocab.pkl` |
-| `DEVICE_VOCAB_PATH` | *(tự lấy từ `MODEL_DIR`)* | Đường dẫn file `dev_vocab.pkl` |
 | `RATE_LIMIT_HEALTH` | `60/minute` | Giới hạn request `/health` |
 | `RATE_LIMIT_FORWARD` | `100/minute` | Giới hạn request `/forward` |
 | `RATE_LIMIT_ROOTCAUSE` | `100/minute` | Giới hạn request `/rootcause` |
