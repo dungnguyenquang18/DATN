@@ -2,7 +2,7 @@
   <div class="policy-view">
     <div class="view-header">
       <div class="header-titles">
-        <h2 class="view-title">Cấu Hình Chính Sách Cảnh Báo</h2>
+        <h2 class="view-title">Cấu hình chính sách cảnh báo</h2>
         <p class="view-desc">
           Thiết lập quy tắc xác định thiết bị được đưa vào danh sách cảnh báo từ xác suất suy luận (Ngưỡng xác suất cố định hoặc Top N)
         </p>
@@ -10,7 +10,7 @@
     </div>
 
     <!-- Active Policy Overview Card -->
-    <BaseCard title="Chính Sách Cảnh Báo Hiện Hành" subtitle="Đang áp dụng trực tiếp cho các chu kỳ suy luận 5 phút">
+    <BaseCard title="Chính sách cảnh báo hiện hành" subtitle="Đang áp dụng trực tiếp cho các chu kỳ suy luận 5 phút">
       <div class="policy-overview-grid">
         <div class="meta-item">
           <span class="meta-label">Chế độ đang áp dụng</span>
@@ -41,7 +41,7 @@
     </BaseCard>
 
     <!-- Policy Edit Form Card -->
-    <BaseCard title="Điều Chỉnh Cấu Hình Chính Sách" subtitle="Chính sách mới sẽ được áp dụng từ chu kỳ suy luận kế tiếp">
+    <BaseCard title="Điều chỉnh cấu hình chính sách" subtitle="Chính sách mới sẽ được áp dụng từ chu kỳ suy luận kế tiếp">
       <form @submit.prevent="handleSave" class="policy-form" novalidate>
         <BaseAlert v-if="errorMsg" variant="danger" :closable="true" @close="errorMsg = ''">
           {{ errorMsg }}

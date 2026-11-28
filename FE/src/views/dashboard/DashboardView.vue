@@ -3,9 +3,9 @@
     <!-- Header Section -->
     <div class="view-header">
       <div class="header-titles">
-        <h2 class="view-title">Bảng Giám Sát Cảnh Báo Chu Kỳ</h2>
+        <h2 class="view-title">Bảng giám sát cảnh báo chu kỳ</h2>
         <p class="view-desc">
-          Chu kỳ suy luận tự động định kỳ 5 phút/lần dựa trên cửa sổ log 15 phút (Mô hình ART & LightGBM)
+          Chu kỳ suy luận tự động định kỳ 5 phút/lần dựa trên cửa sổ log 15 phút (Mô hình ART)
         </p>
       </div>
 
@@ -20,25 +20,27 @@
           @update:model-value="onCycleChange"
         />
 
-        <BaseButton variant="secondary" size="md" :loading="alertsStore.loading" @click="refreshData">
-          <template #icon>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
-            </svg>
-          </template>
-          Làm mới
-        </BaseButton>
-
-        <BaseTooltip content="Chạy tay một chu kỳ suy luận mới" placement="bottom">
-          <BaseButton variant="outline" size="md" :loading="triggeringInference" @click="handleManualRun">
+        <div class="action-buttons-group">
+          <BaseButton variant="secondary" size="md" :loading="alertsStore.loading" @click="refreshData">
             <template #icon>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
               </svg>
             </template>
-            Chạy chu kỳ
+            Làm mới
           </BaseButton>
-        </BaseTooltip>
+
+          <BaseTooltip content="Chạy tay một chu kỳ suy luận mới" placement="bottom">
+            <BaseButton variant="outline" size="md" :loading="triggeringInference" @click="handleManualRun">
+              <template #icon>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+              </template>
+              Chạy chu kỳ
+            </BaseButton>
+          </BaseTooltip>
+        </div>
       </div>
     </div>
 
@@ -131,8 +133,8 @@
 
     <!-- Alert List Table Card -->
     <BaseCard
-      title="Danh Sách Thiết Bị Cảnh Báo Sự Cố"
-      :subtitle="`Sắp xếp theo xác suất kết hợp (P_combined) giảm dần • Cửa sổ: ${windowRangeText}`"
+      title="Danh sách thiết bị cảnh báo sự cố"
+      :subtitle="`Sắp xếp theo xác suất dự báo sự cố (P) giảm dần • Cửa sổ: ${windowRangeText}`"
     >
       <template #actions>
         <div class="filter-actions">
@@ -179,14 +181,6 @@
             :is-alert="row.isAlert"
             :show-label="true"
           />
-        </template>
-
-        <template #pArt="{ row }">
-          <span class="prob-sub">{{ (row.pArt * 100).toFixed(1) }}%</span>
-        </template>
-
-        <template #pLgbm="{ row }">
-          <span class="prob-sub">{{ row.pLgbm !== null && row.pLgbm !== undefined ? `${(row.pLgbm * 100).toFixed(1)}%` : '-' }}</span>
         </template>
 
         <template #isAlert="{ row }">
@@ -236,11 +230,9 @@ const triggeringInference = ref(false)
 const actionNotice = ref(null)
 
 const tableColumns = [
-  { key: 'device', label: 'Thiết bị & Địa chỉ IP', width: '240px' },
-  { key: 'pCombined', label: 'Xác suất kết hợp (P)', width: '180px' },
-  { key: 'pArt', label: 'P(ART)', width: '120px' },
-  { key: 'pLgbm', label: 'P(LightGBM)', width: '120px' },
-  { key: 'isAlert', label: 'Trạng thái', width: '140px' },
+  { key: 'device', label: 'Thiết bị & địa chỉ IP', width: '260px' },
+  { key: 'pCombined', label: 'Xác suất dự báo sự cố (P)', width: '220px' },
+  { key: 'isAlert', label: 'Trạng thái', width: '150px' },
   { key: 'actions', label: 'Thao tác', width: '180px', align: 'center' }
 ]
 
@@ -398,6 +390,14 @@ onMounted(async () => {
   align-items: center;
   gap: $spacing-3;
   flex-wrap: wrap;
+}
+
+.action-buttons-group {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-2;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .stats-grid {

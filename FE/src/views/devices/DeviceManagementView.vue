@@ -2,7 +2,7 @@
   <div class="devices-view">
     <div class="view-header">
       <div class="header-titles">
-        <h2 class="view-title">Quản Lý Danh Sách Thiết Bị Mạng Lõi</h2>
+        <h2 class="view-title">Quản lý danh sách thiết bị mạng lõi</h2>
         <p class="view-desc">
           Bật/tắt trạng thái giám sát chu kỳ 5 phút và quản lý khóa API gửi log (X-Api-Key) cho từng thiết bị
         </p>
@@ -22,7 +22,7 @@
     </div>
 
     <!-- Devices Table Card -->
-    <BaseCard title="Danh Sách Thiết Bị Đang Giám Sát" subtitle="Các Router Core, Switch Aggregation và Gateway trong hệ thống">
+    <BaseCard title="Danh sách thiết bị đang giám sát" subtitle="Các router core, switch aggregation và gateway trong hệ thống">
       <template #actions>
         <div class="card-filters">
           <BaseInput
@@ -96,7 +96,7 @@
     <!-- Modal Thêm Thiết Bị Mới -->
     <BaseModal
       v-model="addModalOpen"
-      title="Đăng Ký Thiết Bị Mạng Mới"
+      title="Đăng ký thiết bị mạng mới"
       subtitle="Nhập thông tin định danh để đưa thiết bị vào danh sách giám sát"
     >
       <form @submit.prevent="saveNewDevice" class="modal-form" novalidate>

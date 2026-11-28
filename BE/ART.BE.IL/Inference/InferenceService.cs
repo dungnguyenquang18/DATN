@@ -75,7 +75,7 @@ namespace ART.BE.IL.Inference
             }
         }
 
-        private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => PsiCalculator.LoadReference(opt.PsiReferencePath));
+        private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => null);
 
         /// <summary>
         /// Ước lượng nguyên nhân (Ct xấp xỉ) cho các thiết bị đã cảnh báo: với mỗi mã khái niệm xuất hiện nhiều nhất trong cửa sổ,
@@ -101,29 +101,28 @@ namespace ART.BE.IL.Inference
                 if (sw.Elapsed > budget) { log("Hết thời gian ước lượng nguyên nhân, bỏ qua các thiết bị còn lại"); break; }
                 if (!tokenMap.TryGetValue(a.DeviceId, out var seq)) continue;
 
-                var candidates = seq.Tokens.Where(t => t != opt.UnkConceptId)
-                    .GroupBy(t => t).Select(g => new { Concept = g.Key, Count = g.Count() })
-                    .OrderByDescending(x => x.Count).Take(opt.CauseTopK).ToList();
-                if (candidates.Count == 0) continue;
-
-                var items = candidates.Select(c => new AiForwardItem(
-                    seq.Tokens.Select(t => t == c.Concept ? opt.UnkConceptId : t).ToArray(), seq.DeviceIds)).ToList();
-                var logits = new List<double[]>(items.Count);
-                foreach (var batch in items.Chunk(opt.BatchSize))
-                    logits.AddRange(await ai.ForwardAsync(batch, ct));
-
-                var scored = candidates
-                    .Select((c, i) => new { c.Concept, c.Count, Ct = a.PArt - SoftmaxPositive(logits[i]) })
-                    .Where(x => x.Ct > 0).OrderByDescending(x => x.Ct).ToList();
+                var scored = seq.Tokens.Where(t => t != opt.UnkConceptId)
+                    .GroupBy(t => t)
+                    .Select(g => new
+                    {
+                        Concept = g.Key,
+                        Count = g.Count(),
+                        Prob = ConceptIncidentStatistics.GetConditionalProbability(g.Key)
+                    })
+                    .OrderByDescending(x => x.Prob)
+                    .ThenByDescending(x => x.Count)
+                    .Take(opt.CauseTopK)
+                    .ToList();
+                if (scored.Count == 0) continue;
 
                 short rank = 1;
                 foreach (var s in scored)
-                    db.Add(Stamp(new PredictionCause { PredictionId = a.Id, Rank = rank++, ConceptId = s.Concept, Ct = s.Ct, Occurrences = s.Count }));
+                    db.Add(Stamp(new PredictionCause { PredictionId = a.Id, Rank = rank++, ConceptId = s.Concept, Ct = s.Prob, Occurrences = s.Count }));
                 await db.SaveChangesAsync(ct);
                 db.ChangeTracker.Clear();
                 devicesDone++; causes += scored.Count;
             }
-            log($"Gợi ý nguyên nhân (xấp xỉ): {causes} mã cho {devicesDone}/{alerted.Count} thiết bị cảnh báo");
+            log($"Phân tích nguyên nhân (xác suất có điều kiện 21/11-10/12): {causes} mã cho {devicesDone}/{alerted.Count} thiết bị cảnh báo");
         }
 
         private const long LockNamespace = 0x4152540000000000L; // "ART" để khác khóa của ứng dụng khác dùng chung Postgres
@@ -341,7 +340,7 @@ namespace ART.BE.IL.Inference
                 RunId = run.Id,
                 TotalLogs = totalLogs,
                 UnkRate = totalLogs > 0 ? (double)totalUnk / totalLogs : 0,
-                Psi = PsiCalculator.Compute(hist, _psiReference.Value) // null khi chưa có PSI_REFERENCE_PATH
+                Psi = null // Bỏ tính PSI theo thiết kế mới
             }));
 
             var finished = DateTime.UtcNow;

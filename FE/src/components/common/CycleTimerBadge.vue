@@ -76,7 +76,7 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .cycle-timer-badge {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: $spacing-3;
   padding: 6px 12px;
@@ -86,13 +86,15 @@ onUnmounted(() => {
   font-size: $font-xs;
   box-shadow: $shadow-xs;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .cycle-status {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .live-indicator {
@@ -101,29 +103,35 @@ onUnmounted(() => {
   border-radius: 50%;
   background-color: $color-success;
   box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+  flex-shrink: 0;
 }
 
 .cycle-label {
   color: $color-text-secondary;
+  white-space: nowrap;
 }
 
 .cycle-id {
   font-weight: $font-weight-semibold;
   color: $color-text-main;
   font-family: $font-mono;
+  white-space: nowrap;
 }
 
 .cycle-countdown {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
   color: $color-primary;
   border-left: 1px solid $color-border;
   padding-left: $spacing-3;
+  white-space: nowrap;
+  flex-shrink: 0;
 
   strong {
     font-family: $font-mono;
     font-size: 13px;
+    white-space: nowrap;
   }
 }
 
@@ -133,6 +141,9 @@ onUnmounted(() => {
   justify-content: center;
   width: 24px;
   height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
   color: $color-text-secondary;
   padding: 0;
   border: none;
