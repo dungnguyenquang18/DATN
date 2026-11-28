@@ -2,7 +2,7 @@
   <div class="history-view">
     <div class="view-header">
       <div class="header-titles">
-        <h2 class="view-title">Tra Cứu Lịch Sử Dự Báo Thiết Bị</h2>
+        <h2 class="view-title">Tra cứu lịch sử dự báo thiết bị</h2>
         <p class="view-desc">
           Theo dõi diễn biến xác suất sự cố của thiết bị mạng qua các chu kỳ suy luận 5 phút
         </p>
@@ -10,7 +10,7 @@
     </div>
 
     <!-- Filter Card -->
-    <BaseCard title="Bộ Lọc Tra Cứu" subtitle="Chọn thiết bị mạng và khoảng thời gian giám sát">
+    <BaseCard title="Bộ lọc tra cứu" subtitle="Chọn thiết bị mạng và khoảng thời gian giám sát">
       <div class="filter-grid">
         <BaseCombobox
           v-model="selectedDeviceId"
@@ -55,7 +55,7 @@
     </BaseCard>
 
     <!-- Device Summary Card (2.2b) -->
-    <BaseCard v-if="deviceSummary" title="Tóm Tắt Thiết Bị" subtitle="Chỉ số hoạt động và đánh giá gần nhất">
+    <BaseCard v-if="deviceSummary" title="Tóm tắt thiết bị" subtitle="Chỉ số hoạt động và đánh giá gần nhất">
       <div class="summary-grid">
         <div class="summary-item">
           <span class="lbl">Hostname</span>
@@ -94,7 +94,7 @@
 
     <!-- Visual Chart Card -->
     <BaseCard
-      title="Biểu Đồ Diễn Biến Xác Suất Sự Cố"
+      title="Biểu đồ diễn biến xác suất sự cố"
       subtitle="Nhấp vào một điểm cảnh báo trên biểu đồ để chuyển sang xem chi tiết nguyên nhân (RCA)"
     >
       <div v-if="chartTimestamps.length > 0" class="chart-wrapper">
@@ -111,7 +111,7 @@
     </BaseCard>
 
     <!-- Historical Runs Table -->
-    <BaseCard title="Danh Sách Các Chu Kỳ Dự Báo Của Thiết Bị" subtitle="Chi tiết xác suất từng chu kỳ (mới nhất trước)">
+    <BaseCard title="Danh sách các chu kỳ dự báo của thiết bị" subtitle="Chi tiết xác suất từng chu kỳ (mới nhất trước)">
       <BaseTable
         :columns="historyColumns"
         :data="historicalRecords"
@@ -135,14 +135,6 @@
           <span class="font-mono font-bold" :class="row.isAlert ? 'text-danger' : 'text-success'">
             {{ (row.pCombined * 100).toFixed(1) }}%
           </span>
-        </template>
-
-        <template #pArt="{ row }">
-          <span class="font-mono">{{ (row.pArt * 100).toFixed(1) }}%</span>
-        </template>
-
-        <template #pLgbm="{ row }">
-          <span class="font-mono">{{ row.pLgbm !== null && row.pLgbm !== undefined ? `${(row.pLgbm * 100).toFixed(1)}%` : '-' }}</span>
         </template>
 
         <template #actions="{ row }">
@@ -221,28 +213,21 @@ const chartSeries = computed(() => {
   const reversed = [...historicalRecords.value].reverse()
   return [
     {
-      name: 'Xác suất kết hợp (P_combined)',
-      color: '#ef4444',
+      name: 'Xác suất dự báo sự cố (P)',
+      color: '#2563eb',
       data: reversed.map(r => r.pCombined),
       alerts: reversed.map(r => r.isAlert),
       highlightThreshold: true,
       strokeWidth: 3
-    },
-    {
-      name: 'P_ART (Log Anomaly)',
-      color: '#2563eb',
-      data: reversed.map(r => r.pArt)
     }
   ]
 })
 
 const historyColumns = [
-  { key: 'windowEndUtc', label: 'Thời điểm kết thúc cửa sổ', width: '200px' },
-  { key: 'isAlert', label: 'Trạng thái đánh giá', width: '180px' },
-  { key: 'pCombined', label: 'P(Kết hợp)', width: '130px' },
-  { key: 'pArt', label: 'P(ART)', width: '110px' },
-  { key: 'pLgbm', label: 'P(LightGBM)', width: '120px' },
-  { key: 'actions', label: 'Phân tích nguyên nhân', width: '150px', align: 'center' }
+  { key: 'windowEndUtc', label: 'Thời điểm kết thúc cửa sổ', width: '220px' },
+  { key: 'isAlert', label: 'Trạng thái đánh giá', width: '200px' },
+  { key: 'pCombined', label: 'Xác suất sự cố (P)', width: '160px' },
+  { key: 'actions', label: 'Phân tích nguyên nhân', width: '180px', align: 'center' }
 ]
 
 const loadDevices = async () => {

@@ -29,7 +29,7 @@ const routes = [
         path: 'dashboard',
         name: 'Dashboard',
         component: () => import('@/views/dashboard/DashboardView.vue'),
-        meta: { title: 'Trạng thái & Danh sách cảnh báo' }
+        meta: { title: 'Trạng thái & danh sách cảnh báo' }
       },
       {
         path: 'rca/:id',
@@ -47,7 +47,7 @@ const routes = [
         path: 'quality',
         name: 'DataQuality',
         component: () => import('@/views/quality/DataQualityView.vue'),
-        meta: { title: 'Giám sát chất lượng dữ liệu (PSI)' }
+        meta: { title: 'Giám sát chất lượng dữ liệu' }
       },
       {
         path: 'devices',

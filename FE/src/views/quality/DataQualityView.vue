@@ -2,9 +2,9 @@
   <div class="quality-view">
     <div class="view-header">
       <div class="header-titles">
-        <h2 class="view-title">Giám Sát Chất Lượng Dữ Liệu Đầu Vào</h2>
+        <h2 class="view-title">Giám sát chất lượng dữ liệu đầu vào</h2>
         <p class="view-desc">
-          Theo dõi tổng lượng log, tỉ lệ mã chưa biết [UNK] và chỉ số trôi phân phối PSI theo chu kỳ suy luận
+          Theo dõi tổng lượng log và tỉ lệ mã chưa biết [UNK] theo từng chu kỳ suy luận
         </p>
       </div>
 
@@ -20,16 +20,16 @@
       </div>
     </div>
 
-    <!-- Data Drift Alert (khi PSI > 0.25 hoặc UNK > 5% theo UC05) -->
+    <!-- Data Quality Alert (khi UNK > 5% theo UC05) -->
     <BaseAlert
-      v-if="latestQuality && ((latestQuality.psi !== null && latestQuality.psi >= 0.25) || latestQuality.unkRate > 0.05)"
+      v-if="latestQuality && latestQuality.unkRate > 0.05"
       variant="warning"
-      title="Cảnh báo Trôi Phân Phối Dữ Liệu"
+      title="Cảnh báo tỉ lệ mã chưa biết [UNK] cao"
     >
-      Phân phối mã khái niệm log đã trôi đáng kể so với dữ liệu huấn luyện, cần xem xét cập nhật từ điển và huấn luyện lại mô hình (Tỉ lệ UNK: {{ (latestQuality.unkRate * 100).toFixed(1) }}%<span v-if="latestQuality.psi !== null">, PSI: {{ latestQuality.psi.toFixed(3) }}</span>).
+      Tỉ lệ mã khái niệm chưa biết [UNK] đã vượt ngưỡng an toàn (5%), cần xem xét cập nhật từ điển mẫu log và huấn luyện lại mô hình (Tỉ lệ UNK hiện tại: {{ (latestQuality.unkRate * 100).toFixed(1) }}%).
     </BaseAlert>
 
-    <!-- KPI Summary Cards: 4 Thẻ KPI chuẩn theo TC_QUAL_01 -->
+    <!-- KPI Summary Cards -->
     <div class="stats-grid">
       <!-- 1. Tổng log thu thập -->
       <BaseStatCard
@@ -65,25 +65,9 @@
         </template>
       </BaseStatCard>
 
-      <!-- 3. Chỉ số trôi phân phối (PSI) -->
+      <!-- 3. Trạng thái giám sát -->
       <BaseStatCard
-        title="Chỉ số trôi phân phối (PSI)"
-        :value="latestQuality?.psi !== null && latestQuality?.psi !== undefined ? latestQuality.psi.toFixed(3) : 'Chưa có'"
-        unit=""
-        :description="latestQuality?.psi !== null && latestQuality?.psi !== undefined ? 'Mức độ trôi phân phối so với mẫu tham chiếu' : 'Cần file phân phối tham chiếu để kích hoạt'"
-        :status="latestQuality?.psi !== null && latestQuality?.psi !== undefined ? (latestQuality.psi >= 0.25 ? 'danger' : 'success') : 'normal'"
-      >
-        <template #icon>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 3v18h18"></path>
-            <path d="m19 9-5 5-4-4-3 3"></path>
-          </svg>
-        </template>
-      </BaseStatCard>
-
-      <!-- 4. Trạng thái giám sát -->
-      <BaseStatCard
-        title="Trạng thái giám sát"
+        title="Trạng thái giám sát dữ liệu"
         :value="monitoringStatus.text"
         unit=""
         :description="monitoringStatus.desc"
@@ -97,28 +81,28 @@
       </BaseStatCard>
     </div>
 
-    <!-- Biểu đồ Diễn Biến Chỉ Số Ổn Định Quần Thể (PSI) & Tỷ Lệ [UNK] theo TC_QUAL_01 -->
+    <!-- Biểu đồ Diễn Biến Tỷ Lệ [UNK] -->
     <BaseCard
-      title="Diễn Biến Chỉ Số Ổn Định Quần Thể (PSI) & Tỷ Lệ [UNK]"
-      subtitle="Theo dõi biến thiên phân phối log và tỷ lệ mẫu chưa biết qua các chu kỳ suy luận"
+      title="Diễn biến tỉ lệ mã chưa biết [UNK]"
+      subtitle="Theo dõi tỷ lệ mẫu log chưa biết trong từ điển qua các chu kỳ suy luận"
     >
       <LineChart
         v-if="qualityHistory && qualityHistory.length > 0"
         :labels="chartLabels"
         :series="chartSeries"
-        :threshold="0.25"
-        :format-y="(val) => val.toFixed(2)"
+        :threshold="0.05"
+        :format-y="(val) => `${(val * 100).toFixed(1)}%`"
         :height="260"
       />
       <div v-else class="chart-empty">
-        <p class="text-muted text-sm">Chưa có đủ dữ liệu chu kỳ để vẽ biểu đồ trôi phân phối</p>
+        <p class="text-muted text-sm">Chưa có đủ dữ liệu chu kỳ để vẽ biểu đồ chất lượng</p>
       </div>
     </BaseCard>
 
-    <!-- Bảng Lịch Sử Chất Lượng Dữ Liệu Các Chu Kỳ Suy Luận theo TC_QUAL_01 -->
+    <!-- Bảng Lịch Sử Chất Lượng Dữ Liệu Các Chu Kỳ Suy Luận -->
     <BaseCard
-      title="Lịch Sử Chất Lượng Dữ Liệu Các Chu Kỳ Suy Luận"
-      subtitle="Chi tiết tổng log, tỷ lệ UNK và chỉ số PSI từng chu kỳ (mới nhất trước)"
+      title="Lịch sử chất lượng dữ liệu các chu kỳ suy luận"
+      subtitle="Chi tiết tổng log và tỷ lệ UNK từng chu kỳ (mới nhất trước)"
     >
       <BaseTable
         :columns="cycleQualityColumns"
@@ -141,12 +125,6 @@
           </span>
         </template>
 
-        <template #psi="{ row }">
-          <span class="font-mono" :class="row.psi !== null && row.psi >= 0.25 ? 'text-danger font-bold' : ''">
-            {{ row.psi !== null && row.psi !== undefined ? row.psi.toFixed(3) : '-' }}
-          </span>
-        </template>
-
         <template #actions="{ row }">
           <BaseButton
             variant="secondary"
@@ -162,7 +140,7 @@
     <!-- Modal Chi Tiết Chất Lượng Thiết Bị Trong Chu Kỳ -->
     <BaseModal
       v-model="modalOpen"
-      title="Chất Lượng Dữ Liệu Thiết Bị Trong Chu Kỳ"
+      title="Chất lượng dữ liệu thiết bị trong chu kỳ"
       subtitle="Thống kê số lượng log và tỷ lệ UNK của từng thiết bị"
       width="780px"
     >
@@ -256,25 +234,14 @@ const latestQuality = computed(() => {
   return qualityHistory.value[0] || null
 })
 
-// Tính toán trạng thái giám sát cho thẻ KPI thứ 4
+// Tính toán trạng thái giám sát cho thẻ KPI
 const monitoringStatus = computed(() => {
   if (!latestQuality.value) {
     return { text: 'Chưa có dữ liệu', desc: 'Đang chờ chu kỳ đầu tiên', status: 'normal' }
   }
   const timeStr = formatDateTimeVN(latestQuality.value.windowEndUtc, 'time-hm')
-  if (latestQuality.value.psi !== null && latestQuality.value.psi !== undefined && latestQuality.value.psi >= 0.25) {
-    return { text: 'Trôi phân phối', desc: `Chu kỳ ${timeStr} vượt ngưỡng PSI (>= 0.25)`, status: 'danger' }
-  }
   if (latestQuality.value.unkRate > 0.05) {
     return { text: 'UNK vượt ngưỡng', desc: `Chu kỳ ${timeStr} có UNK > 5%`, status: 'warning' }
-  }
-  // Nếu PSI chưa đo (null/undefined): Không được kết luận Ổn định (OK)
-  if (latestQuality.value.psi === null || latestQuality.value.psi === undefined) {
-    return {
-      text: 'Chưa đo PSI',
-      desc: `Chu kỳ ${timeStr} chưa tính PSI (UNK: ${(latestQuality.value.unkRate * 100).toFixed(1)}%)`,
-      status: 'normal'
-    }
   }
   return { text: 'Ổn định (OK)', desc: `Chu kỳ ${timeStr} dữ liệu tốt`, status: 'success' }
 })
@@ -284,32 +251,25 @@ const chartLabels = computed(() => {
   return [...qualityHistory.value].reverse().map(q => formatDateTimeVN(q.windowEndUtc, 'compact'))
 })
 
-// Các chuỗi dữ liệu vẽ biểu đồ: PSI và UNK
+// Chuỗi dữ liệu vẽ biểu đồ: Tỷ lệ UNK
 const chartSeries = computed(() => {
   if (qualityHistory.value.length === 0) return []
   const reversed = [...qualityHistory.value].reverse()
   return [
     {
-      name: 'Chỉ số PSI (Drift)',
-      color: '#2563eb',
-      data: reversed.map(q => q.psi !== null && q.psi !== undefined ? q.psi : null),
-      highlightThreshold: true,
-      strokeWidth: 3
-    },
-    {
       name: 'Tỷ lệ [UNK]',
       color: '#f59e0b',
       data: reversed.map(q => q.unkRate || 0),
-      strokeWidth: 2
+      highlightThreshold: true,
+      strokeWidth: 3
     }
   ]
 })
 
 const cycleQualityColumns = [
-  { key: 'windowEndUtc', label: 'Thời điểm chu kỳ', width: '220px' },
-  { key: 'totalLogs', label: 'Tổng log thu thập', width: '180px' },
-  { key: 'unkRate', label: 'Tỉ lệ [UNK]', width: '150px' },
-  { key: 'psi', label: 'Chỉ số PSI', width: '140px' },
+  { key: 'windowEndUtc', label: 'Thời điểm chu kỳ', width: '240px' },
+  { key: 'totalLogs', label: 'Tổng log thu thập', width: '200px' },
+  { key: 'unkRate', label: 'Tỉ lệ [UNK]', width: '180px' },
   { key: 'actions', label: 'Thao tác', width: '160px', align: 'center' }
 ]
 

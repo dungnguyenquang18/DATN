@@ -2,9 +2,9 @@
   <div class="models-view">
     <div class="view-header">
       <div class="header-titles">
-        <h2 class="view-title">Quản Lý Phiên Bản Mô Hình Dự Báo (AI Registry)</h2>
+        <h2 class="view-title">Quản lý phiên bản mô hình dự báo (AI Registry)</h2>
         <p class="view-desc">
-          Đăng ký và kích hoạt phiên bản mô hình suy luận (ART Deep Learning & LightGBM). Dịch vụ sẽ tự động nạp phiên bản kích hoạt ở chu kỳ kế tiếp.
+          Đăng ký và kích hoạt phiên bản mô hình suy luận (Mô hình học sâu ART). Dịch vụ sẽ tự động nạp phiên bản kích hoạt ở chu kỳ kế tiếp.
         </p>
       </div>
 
@@ -23,12 +23,12 @@
 
     <!-- Active Model Notice -->
     <BaseAlert variant="info" :show-default-icon="true" v-if="activeModel">
-      Phiên bản đang kích hoạt: <strong>{{ activeModel.name }}</strong> (Từ điển log Drain3: <code>{{ activeModel.dictionaryVersion }}</code>, Trọng số kết hợp: <code>w = {{ activeModel.combineWeight }}</code>).
+      Phiên bản đang kích hoạt: <strong>{{ activeModel.name }}</strong> (Từ điển log Drain3: <code>{{ activeModel.dictionaryVersion }}</code>).
       Tại một thời điểm, duy nhất một phiên bản được phục vụ cho các chu kỳ suy luận.
     </BaseAlert>
 
     <!-- Models Table Card -->
-    <BaseCard title="Danh Sách Các Phiên Bản Mô Hình" subtitle="Quản lý và kích hoạt phiên bản mô hình trực tiếp">
+    <BaseCard title="Danh sách các phiên bản mô hình" subtitle="Quản lý và kích hoạt phiên bản mô hình trực tiếp">
       <BaseTable
         :columns="modelColumns"
         :data="models"
@@ -39,16 +39,9 @@
           <span class="model-title font-semibold">{{ row.name }}</span>
         </template>
 
-        <template #combineWeight="{ row }">
-          <div class="alpha-display">
-            <span class="font-mono font-bold">{{ row.combineWeight }}</span>
-          </div>
-        </template>
-
         <template #paths="{ row }">
           <div class="weights-cell">
             <span class="weight-item">ART: <code>{{ row.artPath }}</code></span>
-            <span class="weight-item" v-if="row.lgbmPath">LGBM: <code>{{ row.lgbmPath }}</code></span>
           </div>
         </template>
 
@@ -89,7 +82,7 @@
     <!-- Modal Đăng Ký Phiên Bản Mới -->
     <BaseModal
       v-model="registerModalOpen"
-      title="Đăng Ký Phiên Bản Mô Hình Mới"
+      title="Đăng ký phiên bản mô hình mới"
       subtitle="Khai báo đường dẫn tệp mô hình và phiên bản từ điển Drain3"
       width="600px"
     >
@@ -118,14 +111,6 @@
         />
 
         <BaseInput
-          v-model="newModel.lgbmPath"
-          label="Đường dẫn mô hình LightGBM (tùy chọn)"
-          placeholder="Ví dụ: /models/lgbm/model.txt"
-          :error="lgbmPathError"
-          @update:model-value="lgbmPathError = ''"
-        />
-
-        <BaseInput
           v-model="newModel.dictionaryVersion"
           label="Phiên bản từ điển mẫu log (Dictionary Version)"
           placeholder="Ví dụ: v1 hoặc v2"
@@ -133,19 +118,6 @@
           required
           :error="dictionaryVersionError"
           @update:model-value="dictionaryVersionError = ''"
-        />
-
-        <BaseInput
-          v-model.number="newModel.combineWeight"
-          type="number"
-          step="0.05"
-          min="0"
-          max="1"
-          label="Trọng số kết hợp (Combine Weight)"
-          placeholder="1.0"
-          required
-          :error="combineWeightError"
-          @update:model-value="combineWeightError = ''"
         />
 
         <div class="modal-buttons">
@@ -179,15 +151,11 @@ const registerError = ref('')
 
 const nameError = ref('')
 const artPathError = ref('')
-const lgbmPathError = ref('')
 const dictionaryVersionError = ref('')
-const combineWeightError = ref('')
 
 const newModel = ref({
   name: '',
   artPath: '',
-  lgbmPath: '',
-  combineWeight: 1.0,
   dictionaryVersion: 'v1'
 })
 
@@ -197,14 +165,8 @@ watch(() => newModel.value.name, () => {
 watch(() => newModel.value.artPath, () => {
   artPathError.value = ''
 })
-watch(() => newModel.value.lgbmPath, () => {
-  lgbmPathError.value = ''
-})
 watch(() => newModel.value.dictionaryVersion, () => {
   dictionaryVersionError.value = ''
-})
-watch(() => newModel.value.combineWeight, () => {
-  combineWeightError.value = ''
 })
 
 const activeModel = computed(() => {
@@ -212,11 +174,10 @@ const activeModel = computed(() => {
 })
 
 const modelColumns = [
-  { key: 'name', label: 'Tên phiên bản', width: '180px' },
-  { key: 'combineWeight', label: 'Trọng số kết hợp (α)', width: '160px', align: 'center' },
-  { key: 'paths', label: 'Đường dẫn trọng số ART & LGBM' },
+  { key: 'name', label: 'Tên phiên bản', width: '220px' },
+  { key: 'paths', label: 'Đường dẫn trọng số ART' },
   { key: 'dictionaryVersion', label: 'Phiên bản từ điển', width: '160px' },
-  { key: 'createdAt', label: 'Ngày tạo', width: '130px' },
+  { key: 'createdAt', label: 'Ngày tạo', width: '140px' },
   { key: 'status', label: 'Trạng thái', width: '140px', align: 'center' },
   { key: 'actions', label: 'Thao tác', width: '150px', align: 'center' }
 ]
@@ -237,16 +198,12 @@ const openRegisterModal = () => {
   newModel.value = {
     name: '',
     artPath: '',
-    lgbmPath: '',
-    combineWeight: 1.0,
     dictionaryVersion: 'v1'
   }
   registerError.value = ''
   nameError.value = ''
   artPathError.value = ''
-  lgbmPathError.value = ''
   dictionaryVersionError.value = ''
-  combineWeightError.value = ''
   registerModalOpen.value = true
 }
 
@@ -254,9 +211,7 @@ const handleRegister = async () => {
   registerError.value = ''
   nameError.value = ''
   artPathError.value = ''
-  lgbmPathError.value = ''
   dictionaryVersionError.value = ''
-  combineWeightError.value = ''
 
   let hasClientError = false
 
@@ -284,19 +239,6 @@ const handleRegister = async () => {
     hasClientError = true
   }
 
-  // 4. Trọng số kết hợp (Combine Weight) (bắt buộc, 0 <= w <= 1)
-  if (newModel.value.combineWeight === null || newModel.value.combineWeight === undefined || newModel.value.combineWeight === '') {
-    combineWeightError.value = 'Trọng số kết hợp không được để trống'
-    hasClientError = true
-  } else {
-    const w = Number(newModel.value.combineWeight)
-    if (isNaN(w) || w < 0 || w > 1) {
-      combineWeightError.value = 'Trọng số kết hợp phải nằm trong khoảng từ 0 đến 1 (0 <= w <= 1)'
-      hasClientError = true
-    }
-  }
-
-  // Nếu có lỗi ở bất kỳ trường nào, dừng lại và hiển thị đồng thời viền đỏ + tooltip cho tất cả trường lỗi
   if (hasClientError) return
 
   registering.value = true
@@ -304,8 +246,8 @@ const handleRegister = async () => {
     await modelService.createModel({
       name: nameVal,
       artPath: artPathVal,
-      lgbmPath: newModel.value.lgbmPath ? newModel.value.lgbmPath.trim() : null,
-      combineWeight: Number(newModel.value.combineWeight),
+      lgbmPath: null,
+      combineWeight: 1.0,
       dictionaryVersion: dictVal
     })
     registerModalOpen.value = false
