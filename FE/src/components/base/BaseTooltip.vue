@@ -214,6 +214,7 @@ onBeforeUnmount(() => {
   vertical-align: middle;
   width: max-content;
   max-width: 100%;
+  flex-shrink: 0;
 
   &--block {
     display: block;

@@ -12,7 +12,7 @@
         </div>
         <div class="brand-info">
           <h1 class="brand-title">NOC Core Anomaly AI</h1>
-          <span class="brand-sub">Giám sát & Dự báo Sự cố Mạng Lõi (5 phút/chu kỳ)</span>
+          <span class="brand-sub">Giám sát & dự báo sự cố mạng lõi (5 phút/chu kỳ)</span>
         </div>
       </div>
     </div>
@@ -146,23 +146,28 @@ const handleLogout = async () => {
 .header-center {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
 }
 
 .header-right {
   display: flex;
   align-items: center;
   gap: $spacing-4;
+  flex-shrink: 0;
 }
 
 .user-profile {
   display: flex;
   align-items: center;
   gap: $spacing-3;
+  flex-shrink: 0;
 }
 
 .user-avatar {
   width: 34px;
   height: 34px;
+  min-width: 34px;
+  min-height: 34px;
   border-radius: 50%;
   background-color: #eff6ff;
   color: $color-primary;
@@ -172,22 +177,26 @@ const handleLogout = async () => {
   justify-content: center;
   font-weight: $font-weight-bold;
   font-size: $font-sm;
+  flex-shrink: 0;
 }
 
 .user-meta {
   display: flex;
   flex-direction: column;
+  white-space: nowrap;
 
   .user-name {
     font-size: $font-sm;
     font-weight: $font-weight-semibold;
     color: $color-text-main;
     line-height: 1.2;
+    white-space: nowrap;
   }
 
   .user-role {
     font-size: $font-xs;
     color: $color-text-muted;
+    white-space: nowrap;
   }
 }
 
@@ -196,6 +205,8 @@ const handleLogout = async () => {
   border: none;
   width: 34px;
   height: 34px;
+  min-width: 34px;
+  min-height: 34px;
   padding: 0;
   color: $color-text-muted;
   border-radius: $radius-md;

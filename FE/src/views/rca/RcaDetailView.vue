@@ -14,7 +14,7 @@
         </BaseButton>
 
         <div class="title-wrap">
-          <h2 class="view-title">Phân Tích Nguyên Nhân Sự Cố (Root Cause Analysis - RCA)</h2>
+          <h2 class="view-title">Phân tích nguyên nhân sự cố (Root Cause Analysis - RCA)</h2>
           <span class="sub-badge" v-if="predictionData">Dự báo: {{ predictionId }}</span>
         </div>
       </div>
@@ -45,7 +45,7 @@
 
     <template v-else-if="predictionData">
       <!-- General Overview Info Card -->
-      <BaseCard title="Thông Tin Tổng Quan Cảnh Báo" subtitle="Dữ liệu cửa sổ suy luận và đánh giá mô hình">
+      <BaseCard title="Thông tin tổng quan cảnh báo" subtitle="Dữ liệu cửa sổ suy luận và đánh giá mô hình">
         <div class="overview-grid">
           <div class="meta-item">
             <span class="meta-label">Tên thiết bị (Hostname)</span>
@@ -64,15 +64,9 @@
             <span class="meta-val">{{ predictionData.run?.modelVersionName || 'ART-Standard' }}</span>
           </div>
           <div class="meta-item highlight">
-            <span class="meta-label">Xác suất kết hợp (P_combined)</span>
+            <span class="meta-label">Xác suất dự báo sự cố (P)</span>
             <span class="meta-val text-danger font-mono font-bold font-lg">
               {{ ((predictionData.pCombined || 0) * 100).toFixed(1) }}%
-            </span>
-          </div>
-          <div class="meta-item">
-            <span class="meta-label">P(ART) / P(LightGBM)</span>
-            <span class="meta-val font-mono">
-              {{ ((predictionData.pArt || 0) * 100).toFixed(1) }}% / {{ predictionData.pLgbm !== null && predictionData.pLgbm !== undefined ? `${(predictionData.pLgbm * 100).toFixed(1)}%` : '-' }}
             </span>
           </div>
           <div class="meta-item">
@@ -89,7 +83,7 @@
       </BaseCard>
 
       <!-- Chất lượng dữ liệu thiết bị (Khớp UC03) -->
-      <BaseCard title="Chất Lượng Dữ Liệu Thiết Bị Trong Chu Kỳ" subtitle="Đánh giá số lượng log và tỷ lệ mã chưa biết [UNK] của thiết bị">
+      <BaseCard title="Chất lượng dữ liệu thiết bị trong chu kỳ" subtitle="Đánh giá số lượng log và tỷ lệ mã chưa biết [UNK] của thiết bị">
         <div class="overview-grid">
           <div class="meta-item">
             <span class="meta-label">Tổng số log thu thập</span>
@@ -114,8 +108,8 @@
 
       <!-- RCA Log Pattern Table -->
       <BaseCard
-        title="Bảng Xếp Hạng Mẫu Log Nguyên Nhân (RCA Ranking - Ước lượng xấp xỉ)"
-        subtitle="Mức độ giảm xác suất khi che mẫu khái niệm (chỉ số c_t). Giá trị được tính toán ước lượng từ mô hình."
+        title="Bảng xếp hạng mẫu log nguyên nhân (RCA Ranking)"
+        subtitle="Xác suất có điều kiện xảy ra sự cố P(Sự cố | Mẫu log) theo thống kê tập huấn luyện (21/11 - 10/12)"
       >
         <template #actions>
           <BaseInput
@@ -148,7 +142,7 @@
           variant="info"
           title="Không ghi nhận mẫu log bất thường"
         >
-          Không ghi nhận mẫu log bất thường nổi bật từ ART, vui lòng kiểm tra chỉ số SNMP của thiết bị.
+          Không ghi nhận mẫu log có tương quan sự cố nổi bật trong cửa sổ phân tích của thiết bị.
         </BaseAlert>
 
         <BaseTable
@@ -168,7 +162,7 @@
 
           <template #ct="{ row }">
             <div class="ct-score-bar">
-              <span class="ct-val font-mono">{{ row.ct.toFixed(3) }}</span>
+              <span class="ct-val font-mono">{{ (row.ct * 100).toFixed(1) }}%</span>
               <div class="progress-track">
                 <div class="progress-fill" :style="{ width: `${Math.min(100, Math.max(0, row.ct * 100))}%` }"></div>
               </div>
@@ -195,7 +189,7 @@
 
       <!-- Raw Recent Logs Section -->
       <BaseCard
-        title="Nhật Ký Log Gần Nhất Của Thiết Bị"
+        title="Nhật ký log gần nhất của thiết bị"
         subtitle="Dữ liệu đọc trực tiếp từ MongoDB (mới nhất trước)"
       >
         <template #actions>
@@ -220,8 +214,8 @@
     <!-- Modal Xem Log Mẫu Chi Tiết -->
     <BaseModal
       v-model="modalOpen"
-      :title="`Chi Tiết Mẫu Log Khái Niệm ${selectedCause?.conceptId}`"
-      :subtitle="`Đóng góp c_t: ${selectedCause?.ct?.toFixed(3)} • Số lần xuất hiện: ${selectedCause?.occurrences}`"
+      :title="`Chi tiết mẫu log khái niệm ${selectedCause?.conceptId}`"
+      :subtitle="`P(Sự cố | Mẫu log): ${selectedCause?.ct !== undefined ? ((selectedCause.ct * 100).toFixed(1) + '%') : '-'} • Số lần xuất hiện: ${selectedCause?.occurrences}`"
       width="650px"
     >
       <div class="log-modal-body" v-if="selectedCause">
@@ -241,8 +235,8 @@
             <p class="font-mono font-bold">{{ selectedCause.occurrences }} lần / 15 phút</p>
           </div>
           <div>
-            <label>Điểm đóng góp ước lượng (c_t):</label>
-            <p class="font-mono font-bold text-danger">{{ selectedCause.ct.toFixed(4) }}</p>
+            <label>Xác suất sự cố có điều kiện P(Sự cố | Log):</label>
+            <p class="font-mono font-bold text-danger">{{ (selectedCause.ct * 100).toFixed(2) }}% (Thống kê 21/11-10/12)</p>
           </div>
         </div>
       </div>
@@ -284,7 +278,7 @@ const loadingLogs = ref(false)
 const patternColumns = [
   { key: 'rank', label: 'Thứ hạng', width: '90px', align: 'center' },
   { key: 'conceptId', label: 'Mã khái niệm', width: '130px' },
-  { key: 'ct', label: 'Đóng góp ước lượng (c_t)', width: '220px' },
+  { key: 'ct', label: 'Xác suất sự cố P(Sự cố | Log)', width: '240px' },
   { key: 'occurrences', label: 'Tần suất', width: '120px' },
   { key: 'template', label: 'Mẫu log chuẩn hóa (Template)' },
   { key: 'actions', label: 'Thao tác', width: '110px', align: 'center' }

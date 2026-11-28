@@ -10,7 +10,7 @@
         </svg>
       </div>
       <h2>NOC AI Surveillance</h2>
-      <p>Hệ thống Giám sát & Dự báo Sự cố Mạng Lõi</p>
+      <p>Hệ thống giám sát & dự báo sự cố mạng lõi</p>
     </div>
 
     <BaseCard class="login-card">
@@ -21,7 +21,7 @@
 
         <BaseInput
           v-model="account"
-          label="Tài khoản hoặc Email"
+          label="Tài khoản hoặc email"
           placeholder="Ví dụ: admin hoặc email quản trị"
           :error="accountError"
           required
