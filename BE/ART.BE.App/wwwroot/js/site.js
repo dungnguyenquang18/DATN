@@ -380,7 +380,7 @@ async function callApi(url, method, contentType = 'application/json; charset=utf
                     window.location.href = "/forbidden";
                 }
                 else if (error.status === 401) {
-                    window.location.href = "/home/login";
+                    window.location.href = "/admin/login";
                 }
 
                 resolve(false);

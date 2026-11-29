@@ -196,7 +196,7 @@ namespace ART.BE.IL
                             if (await tokenService.IsRevokedToken(token))
                             {
                                 context.Fail("Token đã bị thu hồi.");
-                                throw CustomException.MvcViewException("Vui lòng đăng nhập để tiếp tục", "Token đã bị thu hồi.", redirectTo: "/home/login");
+                                throw CustomException.MvcViewException("Vui lòng đăng nhập để tiếp tục", "Token đã bị thu hồi.", redirectTo: "/admin/login");
                             }
                         }
                     },
@@ -204,11 +204,11 @@ namespace ART.BE.IL
                     {
                         context.HandleResponse();
                         var detailReason = context.AuthenticateFailure?.Message ?? context.ErrorDescription ?? "Token không hợp lệ hoặc đã hết hạn.";
-                        throw CustomException.MvcViewException("Vui lòng đăng nhập để tiếp tục", detailReason, redirectTo: "/home/login");
+                        throw CustomException.MvcViewException("Vui lòng đăng nhập để tiếp tục", detailReason, redirectTo: "/admin/login");
                     },
                     OnForbidden = context =>
                     {
-                        throw CustomException.MvcViewException("Tài khoản không có quyền truy cập, vui lòng thử lại", redirectTo: "/home/login");
+                        throw CustomException.MvcViewException("Tài khoản không có quyền truy cập, vui lòng thử lại", redirectTo: "/admin/login");
                     }
                 };
             });
