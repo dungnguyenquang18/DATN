@@ -93,7 +93,7 @@ def test_forward_matches_model_and_pads_ragged(api_bundle):
         # Omitted device_ids also works
         r2 = client.post("/forward", json={"input_ids": [seq_a]}, headers=headers)
         assert r2.status_code == 200
-        assert len(r2.json()["preds"]) == 1
+        assert len(r2.json()["pred_proba"]) == 1
 
         # Empty batch -> 400
         assert client.post("/forward", json={"input_ids": []}, headers=headers).status_code == 400
@@ -213,7 +213,6 @@ def test_batch_device_index_echo_and_chunking(api_bundle):
     app = create_app(
         model_path=api_bundle["model_path"],
         vocab_path=api_bundle["vocab_path"],
-        device_vocab_path=api_bundle["device_vocab_path"],
         api_key="test-secret",
     )
     headers = {"x-api-key": "test-secret"}
@@ -234,9 +233,13 @@ def test_batch_device_index_echo_and_chunking(api_bundle):
         ).json()
 
         assert rf_full["device_ids"] == [2, 3, 4]
-        assert rf_full["devices"] == ["10.0.0.0", "10.0.0.1", "10.0.0.2"]
         assert rf_chunk["device_ids"] == [2, 3, 4]
-        assert rf_chunk["preds"] == rf_full["preds"]
+        # API must echo device indexes only: never decode them into host/IP names,
+        # and never pick a decision threshold (that belongs to the backend).
+        assert "devices" not in rf_full
+        assert "preds" not in rf_full
+        for a, b in zip(rf_full["pred_proba"], rf_chunk["pred_proba"]):
+            assert a == pytest.approx(b, abs=1e-5)
         for a, b in zip(rf_full["logits"], rf_chunk["logits"]):
             assert torch.allclose(torch.tensor(a), torch.tensor(b), atol=1e-5)
 
@@ -253,4 +256,5 @@ def test_batch_device_index_echo_and_chunking(api_bundle):
         assert rr.status_code == 200
         res_list = rr.json()["results"]
         assert [r["device_id"] for r in res_list] == [2, 3, 4]
-        assert [r["device"] for r in res_list] == ["10.0.0.0", "10.0.0.1", "10.0.0.2"]
+        assert "device" not in res_list[0]
+        assert "pred_label" not in res_list[0]
