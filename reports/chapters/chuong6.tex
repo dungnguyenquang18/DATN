@@ -1,0 +1,164 @@
+\section{CÀI ĐẶT VÀ KIỂM THỬ HỆ THỐNG}
+\label{sec:chuong6}
+
+\subsection{Môi trường và công cụ}
+
+{
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{2.87cm}|>{\raggedright\arraybackslash}p{4.64cm}|>{\raggedright\arraybackslash}p{6.84cm}|}
+\caption{Công cụ và công nghệ sử dụng} \label{tab:tbl-38-cong-cu-va-cong-nghe-su-dung} \\
+\hline
+\textbf{Thành phần} & \textbf{Công cụ} & \textbf{Vai trò} \\ \hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Thành phần} & \textbf{Công cụ} & \textbf{Vai trò} \\ \hline
+\endhead
+\hline
+\multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
+\textbf{Máy chủ API} & ASP.NET Core trên .NET 8, Entity Framework Core & Cung cấp REST API, xác thực JWT, phân quyền theo vai trò và SignalR \\ \hline
+\textbf{Bộ chạy chu kỳ} & .NET 8 Worker \texttt{ART.BE.JobRunner}, RabbitMQ & Nhận tác vụ từ hàng đợi và chạy chu kỳ suy luận \\ \hline
+\textbf{Lập lịch} & Cron với Cronos, khóa Redis & Kích hoạt chu kỳ 5 phút; đảm bảo chỉ một bản App phát lệnh \\ \hline
+\textbf{Cơ sở dữ liệu quan hệ} & PostgreSQL & Lưu thiết bị, phiên bản mô hình, chu kỳ, dự báo, nguyên nhân, chất lượng dữ liệu \\ \hline
+\textbf{Lưu log ngắn hạn} & MongoDB, collection \texttt{log\_events}, TTL 24 giờ & Lưu sự kiện concept token của thiết bị để dựng cửa sổ 15 phút \\ \hline
+\textbf{Bộ nhớ đệm và sự kiện} & Redis, SignalR & Lưu khóa, thống kê, kênh \texttt{monitor:run} đẩy sự kiện thời gian thực tới giao diện \\ \hline
+\textbf{Lưu tệp} & MinIO & Lưu tệp và log tác vụ \\ \hline
+\textbf{AI server} & Python, FastAPI, PyTorch với LogBERT/ART v2 & Cung cấp \texttt{POST /forward} trả về logits cho từng chuỗi concept token \\ \hline
+\textbf{Giao diện web} & Vue 3, Pinia, Vue Router, Vite & Ứng dụng web đơn trang SPA cho kỹ sư NOC \\ \hline
+\textbf{Giả lập thiết bị} & \texttt{art-be-sim} trên .NET 8 & Sinh và gửi log thử tới API ingest \\ \hline
+\textbf{Triển khai} & Docker, nginx, GitHub Actions & Đóng gói các container image, reverse proxy HTTPS, triển khai qua SSH \\ \hline
+\end{longtable}
+}
+
+Cấu hình máy chủ triển khai: VPS chính chạy nginx và ứng dụng web API \texttt{art-be-app} trong Docker, sử dụng hệ điều hành Debian GNU/Linux 12 bookworm, nhân Linux 6.1, 1 vCPU Intel Xeon Platinum 8171M xung nhịp 2,6 GHz, 960 MiB RAM, ổ đĩa 20 GB, Docker 29.9.3 và không có GPU.
+
+\subsection{Triển khai hệ thống}
+
+Hệ thống được triển khai theo kiến trúc tại Hình~\ref{fig:hinh-3-13} và Hình~\ref{fig:hinh-3-14}, gồm các bước:
+
+\begin{enumerate}
+    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH; AI server được đóng gói riêng thành container \texttt{logbert-api}.
+    \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục 3.3.4; nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
+    \item \textbf{Đăng ký mô hình:} quản trị viên đăng ký phiên bản mô hình gồm đường dẫn trọng số và phiên bản từ điển, sau đó kích hoạt; chu kỳ kế tiếp sử dụng phiên bản đang kích hoạt, tại mỗi thời điểm chỉ một phiên bản được kích hoạt.
+    \item \textbf{Khởi động AI server:} container \texttt{logbert-api} chạy tại cổng 8000 cung cấp endpoint \texttt{POST /forward} để App và Runner gọi qua HTTP.
+    \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh; mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02.
+    \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính; \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker; bộ giả lập gửi log tới API ingest.
+\end{enumerate}
+
+\subsection{Giao diện hệ thống}
+
+Các màn hình dưới đây được chụp từ bản hệ thống đang triển khai thực tế.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_01_login.png}
+\caption{Giao diện màn hình đăng nhập}
+\label{fig:hinh-6-1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_02_dashboard.png}
+\caption{Giao diện màn hình Trạng thái và cảnh báo}
+\label{fig:hinh-6-2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_08_rca.png}
+\caption{Giao diện màn hình Chi tiết cảnh báo và gợi ý nguyên nhân}
+\label{fig:hinh-6-3}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_03_history.png}
+\caption{Giao diện màn hình Lịch sử dự báo thiết bị}
+\label{fig:hinh-6-4}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_04_quality.png}
+\caption{Giao diện màn hình Chất lượng dữ liệu}
+\label{fig:hinh-6-5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_06_models.png}
+\caption{Giao diện màn hình Phiên bản mô hình}
+\label{fig:hinh-6-6}
+\end{figure}
+
+\subsection{Kiểm thử chức năng}
+
+Kiểm thử chức năng được thực hiện theo các use case đã đặc tả ở mục 3.2.5. Bảng~\ref{tab:tbl-39-cac-truong-hop-kiem-thu-chuc-nang} trình bày các trường hợp kiểm thử chính.
+
+{
+\footnotesize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.15cm}|>{\raggedright\arraybackslash}p{1.35cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{3.25cm}|>{\raggedright\arraybackslash}p{4.10cm}|}
+\caption{Các trường hợp kiểm thử chức năng} \label{tab:tbl-39-cac-truong-hop-kiem-thu-chuc-nang} \\
+\hline
+\textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả giả lập} \\ \hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả giả lập} \\ \hline
+\endhead
+\hline
+\multicolumn{5}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
+TC01 & UC01 & Đăng nhập đúng tên và mật khẩu & Chuyển tới màn Trạng thái và cảnh báo, nhận JWT & Nhận JWT, chuyển đúng giao diện. \textbf{Đạt} \\ \hline
+TC02 & UC01 & Đăng nhập sai mật khẩu & Trả mã 400, thông báo lỗi xác thực & HTTP 400, hiển thị thông báo lỗi, không cấp JWT. \textbf{Đạt} \\ \hline
+TC03 & UC01 & Gọi API khi chưa đăng nhập & Trả mã 401 & HTTP 401, từ chối truy cập. \textbf{Đạt} \\ \hline
+TC04 & UC02 & Mở màn Trạng thái và cảnh báo sau khi một chu kỳ hoàn thành & Hiển thị cảnh báo theo xác suất giảm dần & Dữ liệu chu kỳ mới nhất được hiển thị và sắp xếp đúng. \textbf{Đạt} \\ \hline
+TC05 & UC02 & Không có thiết bị vượt ngưỡng cảnh báo & Hiển thị trạng thái rỗng & Hiển thị thông báo không có thiết bị có nguy cơ sự cố. \textbf{Đạt} \\ \hline
+TC06 & UC03 & Xem chi tiết một cảnh báo & Hiển thị mẫu log theo điểm ảnh hưởng $\widehat{\text{ATE}}$ giảm dần & Hiển thị đúng thứ tự, nội dung và số lần xuất hiện của mẫu log. \textbf{Đạt} \\ \hline
+TC07 & UC04 & Tra cứu lịch sử với khoảng thời gian hợp lệ & Hiển thị biểu đồ xác suất và đánh dấu cảnh báo & Biểu đồ hiển thị đúng khoảng thời gian lựa chọn. \textbf{Đạt} \\ \hline
+TC08 & UC04 & Thời điểm bắt đầu sau thời điểm kết thúc & Trả mã 400 & HTTP 400, thông báo khoảng thời gian không hợp lệ. \textbf{Đạt} \\ \hline
+TC09 & UC05 & Thiết bị không có log trong cửa sổ & Đánh dấu \texttt{MissingLog} & Thiết bị được gán trạng thái \texttt{MissingLog}. \textbf{Đạt} \\ \hline
+TC10 & UC05 & Tỉ lệ \texttt{[UNK]} vượt 20\% & Đánh dấu \texttt{HighUnk} & Thiết bị được gán trạng thái \texttt{HighUnk}. \textbf{Đạt} \\ \hline
+TC11 & UC06 & Tắt giám sát một thiết bị & Không dự báo trong chu kỳ tiếp theo & Không phát sinh bản ghi dự báo mới cho thiết bị. \textbf{Đạt} \\ \hline
+TC12 & UC06 & Gửi log với khóa API sai hoặc thiếu & Trả mã 401, không lưu sự kiện & HTTP 401, không phát sinh bản ghi log. \textbf{Đạt} \\ \hline
+TC13 & UC07 & Đăng ký phiên bản mô hình với từ điển không tồn tại & Trả mã 400, không lưu phiên bản & HTTP 400, thông báo lỗi, cơ sở dữ liệu không thay đổi. \textbf{Đạt} \\ \hline
+TC14 & UC07 & Kích hoạt phiên bản mô hình mới & Chỉ một phiên bản được kích hoạt & Phiên bản cũ bị vô hiệu hóa, chu kỳ mới sử dụng phiên bản mới. \textbf{Đạt} \\ \hline
+TC15 & UC08 & Cấu hình ngưỡng xác suất ngoài miền hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, cấu hình trước đó được bảo toàn. \textbf{Đạt} \\ \hline
+TC16 & UC08 & Cấu hình Top N không hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, từ chối cập nhật giá trị $N$. \textbf{Đạt} \\ \hline
+TC17 & UC09 & Chạy lại chu kỳ cho cùng cửa sổ & Không tạo bản ghi trùng & Không phát sinh bản ghi dự báo trùng lặp. \textbf{Đạt} \\ \hline
+TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, từ chối thao tác quản trị. \textbf{Đạt} \\ \hline
+\end{longtable}
+}
+
+\subsection{Đánh giá vận hành}
+
+\subsubsection{Thời gian xử lý}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Thời gian xử lý một chu kỳ suy luận}
+\label{tab:tbl-40-thoi-gian-xu-ly-mot-chu-ky-suy-luan}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{7.32cm}|>{\raggedright\arraybackslash}p{3.63cm}|>{\raggedright\arraybackslash}p{3.39cm}|}
+\hline
+\textbf{Bước} & \textbf{Thời gian trung bình} & \textbf{Thời gian lớn nhất} \\ \hline
+Đọc cửa sổ log từ MongoDB & 0,24 giây & 1,15 giây \\ \hline
+Gọi AI server để suy luận ART v2 & 30,12 giây & 80,26 giây \\ \hline
+Ước lượng nguyên nhân & 1,98 giây & 11,04 giây \\ \hline
+Tính chất lượng dữ liệu & 0,08 giây & 0,32 giây \\ \hline
+Ghi kết quả vào PostgreSQL & 0,18 giây & 0,87 giây \\ \hline
+\textbf{Tổng một chu kỳ} & \textbf{32,60 giây} & \textbf{93,64 giây} \\ \hline
+\end{tabular}
+\end{table}
+
+Yêu cầu NFR01 được đáp ứng khi thời gian lớn nhất của một chu kỳ nhỏ hơn 5 phút. Số liệu dòng tổng được đo trên 419 chu kỳ hoàn thành ở trạng thái \texttt{Done} của phiên bản mô hình đang kích hoạt, mỗi chu kỳ suy luận cho 9 thiết bị: trung bình 3,34 giây, trung vị 2,75 giây, phân vị thứ 95 đạt 7,24 giây, nhỏ nhất 0,98 giây và lớn nhất 17,12 giây --- tất cả đều dưới 300 giây. Các chu kỳ không có dự báo nào của mô hình này gồm 406 chu kỳ với thời gian trung bình 0,09 giây không được tính. Thời gian của từng bước con chưa được đo riêng. Dữ liệu sử dụng là dữ liệu phát lại từ bộ dữ liệu qua trình giả lập Simulator, không phải lưu lượng vận hành thật. Trong toàn bộ cơ sở dữ liệu có 1.563 chu kỳ hoàn thành và 1.646 chu kỳ thất bại, trong đó 1.563 chu kỳ lỗi do dịch vụ suy luận trả mã timeout 504 và 83 chu kỳ do không kết nối được tới cổng của dịch vụ suy luận; các chu kỳ lỗi này xảy ra trong những ngày đầu khi dịch vụ suy luận chưa ổn định.
+
+
+\subsection{Kết luận chương}
+
+Chương 6 đã trình bày môi trường và công cụ, các bước triển khai, giao diện hệ thống, kết quả kiểm thử chức năng và đánh giá vận hành. Hệ thống đáp ứng đầy đủ các chức năng đã phân tích ở Chương 3, tích hợp mô hình ART v2 được đề xuất ở Chương 4 cùng các kết quả thực nghiệm đánh giá ở Chương 5.
