@@ -37,9 +37,9 @@ Mô hình LightGBM là baseline từ tài liệu \cite{ref1}, sử dụng cùng 
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.84cm}|>{\raggedright\arraybackslash}p{10.92cm}|}
 \hline
 \textbf{Mô hình} & \textbf{Cấu hình} \\ \hline
-LightGBM baseline & Đặc trưng TF-IDF tới bigram, dịch chuyển phân phối theo \texttt{severity}/\texttt{facility}, tỉ lệ Levenshtein; chọn 16.384 đặc trưng theo mutual information; siêu tham số tinh chỉnh trên tập kiểm định. \\ \hline
-ART ban đầu & 1 khối Transformer nhân quả, kích thước ẩn 256, 4,73 triệu tham số; từ điển 8.120 concept token; độ dài danh định 35.999; $\lambda_1 = 1, \lambda_2 = 0{,}1, \lambda_3 = 10^{-4}$; learning rate $10^{-4}$, batch size 32, 20 epoch. \\ \hline
-ART v2 đề xuất & 1 khối Pre-LN Transformer, kích thước ẩn 256, 4,70 triệu tham số; từ điển 8.120 concept token; $\alpha = 0{,}1$; learning rate $10^{-4}$, batch size 32, 20 epoch. \\ \hline
+LightGBM baseline & Đặc trưng TF-IDF tới bigram, dịch chuyển phân phối theo \texttt{severity}/\texttt{facility}, tỉ lệ Levenshtein. Chọn 16.384 đặc trưng theo mutual information, siêu tham số tinh chỉnh trên tập kiểm định. \\ \hline
+ART ban đầu & 1 khối Transformer nhân quả, kích thước ẩn 256, 4,73 triệu tham số, từ điển 8.120 concept token, độ dài danh định 35.999. Hệ số hàm mất mát $\lambda_1 = 1$, $\lambda_2 = 0{,}1$, $\lambda_3 = 10^{-4}$, huấn luyện với learning rate $10^{-4}$, batch size 32 và 20 epoch. \\ \hline
+ART v2 đề xuất & 1 khối Pre-LN Transformer, kích thước ẩn 256, 4,70 triệu tham số, từ điển 8.120 concept token. Hệ số $\alpha = 0{,}1$, huấn luyện với learning rate $10^{-4}$, batch size 32 và 20 epoch. \\ \hline
 \end{tabular}
 \end{table}
 

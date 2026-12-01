@@ -12,7 +12,7 @@ Qua quá trình nghiên cứu lý thuyết, phân tích thiết kế và thực 
     \item \textbf{Đề xuất kiến trúc ART v2:} thay thế cơ chế upsampling và lớp tổng hợp tuyến tính tĩnh của ART ban đầu bằng lớp gộp chú ý \texttt{AttentionPooling}, giúp mô hình xử lý trực tiếp chuỗi log có độ dài biến thiên, giảm đáng kể số tham số lớp tổng hợp và tinh gọn hàm mất mát đa nhiệm.
     \item \textbf{Nâng cao chất lượng phân tích nguyên nhân gốc:} khai thác trực tiếp trọng số chú ý phụ thuộc nội dung để xếp hạng các mẫu log nghi vấn ngay trong cùng một lần suy luận. Trên tập kiểm thử thực tế, ART v2 duy trì hiệu năng dự báo ổn định với AUC-ROC đạt 0,96, F1 đạt 0,79 và tỉ lệ cảnh báo sai ở mức 0,26--0,28\%, đồng thời nâng tương quan hạng Spearman $\rho$ của bài toán phân tích nguyên nhân từ 0,52 lên 0,86.
     \item \textbf{Phân tích, thiết kế và xây dựng hoàn chỉnh hệ thống giám sát:} đưa mô hình vào vận hành trong một ứng dụng web tách biệt với dịch vụ suy luận, tự động chạy dự báo theo chu kỳ 5 phút, đẩy cảnh báo thời gian thực tới kỹ sư NOC kèm gợi ý mẫu log nguyên nhân và theo dõi chất lượng dữ liệu đầu vào qua tỉ lệ \texttt{[UNK]}.
-    \item \textbf{Triển khai và kiểm thử:} đóng gói và triển khai hệ thống tự động trên môi trường Docker; toàn bộ 18 kịch bản kiểm thử chức năng đều đạt và thời gian xử lý mỗi chu kỳ đáp ứng tốt yêu cầu dưới 5 phút.
+    \item \textbf{Triển khai và kiểm thử:} đóng gói và triển khai hệ thống tự động trên môi trường Docker, toàn bộ 18 kịch bản kiểm thử chức năng đều đạt và thời gian xử lý mỗi chu kỳ đáp ứng tốt yêu cầu dưới 5 phút.
 \end{itemize}
 
 \subsection{Hạn chế của đồ án}
@@ -32,5 +32,5 @@ Từ những hạn chế nêu trên và thiết kế mở sẵn có của hệ t
 \begin{itemize}
     \item \textbf{Tích hợp đa nguồn dữ liệu và dự báo tổ hợp:} bổ sung dữ liệu SNMP và telemetry như mức tải CPU, bộ nhớ, trạng thái cổng vật lý và lưu lượng truyền dẫn song song với syslog, đồng thời hoàn thiện cơ chế kết hợp xác suất giữa ART v2 và LightGBM trên các trường đã dự phòng trong cơ sở dữ liệu để nâng cao độ ổn định dự báo.
     \item \textbf{Giám sát drift nâng cao và tự động hóa vòng đời mô hình:} cài đặt hoàn chỉnh việc tính chỉ số ổn định phân phối Population Stability Index đã dự phòng ở bảng chất lượng chu kỳ nhằm phát hiện sớm sự dịch chuyển phân phối dữ liệu, kết hợp quy trình cập nhật từ điển Drain3 và huấn luyện lại định kỳ.
-    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng:} triển khai dịch vụ suy luận trên phần cứng có GPU kèm kỹ thuật gom batch động để mở rộng quy mô giám sát tới toàn bộ hạ tầng hàng nghìn thiết bị; đồng thời kết hợp thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC để phân tách chính xác hơn giữa nguyên nhân gốc và sự cố lan truyền dây chuyền.
+    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng:} triển khai dịch vụ suy luận trên phần cứng có GPU kèm kỹ thuật gom batch động để mở rộng quy mô giám sát tới toàn bộ hạ tầng hàng nghìn thiết bị, đồng thời kết hợp thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC để phân tách chính xác hơn giữa nguyên nhân gốc và sự cố lan truyền dây chuyền.
 \end{itemize}
