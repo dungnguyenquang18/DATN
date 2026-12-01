@@ -61,7 +61,7 @@ Drain \cite{ref13} là thuật toán log parsing trực tuyến dựa trên cây
     \item \textbf{Tìm theo độ dài:} tầng thứ nhất của cây phân nhánh theo số lượng token của thông điệp.
     \item \textbf{Tìm theo token đầu:} các tầng tiếp theo phân nhánh theo một số token đầu tiên của thông điệp với độ sâu cố định. Các token chứa chữ số được thay bằng ký tự đại diện để tránh bùng nổ nhánh.
     \item \textbf{Tìm theo độ tương đồng:} tại nút lá, Drain so sánh thông điệp với các nhóm log hiện có theo độ tương đồng chuỗi và chọn nhóm có độ tương đồng lớn nhất nếu vượt ngưỡng.
-    \item \textbf{Cập nhật:} nếu tìm được nhóm phù hợp, các vị trí khác nhau giữa thông điệp và mẫu của nhóm được thay bằng ký hiệu \texttt{<*>}; nếu không, tạo nhóm mới với thông điệp hiện tại làm mẫu.
+    \item \textbf{Cập nhật:} nếu tìm được nhóm phù hợp, các vị trí khác nhau giữa thông điệp và mẫu của nhóm được thay bằng ký hiệu \texttt{<*>}, nếu không thì tạo nhóm mới với thông điệp hiện tại làm mẫu.
 \end{itemize}
 
 Độ tương đồng giữa thông điệp $\text{seq}_1$ và mẫu $\text{seq}_2$ có cùng độ dài $n$ được tính theo công thức:
@@ -178,7 +178,7 @@ LogBERT có hai hạn chế khi áp dụng cho bài toán của đồ án. Thứ
 
 Mô hình khái niệm lớn (LCM) \cite{ref3} đề xuất mô hình hóa ở mức concept, tức đơn vị ngữ nghĩa cao hơn token thông thường, nhằm tăng hiệu quả tính toán và khả năng trừu tượng hóa. Tương tự, học đặc trưng nhân quả (CFL) \cite{ref7} cho rằng các quan sát vi mô có thể được gộp thành biến vĩ mô có ý nghĩa nhân quả ổn định hơn.
 
-Trong bài toán log, mỗi log template có thể xem là một biến vĩ mô: nó đại diện cho cả một lớp thông điệp cùng ngữ nghĩa, bỏ qua các trường biến không mang thông tin. Đồ án gọi mỗi log template là một \textbf{concept token}. Mô hình hóa trên chuỗi concept token mang lại hai lợi ích: giảm nhiễu từ vựng do trường biến gây ra, và rút ngắn độ dài chuỗi xuống khoảng $\kappa$ lần so với chuỗi token văn bản, với $\kappa$ là số token trung bình của một thông điệp.
+Trong bài toán log, mỗi log template có thể xem là một biến vĩ mô: nó đại diện cho cả một lớp thông điệp cùng ngữ nghĩa, bỏ qua các trường biến không mang thông tin. Đồ án gọi mỗi log template là một \textbf{concept token}. Mô hình hóa trên chuỗi concept token mang lại hai lợi ích: giảm nhiễu từ vựng do trường biến gây ra và rút ngắn độ dài chuỗi xuống khoảng $\kappa$ lần so với chuỗi token văn bản, với $\kappa$ là số token trung bình của một thông điệp.
 
 \subsection{Học đa nhiệm}
 
@@ -193,4 +193,4 @@ Trong đồ án, nhiệm vụ chính là phân loại sự cố, còn nhiệm v�
 
 \subsection{Kết luận chương}
 
-Chương 2 đã trình bày các kiến thức nền tảng của đồ án: cấu trúc log syslog và các bài toán phân tích log, thuật toán Drain và Drain3, phương pháp GBDT với LightGBM và TF-IDF, cơ chế self-attention nhân quả của Transformer, mô hình LogBERT cùng quan điểm mô hình khái niệm, và học đa nhiệm. Chương 3 sẽ trình bày chi tiết quá trình phân tích và thiết kế hệ thống giám sát, dự báo sự cố.
+Chương 2 đã trình bày các kiến thức nền tảng của đồ án: cấu trúc log syslog và các bài toán phân tích log, thuật toán Drain và Drain3, phương pháp GBDT với LightGBM và TF-IDF, cơ chế self-attention nhân quả của Transformer, mô hình LogBERT cùng quan điểm mô hình khái niệm và học đa nhiệm. Chương 3 sẽ trình bày chi tiết quá trình phân tích và thiết kế hệ thống giám sát, dự báo sự cố.

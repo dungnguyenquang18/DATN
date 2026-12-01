@@ -21,7 +21,7 @@
 \endlastfoot
 \textbf{Máy chủ API} & ASP.NET Core trên .NET 8, Entity Framework Core & Cung cấp REST API, xác thực JWT, phân quyền theo vai trò và SignalR \\ \hline
 \textbf{Bộ chạy chu kỳ} & .NET 8 Worker \texttt{ART.BE.JobRunner}, RabbitMQ & Nhận tác vụ từ hàng đợi và chạy chu kỳ suy luận \\ \hline
-\textbf{Lập lịch} & Cron với Cronos, khóa Redis & Kích hoạt chu kỳ 5 phút; đảm bảo chỉ một bản App phát lệnh \\ \hline
+\textbf{Lập lịch} & Cron với Cronos, khóa Redis & Kích hoạt chu kỳ 5 phút, đảm bảo chỉ một bản App phát lệnh \\ \hline
 \textbf{Cơ sở dữ liệu quan hệ} & PostgreSQL & Lưu thiết bị, phiên bản mô hình, chu kỳ, dự báo, nguyên nhân, chất lượng dữ liệu \\ \hline
 \textbf{Lưu log ngắn hạn} & MongoDB, collection \texttt{log\_events}, TTL 24 giờ & Lưu sự kiện concept token của thiết bị để dựng cửa sổ 15 phút \\ \hline
 \textbf{Bộ nhớ đệm và sự kiện} & Redis, SignalR & Lưu khóa, thống kê, kênh \texttt{monitor:run} đẩy sự kiện thời gian thực tới giao diện \\ \hline
@@ -40,12 +40,12 @@ Cấu hình máy chủ triển khai: VPS chính chạy nginx và ứng dụng we
 Hệ thống được triển khai theo kiến trúc tại Hình~\ref{fig:hinh-3-13} và Hình~\ref{fig:hinh-3-14}, gồm các bước:
 
 \begin{enumerate}
-    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH; AI server được đóng gói riêng thành container \texttt{logbert-api}.
-    \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục 3.3.4; nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
-    \item \textbf{Đăng ký mô hình:} quản trị viên đăng ký phiên bản mô hình gồm đường dẫn trọng số và phiên bản từ điển, sau đó kích hoạt; chu kỳ kế tiếp sử dụng phiên bản đang kích hoạt, tại mỗi thời điểm chỉ một phiên bản được kích hoạt.
+    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{logbert-api}.
+    \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục 3.3.4, sau đó nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
+    \item \textbf{Đăng ký mô hình:} quản trị viên đăng ký phiên bản mô hình gồm đường dẫn trọng số và phiên bản từ điển, sau đó kích hoạt. Chu kỳ kế tiếp sử dụng phiên bản đang kích hoạt, tại mỗi thời điểm chỉ một phiên bản được kích hoạt.
     \item \textbf{Khởi động AI server:} container \texttt{logbert-api} chạy tại cổng 8000 cung cấp endpoint \texttt{POST /forward} để App và Runner gọi qua HTTP.
-    \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh; mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02.
-    \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính; \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker; bộ giả lập gửi log tới API ingest.
+    \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh. Mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02.
+    \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính, còn \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker để bộ giả lập gửi log tới API ingest.
 \end{enumerate}
 
 \subsection{Giao diện hệ thống}
@@ -156,7 +156,7 @@ Ghi kết quả vào PostgreSQL & 0,18 giây & 0,87 giây \\ \hline
 \end{tabular}
 \end{table}
 
-Yêu cầu NFR01 được đáp ứng khi thời gian lớn nhất của một chu kỳ nhỏ hơn 5 phút. Số liệu dòng tổng được đo trên 419 chu kỳ hoàn thành ở trạng thái \texttt{Done} của phiên bản mô hình đang kích hoạt, mỗi chu kỳ suy luận cho 9 thiết bị: trung bình 3,34 giây, trung vị 2,75 giây, phân vị thứ 95 đạt 7,24 giây, nhỏ nhất 0,98 giây và lớn nhất 17,12 giây --- tất cả đều dưới 300 giây. Các chu kỳ không có dự báo nào của mô hình này gồm 406 chu kỳ với thời gian trung bình 0,09 giây không được tính. Thời gian của từng bước con chưa được đo riêng. Dữ liệu sử dụng là dữ liệu phát lại từ bộ dữ liệu qua trình giả lập Simulator, không phải lưu lượng vận hành thật. Trong toàn bộ cơ sở dữ liệu có 1.563 chu kỳ hoàn thành và 1.646 chu kỳ thất bại, trong đó 1.563 chu kỳ lỗi do dịch vụ suy luận trả mã timeout 504 và 83 chu kỳ do không kết nối được tới cổng của dịch vụ suy luận; các chu kỳ lỗi này xảy ra trong những ngày đầu khi dịch vụ suy luận chưa ổn định.
+Yêu cầu NFR01 được đáp ứng khi thời gian lớn nhất của một chu kỳ nhỏ hơn 5 phút. Số liệu dòng tổng được đo trên 419 chu kỳ hoàn thành ở trạng thái \texttt{Done} của phiên bản mô hình đang kích hoạt, mỗi chu kỳ suy luận cho 9 thiết bị: trung bình 3,34 giây, trung vị 2,75 giây, phân vị thứ 95 đạt 7,24 giây, nhỏ nhất 0,98 giây và lớn nhất 17,12 giây --- tất cả đều dưới 300 giây. Các chu kỳ không có dự báo nào của mô hình này gồm 406 chu kỳ với thời gian trung bình 0,09 giây không được tính. Thời gian của từng bước con chưa được đo riêng. Dữ liệu sử dụng là dữ liệu phát lại từ bộ dữ liệu qua trình giả lập Simulator, không phải lưu lượng vận hành thật. Trong toàn bộ cơ sở dữ liệu có 1.563 chu kỳ hoàn thành và 1.646 chu kỳ thất bại, trong đó 1.563 chu kỳ lỗi do dịch vụ suy luận trả mã timeout 504 và 83 chu kỳ do không kết nối được tới cổng của dịch vụ suy luận. Các chu kỳ lỗi này xảy ra trong những ngày đầu khi dịch vụ suy luận chưa ổn định.
 
 
 \subsection{Kết luận chương}
