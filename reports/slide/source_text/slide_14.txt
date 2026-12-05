@@ -1,0 +1,50 @@
+Slide Title
+Cơ chế phân tích nguyên nhân gốc & hàm mất mát
+
+Section Tag
+Chương 4
+
+Slide Number Placeholder 19
+14
+
+Flow Step
+Trạng thái ẩn
+h theo từng vị trí
+
+Flow Step
+Điểm chú ý theo
+nội dung
+
+Flow Step
+Softmax có mặt nạ
+→ trọng số α
+
+Flow Step
+Cộng theo concept
+→ ATE
+
+Flow Note
+Toàn bộ chỉ trong 1 lần suy luận (forward)
+
+ATE Header
+Điểm nguyên nhân (Treatment Effect)
+
+ATE Formula
+ATE^(s,t) = Σi∈I(s,t) αs,i
+
+ATE Notes
+Trọng số α phụ thuộc nội dung, không phụ thuộc vị trí
+Gắn trực tiếp với quyết định phân loại
+
+Loss Header
+Hàm mất mát đa nhiệm
+
+Loss Formula
+L = Lphân loại + 0,1 · Lnhân quả
+
+Loss Notes
+Bỏ thành phần L₁ → loss tinh gọn
+Hệ số 0,1 cho thành phần nhân quả
+
+Takeaway
+Giải thích ngay trong dự báo – không cần bước hậu xử lý riêng

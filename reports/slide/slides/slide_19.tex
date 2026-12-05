@@ -1,0 +1,59 @@
+% Slide 19 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_19.pdf}};
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{113.871}{210.025}{225.761}{13.231}{1E1C0D}{\carlito{}\bfseries Công nghệ sử dụng \& quy trình triển khai}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 5};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}19}
+\puttext{24.480}{189.750}{30.193}{6.147}{FFFFFF}{\carlito{}\bfseries Thành phần}
+\puttext{75.503}{189.750}{19.953}{6.147}{FFFFFF}{\carlito{}\bfseries Công cụ}
+\puttext{187.754}{189.750}{16.713}{6.147}{FFFFFF}{\carlito{}\bfseries Vai trò}
+\puttext{24.480}{169.863}{24.280}{6.147}{1E1C0D}{\carlito{}\bfseries Giao diện}
+\puttext{75.503}{169.863}{76.885}{6.147}{1E1C0D}{\carlito{}Vue 3 · Pinia · Vue Router · Vite}
+\puttext{187.754}{169.863}{46.593}{6.147}{1E1C0D}{\carlito{}SPA cho kỹ sư NOC}
+\puttext{24.480}{144.351}{21.453}{6.147}{1E1C0D}{\carlito{}\bfseries Backend}
+\puttext{75.503}{148.088}{101.417}{6.147}{1E1C0D}{\carlito{}ASP.NET Core (.NET 8) · EF Core · Worker }
+\puttext{75.503}{140.601}{54.849}{6.147}{1E1C0D}{\carlito{}JobRunner · Simulator}
+\puttext{187.754}{148.088}{90.033}{6.147}{1E1C0D}{\carlito{}REST API, JWT, SignalR; chạy chu kỳ; }
+\puttext{187.754}{140.601}{29.493}{6.147}{1E1C0D}{\carlito{}sinh log thử}
+\puttext{24.480}{118.839}{18.594}{6.147}{1E1C0D}{\carlito{}\bfseries Dữ liệu}
+\puttext{75.503}{122.576}{103.778}{6.147}{1E1C0D}{\carlito{}PostgreSQL · MongoDB (TTL 24h) · Redis · }
+\puttext{75.503}{115.090}{45.321}{6.147}{1E1C0D}{\carlito{}RabbitMQ · MinIO}
+\puttext{187.754}{122.576}{85.313}{6.147}{1E1C0D}{\carlito{}Kết quả, log ngắn hạn, cache \& sự }
+\puttext{187.754}{115.090}{46.526}{6.147}{1E1C0D}{\carlito{}kiện, hàng đợi, tệp}
+\puttext{24.480}{93.328}{23.045}{6.147}{1E1C0D}{\carlito{}\bfseries AI Server}
+\puttext{75.503}{93.328}{64.075}{6.147}{1E1C0D}{\carlito{}Python · FastAPI · PyTorch}
+\puttext{187.754}{93.328}{59.532}{6.147}{1E1C0D}{\carlito{}POST /forward trả logits}
+\puttext{24.480}{67.816}{24.913}{6.147}{1E1C0D}{\carlito{}\bfseries Triển khai}
+\puttext{75.503}{67.816}{76.688}{6.147}{1E1C0D}{\carlito{}Docker · nginx · GitHub Actions}
+\puttext{187.754}{67.816}{75.398}{6.147}{1E1C0D}{\carlito{}Image, HTTPS, deploy qua SSH}
+\puttext{20.396}{50.474}{94.696}{5.665}{595959}{\carlito{}Bảng 6.1 – Công cụ và công nghệ sử dụng}
+\puttext{295.921}{190.500}{55.658}{8.504}{002060}{\carlito{}\bfseries Quy trình CI/CD}
+\puttext{305.121}{170.171}{3.347}{6.616}{FFFFFF}{\carlito{}\bfseries 1}
+\puttext{318.031}{170.546}{28.246}{5.665}{1E1C0D}{\carlito{}Push nhánh }
+\puttext{346.328}{170.546}{27.713}{5.665}{C00000}{\carlito{}\bfseries deploy\_test}
+\puttext{305.121}{144.994}{3.347}{6.616}{FFFFFF}{\carlito{}\bfseries 2}
+\puttext{318.031}{145.369}{48.560}{5.665}{1E1C0D}{\carlito{}GitHub Actions build }
+\puttext{366.697}{145.369}{18.406}{5.665}{C00000}{\carlito{}\bfseries 3 image}
+\puttext{385.138}{145.369}{41.949}{5.665}{1E1C0D}{\carlito{} (app, runner, sim)}
+\puttext{305.121}{119.831}{3.347}{6.616}{FFFFFF}{\carlito{}\bfseries 3}
+\puttext{318.031}{120.206}{27.294}{5.665}{1E1C0D}{\carlito{}Deploy qua }
+\puttext{345.377}{120.206}{8.917}{5.665}{C00000}{\carlito{}\bfseries SSH}
+\puttext{354.309}{120.206}{26.286}{5.665}{1E1C0D}{\carlito{}; AI Server: }
+\puttext{380.651}{120.206}{25.781}{5.665}{C00000}{\carlito{}\bfseries logbert-api}
+\puttext{406.484}{120.206}{14.259}{5.665}{1E1C0D}{\carlito{} :8000}
+\puttext{305.121}{94.654}{3.347}{6.616}{FFFFFF}{\carlito{}\bfseries 4}
+\puttext{318.031}{95.029}{23.039}{5.665}{C00000}{\carlito{}\bfseries Migration}
+\puttext{341.118}{95.029}{57.794}{5.665}{1E1C0D}{\carlito{} EF + nạp từ điển, thiết bị}
+\puttext{305.121}{69.491}{3.347}{6.616}{FFFFFF}{\carlito{}\bfseries 5}
+\puttext{318.031}{69.865}{46.917}{5.665}{C00000}{\carlito{}\bfseries Đăng ký \& kích hoạt}
+\puttext{365.036}{69.865}{54.418}{5.665}{1E1C0D}{\carlito{} mô hình → cron 5 phút}
+\puttext{40.805}{33.011}{38.140}{8.504}{1E1C0D}{\carlito{}VPS chính: }
+\puttext{78.999}{33.011}{124.590}{8.504}{C00000}{\carlito{}\bfseries 1 vCPU · 960 MiB RAM · không GPU}
+\puttext{203.744}{33.011}{41.984}{8.504}{1E1C0D}{\carlito{} (Debian 12)}
+\end{tikzpicture}
+\end{frame}

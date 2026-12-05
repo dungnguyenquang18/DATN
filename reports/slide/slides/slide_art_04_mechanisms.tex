@@ -1,0 +1,38 @@
+% Slide 13 — Các cơ chế kiến trúc lõi của ART (1-1 Conf Slide 11)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 3 + Số trang 13
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Các cơ chế kiến trúc lõi của ART};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}13}
+
+% Hình kiến trúc ART gốc từ hội nghị (y=86..199bp)
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=142.5bp]current page.south west) {\includegraphics[height=113bp]{figures/art_v1_architecture.pdf}};
+
+% 3 cột giải thích cơ chế bên dưới (y=42..81bp)
+\foreach \col/\title/\desc in {
+  0/{Causal mask + next-concept loss}/{chỉ đọc quá khứ, nên bằng chứng là những gì quan sát được tại thời điểm đó},
+  1/{Post-encoder up-sampling}/{bộ mã hóa chạy ở độ dài thật, rồi giãn mỗi token thành khối riêng},
+  2/{Learnable aggregation head}/{một trọng số mỗi vị trí, không trộn lẫn — xếp hạng sự kiện cần kiểm tra}
+}{
+  \pgfmathsetmacro{\xL}{20 + \col*141}
+  \fill[ptitCard,rounded corners=3bp] ([xshift=\xL bp,yshift=42bp]current page.south west) rectangle ([xshift=\xL bp + 131bp,yshift=81bp]current page.south west);
+  \draw[ptitBorder,line width=0.5bp,rounded corners=3bp] ([xshift=\xL bp,yshift=42bp]current page.south west) rectangle ([xshift=\xL bp + 131bp,yshift=81bp]current page.south west);
+  \node[anchor=north west,inner sep=0,align=left,text width=121bp] at ([xshift=\xL bp + 5bp,yshift=77.5bp]current page.south west) {%
+    \color{ptitNavy}\carlito\bfseries\fontsize{6.3bp}{7.8bp}\selectfont \title\\[1.5pt]
+    \color{ptitText}\carlito\mdseries\fontsize{5.8bp}{7.3bp}\selectfont \desc%
+  };
+}
+
+% Takeaway (y=30bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{8.2bp}{9bp}\selectfont Dự báo và bằng chứng của nó cùng xuất ra trong \textcolor{ptitRed}{\textbf{một lần suy luận}}};
+\end{tikzpicture}
+\end{frame}

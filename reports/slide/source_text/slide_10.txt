@@ -1,0 +1,33 @@
+Slide Title
+Kiến trúc tổng thể & mô hình triển khai
+
+Section Tag
+Chương 3
+
+Slide Number Placeholder 19
+10
+
+Caption
+Hình 3.13 – Kiến trúc tổng thể 4 tầng
+
+Caption
+Hình 3.14 – Biểu đồ triển khai (Docker / VPS)
+
+Tier Text
+1 · Giao diện
+Vue 3 SPA + SignalR
+
+Tier Text
+2 · Backend
+.NET 8 App · JobRunner · Simulator
+
+Tier Text
+3 · Dữ liệu
+PostgreSQL · MongoDB · Redis · RabbitMQ · MinIO
+
+Tier Text
+4 · AI Server
+FastAPI + PyTorch · POST /forward
+
+Takeaway
+Docker · Nginx HTTPS · GitHub Actions CI/CD · AI Server tách riêng

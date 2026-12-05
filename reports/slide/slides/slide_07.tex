@@ -1,0 +1,57 @@
+% Slide 07 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_07.pdf}};
+\puttext{171.711}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}
+\puttext{171.711}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{111.474}{210.025}{230.498}{13.231}{1E1C0D}{\carlito{}\bfseries Transformer, Causal Mask \& học đa nhiệm}
+\puttext{390.574}{232.081}{42.411}{10.392}{FF0000}{\carlito{}\bfseries Chương 2}
+\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}7}
+\puttext{36.118}{83.471}{80.630}{5.665}{595959}{\carlito{}Hình 2.2 – Causal mask (một chiều)}
+\puttext{144.552}{190.486}{92.837}{8.504}{002060}{\carlito{}\bfseries Độ phức tạp self-attention}
+\puttext{148.636}{173.077}{22.762}{6.147}{FFFFFF}{\carlito{}\bfseries Kiến trúc}
+\puttext{217.056}{173.077}{45.524}{6.147}{FFFFFF}{\carlito{}\bfseries Độ phức tạp / lớp}
+\puttext{274.989}{173.077}{19.799}{6.147}{FFFFFF}{\carlito{}\bfseries Tuần tự}
+\puttext{148.636}{156.069}{31.036}{6.147}{C00000}{\carlito{}\bfseries Transformer}
+\puttext{233.153}{156.069}{13.314}{6.147}{C00000}{\carlito{}\bfseries O(n²)}
+\puttext{279.355}{156.069}{11.071}{6.147}{C00000}{\carlito{}\bfseries O(1)}
+\puttext{148.636}{139.062}{49.267}{6.147}{1E1C0D}{\carlito{}\bfseries Sparse Transformer}
+\puttext{231.184}{139.062}{17.260}{6.147}{1E1C0D}{\carlito{}O(n√n)}
+\puttext{279.449}{139.062}{10.886}{6.147}{1E1C0D}{\carlito{}O(1)}
+\puttext{148.636}{122.054}{23.960}{6.147}{1E1C0D}{\carlito{}\bfseries Reformer}
+\puttext{227.568}{122.054}{24.495}{6.147}{1E1C0D}{\carlito{}O(n log n)}
+\puttext{274.936}{122.054}{19.904}{6.147}{1E1C0D}{\carlito{}O(log n)}
+\puttext{148.636}{105.046}{24.913}{6.147}{1E1C0D}{\carlito{}\bfseries Linformer}
+\puttext{234.318}{105.046}{10.991}{6.147}{1E1C0D}{\carlito{}O(n)}
+\puttext{279.449}{105.046}{10.886}{6.147}{1E1C0D}{\carlito{}O(1)}
+\puttext{144.552}{91.293}{104.128}{5.665}{595959}{\carlito{}Bảng 2.2 – So sánh độ phức tạp self-attention}
+\puttext{319.745}{187.621}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{329.266}{187.272}{35.638}{6.616}{C00000}{\carlito{}\bfseries Causal mask:}
+\puttext{364.996}{187.272}{56.999}{6.616}{1E1C0D}{\carlito{} vị trí i chỉ nhìn các vị }
+\puttext{329.266}{179.331}{16.975}{6.616}{1E1C0D}{\carlito{}trí 1…i}
+\puttext{319.745}{167.961}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{329.266}{167.613}{20.138}{6.616}{C00000}{\carlito{}\bfseries Pre-LN:}
+\puttext{349.448}{167.613}{49.339}{6.616}{1E1C0D}{\carlito{} LayerNorm trước }
+\puttext{329.266}{159.672}{90.996}{6.616}{1E1C0D}{\carlito{}attention/FFN → gradient ổn định}
+\puttext{319.745}{148.302}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{329.266}{147.954}{47.962}{6.616}{1E1C0D}{\carlito{}ART v2 dùng khối }
+\puttext{377.330}{147.954}{18.312}{6.616}{C00000}{\carlito{}\bfseries Pre-LN}
+\puttext{25.498}{62.808}{22.971}{6.147}{002060}{\carlito{}\bfseries LogBERT:}
+\puttext{48.452}{62.808}{95.658}{6.147}{1E1C0D}{\carlito{} phát hiện bất thường, mặt nạ 2 chiều }
+\puttext{25.498}{55.429}{98.350}{6.147}{1E1C0D}{\carlito{}→ chưa hợp dự báo có hướng thời gian}
+\puttext{165.470}{62.808}{66.024}{6.147}{002060}{\carlito{}\bfseries Concept token (LCM/CFL):}
+\puttext{231.465}{62.808}{53.066}{6.147}{1E1C0D}{\carlito{} giảm nhiễu từ vựng, }
+\puttext{165.470}{55.429}{52.162}{6.147}{1E1C0D}{\carlito{}rút ngắn chuỗi \textasciitilde{}κ lần}
+\puttext{305.442}{62.808}{26.155}{6.147}{002060}{\carlito{}\bfseries Đa nhiệm:}
+\puttext{331.583}{62.808}{85.976}{6.147}{1E1C0D}{\carlito{} phân loại sự cố (chính) + dự đoán }
+\puttext{305.442}{55.429}{52.697}{6.147}{1E1C0D}{\carlito{}concept kế tiếp (phụ)}
+\puttext{40.805}{29.609}{43.803}{8.504}{1E1C0D}{\carlito{}Chuỗi dài → }
+\puttext{84.663}{29.609}{49.969}{8.504}{C00000}{\carlito{}\bfseries concept token}
+\puttext{134.682}{29.609}{41.584}{8.504}{1E1C0D}{\carlito{} + attention }
+\puttext{176.291}{29.609}{33.080}{8.504}{C00000}{\carlito{}\bfseries nhân quả}
+\puttext{209.423}{29.609}{96.119}{8.504}{1E1C0D}{\carlito{} → khả thi \& giải thích được}
+\end{tikzpicture}
+\end{frame}

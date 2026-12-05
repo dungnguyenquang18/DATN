@@ -1,0 +1,39 @@
+% Slide 15 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_15.pdf}};
+\puttext{171.711}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}
+\puttext{171.711}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{111.300}{210.025}{230.882}{13.231}{1E1C0D}{\carlito{}\bfseries Thiết lập thực nghiệm \& cấu hình mô hình}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}15}
+\puttext{100.426}{184.072}{44.849}{7.553}{FFFFFF}{\carlito{}\bfseries Train · 20 ngày}
+\puttext{89.953}{176.893}{65.691}{5.665}{FFFFFF}{\carlito{}huấn luyện, khai phá từ điển}
+\puttext{247.053}{184.072}{61.034}{7.553}{FFFFFF}{\carlito{}\bfseries Validation · 10 ngày}
+\puttext{246.397}{176.893}{62.287}{5.665}{FFFFFF}{\carlito{}chọn siêu tham số, ngưỡng}
+\puttext{360.536}{184.072}{41.775}{7.553}{FFFFFF}{\carlito{}\bfseries Test · 10 ngày}
+\puttext{362.532}{176.893}{37.763}{5.665}{FFFFFF}{\carlito{}đánh giá độc lập}
+\puttext{79.227}{159.859}{295.204}{6.147}{595959}{\carlito{}Bảng 5.1 · Test: 159.511 cửa sổ, 7.716 mẫu dương (4,84\%) · Bổ sung: 67 thiết bị (tháng 1–4/2026) để đo FPR ngoài mẫu}
+\puttext{24.480}{138.218}{21.397}{6.147}{FFFFFF}{\carlito{}\bfseries Mô hình}
+\puttext{89.110}{138.218}{51.609}{6.147}{FFFFFF}{\carlito{}\bfseries Biểu diễn / kiến trúc}
+\puttext{266.512}{138.218}{21.459}{6.147}{FFFFFF}{\carlito{}\bfseries Tham số}
+\puttext{303.407}{138.218}{28.847}{6.147}{FFFFFF}{\carlito{}\bfseries Huấn luyện}
+\puttext{24.480}{117.300}{47.663}{6.147}{1E1C0D}{\carlito{}\bfseries LightGBM baseline}
+\puttext{89.110}{121.036}{153.690}{6.147}{1E1C0D}{\carlito{}TF-IDF bigram + dịch chuyển phân phối + Levenshtein; 16.384 }
+\puttext{89.110}{113.550}{36.168}{6.147}{1E1C0D}{\carlito{}đặc trưng (MI)}
+\puttext{275.699}{117.300}{3.061}{6.147}{1E1C0D}{\carlito{}–}
+\puttext{303.407}{117.300}{105.665}{6.147}{1E1C0D}{\carlito{}Siêu tham số tinh chỉnh trên tập kiểm định}
+\puttext{24.480}{90.770}{32.314}{6.147}{1E1C0D}{\carlito{}\bfseries ART ban đầu}
+\puttext{89.110}{90.770}{141.569}{6.147}{1E1C0D}{\carlito{}1 khối Transformer nhân quả, ẩn 256; upsampling 35.999}
+\puttext{265.187}{90.770}{24.102}{6.147}{1E1C0D}{\carlito{}4,73 triệu}
+\puttext{303.407}{90.770}{119.329}{6.147}{1E1C0D}{\carlito{}λ₁=1, λ₂=0,1, λ₃=10⁻⁴; lr 10⁻⁴, batch 32, 20 epoch}
+\puttext{24.480}{64.241}{38.006}{6.147}{C00000}{\carlito{}\bfseries ART v2 đề xuất}
+\puttext{89.110}{64.241}{134.524}{6.147}{C00000}{\carlito{}\bfseries 1 khối Pre-LN Transformer, ẩn 256 + AttentionPooling}
+\puttext{265.012}{64.241}{24.465}{6.147}{C00000}{\carlito{}\bfseries 4,70 triệu}
+\puttext{303.407}{64.241}{84.003}{6.147}{C00000}{\carlito{}\bfseries α=0,1; lr 10⁻⁴, batch 32, 20 epoch}
+\puttext{20.396}{46.055}{186.044}{5.665}{595959}{\carlito{}Bảng 5.2 – Cấu hình các mô hình thực nghiệm · cùng từ điển 8.120 concept token}
+\end{tikzpicture}
+\end{frame}

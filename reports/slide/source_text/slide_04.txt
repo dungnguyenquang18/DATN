@@ -1,0 +1,44 @@
+Slide Title
+Bài toán & dữ liệu thực tế
+
+Section Tag
+Chương 1
+
+Slide Number Placeholder 19
+4
+
+Caption
+Hình 1.2 – Cửa sổ quan sát 15 phút và tầm dự báo 5–20 phút
+
+Problem Bullets
+Chu kỳ suy luận: mỗi 5 phút
+Cửa sổ quan sát: 15 phút (τ−15, τ]
+Nhiệm vụ 1: xác suất sự cố trong (τ+5, τ+20]
+Nhiệm vụ 2: xếp hạng mẫu log nguyên nhân (RCA)
+
+Stat Number
+1.213
+
+Stat Label
+thiết bị Juniper · 40 ngày
+
+Stat Number
+58
+
+Stat Label
+thiết bị phát sinh sự cố
+
+Bảng 1.1
+Nhãn / loại sự cố	Tỉ lệ (%)	Số thiết bị
+Không sự cố	93,27	58
+Tất cả sự cố	6,73	–
+– Line card down	5,15	22
+– Traffic down	1,36	9
+– Trap link down	0,20	31
+– Log error	0,02	22
+
+Caption
+Bảng 1.1 – Phân bố nhãn sự cố
+
+Takeaway
+Một mô hình, hai nhiệm vụ: dự báo sự cố + xếp hạng nguyên nhân

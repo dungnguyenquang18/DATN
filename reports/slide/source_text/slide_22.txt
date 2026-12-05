@@ -1,0 +1,42 @@
+Slide Title
+Kiểm thử chức năng & hiệu năng vận hành
+
+Section Tag
+Chương 6
+
+Slide Number Placeholder 19
+22
+
+Test Number
+18/18
+
+Test Label
+kịch bản kiểm thử chức năng đạt (TC01–TC18)
+
+Bảng 6.2
+Nhóm kiểm thử	Test case	Đạt
+Xác thực & phân quyền	TC01–03, 18	4/4
+Cảnh báo, RCA & lịch sử	TC04–08	5/5
+Chất lượng dữ liệu & thiết bị	TC09–12	4/4
+Mô hình, chính sách & chu kỳ	TC13–17	5/5
+
+Caption
+Bảng 6.2 – Kiểm thử chức năng (gom nhóm)
+
+Bảng 6.3
+Bước trong chu kỳ	Trung bình	Lớn nhất
+Đọc cửa sổ log từ MongoDB	0,24 s	1,15 s
+Gọi AI Server (ART v2)	30,12 s	80,26 s
+Ước lượng nguyên nhân	1,98 s	11,04 s
+Tính chất lượng dữ liệu	0,08 s	0,32 s
+Ghi kết quả vào PostgreSQL	0,18 s	0,87 s
+Tổng một chu kỳ	32,60 s	93,64 s
+
+Caption
+Bảng 6.3 – Thời gian xử lý một chu kỳ suy luận
+
+Sim Note
+419 chu kỳ · 9 thiết bị/chu kỳ · dữ liệu phát lại (Simulator), CPU
+
+Takeaway
+Tối đa 93,64 s ≪ 300 s (NFR01) → đáp ứng yêu cầu chu kỳ < 5 phút

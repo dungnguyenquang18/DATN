@@ -1,0 +1,32 @@
+% Slide 11 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_11.pdf}};
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{119.442}{210.025}{214.581}{13.231}{1E1C0D}{\carlito{}\bfseries Thiết kế lớp, cơ sở dữ liệu \& API cốt lõi}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 2};
+\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}9}
+\puttext{58.174}{119.817}{56.984}{5.665}{595959}{\carlito{}Hình 3.18 – Lớp thực thể}
+\puttext{181.179}{126.902}{92.130}{5.665}{595959}{\carlito{}Hình 3.19 – Lớp xử lý (InferenceService, }
+\puttext{204.106}{120.099}{45.088}{5.665}{595959}{\carlito{}AiInferenceClient…)}
+\puttext{334.583}{114.903}{64.054}{5.665}{595959}{\carlito{}Hình 3.20 – ERD PostgreSQL}
+\puttext{27.199}{92.243}{90.472}{7.084}{002060}{\carlito{}\bfseries MongoDB log\_events · TTL 24h}
+\puttext{27.199}{83.726}{3.295}{6.147}{C00000}{\carlito{}\bfseries d}
+\puttext{30.480}{83.726}{32.806}{6.147}{1E1C0D}{\carlito{} – mã thiết bị}
+\puttext{27.199}{75.397}{2.127}{6.147}{C00000}{\carlito{}\bfseries t}
+\puttext{29.328}{75.397}{43.040}{6.147}{1E1C0D}{\carlito{} – thời gian (UTC)}
+\puttext{27.199}{67.067}{2.569}{6.147}{C00000}{\carlito{}\bfseries c}
+\puttext{29.757}{67.067}{101.036}{6.147}{1E1C0D}{\carlito{} – concept token (vượt từ điển → [UNK])}
+\puttext{190.486}{92.243}{62.490}{7.084}{002060}{\carlito{}\bfseries API chính (Bảng 3.26)}
+\puttext{190.486}{83.726}{30.107}{6.147}{C00000}{\carlito{}\bfseries REST + JWT:}
+\puttext{220.578}{83.726}{196.165}{6.147}{1E1C0D}{\carlito{} users · runs · alerts · predictions · devices · data-quality · models · alert-policy · }
+\puttext{190.486}{76.347}{27.169}{6.147}{1E1C0D}{\carlito{}ingest/logs}
+\puttext{190.486}{68.018}{18.373}{6.147}{C00000}{\carlito{}\bfseries Quyền:}
+\puttext{208.860}{68.018}{139.220}{6.147}{1E1C0D}{\carlito{} Noc đọc kết quả · Admin quản trị · API Key cho nhận log}
+\puttext{190.486}{59.688}{18.570}{6.147}{C00000}{\carlito{}\bfseries SignalR}
+\puttext{209.047}{59.688}{107.060}{6.147}{1E1C0D}{\carlito{} /hubs/monitor: RunCompleted · RunFailed}
+\end{tikzpicture}
+\end{frame}

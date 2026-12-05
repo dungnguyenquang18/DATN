@@ -1,0 +1,30 @@
+% Slide 09 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_09.pdf}};
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{121.050}{210.025}{211.406}{13.231}{1E1C0D}{\carlito{}\bfseries Luồng nghiệp vụ \& tương tác hệ thống}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 2};
+\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}7}
+\puttext{41.970}{108.153}{89.342}{5.665}{595959}{\carlito{}Hình 3.11 – Hoạt động: chu kỳ suy luận}
+\puttext{20.396}{83.887}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{29.918}{83.539}{91.857}{6.616}{1E1C0D}{\carlito{}Scheduler → RabbitMQ → Runner}
+\puttext{20.396}{73.589}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{29.918}{73.240}{88.741}{6.616}{1E1C0D}{\carlito{}Đọc cửa sổ 15 phút, gọi AI Server}
+\puttext{177.001}{102.689}{99.205}{5.665}{595959}{\carlito{}Hình 3.12 – Hoạt động: NOC xử lý cảnh báo}
+\puttext{160.368}{83.887}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{169.890}{83.539}{66.393}{6.616}{1E1C0D}{\carlito{}Nhận cảnh báo real-time}
+\puttext{160.368}{73.589}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{169.890}{73.240}{95.674}{6.616}{1E1C0D}{\carlito{}Mở chi tiết → xem log nguyên nhân}
+\puttext{325.142}{111.193}{82.890}{5.665}{595959}{\carlito{}Hình 3.15 – Tuần tự: chu kỳ suy luận}
+\puttext{300.340}{83.887}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{309.862}{83.539}{97.744}{6.616}{1E1C0D}{\carlito{}Worker gọi AI Server, ghi PostgreSQL}
+\puttext{300.340}{73.589}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{309.862}{73.240}{79.366}{6.616}{1E1C0D}{\carlito{}Publish monitor:run lên Redis}
+\puttext{40.805}{36.413}{41.941}{8.504}{1E1C0D}{\carlito{}Mỗi chu kỳ: }
+\puttext{82.802}{36.413}{174.525}{8.504}{C00000}{\carlito{}\bfseries đọc log → suy luận → RCA → lưu → đẩy real-time}
+\end{tikzpicture}
+\end{frame}

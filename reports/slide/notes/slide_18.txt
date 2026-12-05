@@ -1,0 +1,1 @@
+Nhóm tính hệ số tương quan hạng Spearman giữa tỉ lệ sự cố thực nghiệm và điểm ATE trên 20 nhóm, tổng cộng 400 concept token. ART ban đầu đạt 0,52, ART v2 đạt 0,86 vì trọng số alpha phụ thuộc nội dung chứ không phụ thuộc vị trí cố định sau upsampling. Các mẫu log điểm cao như mib2d PFES_TRAFFIC_FABRIC_DROPS hay rpd JTASK_SEND_RECV_ERROR khớp tri thức vận hành Juniper. (~1 phút)

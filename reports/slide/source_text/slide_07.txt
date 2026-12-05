@@ -1,0 +1,41 @@
+Slide Title
+Transformer, Causal Mask & học đa nhiệm
+
+Section Tag
+Chương 2
+
+Slide Number Placeholder 19
+7
+
+Caption
+Hình 2.2 – Causal mask (một chiều)
+
+Complexity Header
+Độ phức tạp self-attention
+
+Bảng 2.2
+Kiến trúc	Độ phức tạp / lớp	Tuần tự
+Transformer	O(n²)	O(1)
+Sparse Transformer	O(n√n)	O(1)
+Reformer	O(n log n)	O(log n)
+Linformer	O(n)	O(1)
+
+Caption
+Bảng 2.2 – So sánh độ phức tạp self-attention
+
+Mask Notes
+Causal mask: vị trí i chỉ nhìn các vị trí 1…i
+Pre-LN: LayerNorm trước attention/FFN → gradient ổn định
+ART v2 dùng khối Pre-LN
+
+Theory Chip Text
+LogBERT: phát hiện bất thường, mặt nạ 2 chiều → chưa hợp dự báo có hướng thời gian
+
+Theory Chip Text
+Concept token (LCM/CFL): giảm nhiễu từ vựng, rút ngắn chuỗi ~κ lần
+
+Theory Chip Text
+Đa nhiệm: phân loại sự cố (chính) + dự đoán concept kế tiếp (phụ)
+
+Takeaway
+Chuỗi dài → concept token + attention nhân quả → khả thi & giải thích được

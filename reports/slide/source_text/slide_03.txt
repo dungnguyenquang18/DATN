@@ -1,0 +1,40 @@
+Slide Title
+Đặt vấn đề & ý nghĩa thực tiễn
+
+Section Tag
+Chương 1
+
+Slide Number Placeholder 19
+3
+
+Stat Number
+21
+
+Stat Label
+kỹ sư NOC vận hành
+
+Stat Number
+1.213
+
+Stat Label
+thiết bị Juniper – mạng lõi IP/MPLS
+
+Stat Number
+Triệu
+
+Stat Label
+dòng log mỗi giờ
+
+Caption
+Hình 1.1 – Quy trình dự báo sớm sự cố và định vị nguyên nhân cho kỹ sư NOC
+
+Goal Header
+Mục tiêu
+
+Goals
+Bị động → chủ động: cảnh báo trước sự cố
+Dự báo sớm trong tầm 5–20 phút tới
+RCA: xếp hạng mẫu log nguyên nhân
+
+Takeaway
+Từ xử lý sau sự cố → dự báo sớm và chỉ ra nguyên nhân gốc

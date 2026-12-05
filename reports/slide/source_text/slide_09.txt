@@ -1,0 +1,32 @@
+Slide Title
+Luồng nghiệp vụ & tương tác hệ thống
+
+Section Tag
+Chương 3
+
+Slide Number Placeholder 19
+9
+
+Caption
+Hình 3.11 – Hoạt động: chu kỳ suy luận
+
+Flow Notes
+Scheduler → RabbitMQ → Runner
+Đọc cửa sổ 15 phút, gọi AI Server
+
+Caption
+Hình 3.12 – Hoạt động: NOC xử lý cảnh báo
+
+Flow Notes
+Nhận cảnh báo real-time
+Mở chi tiết → xem log nguyên nhân
+
+Caption
+Hình 3.15 – Tuần tự: chu kỳ suy luận
+
+Flow Notes
+Worker gọi AI Server, ghi PostgreSQL
+Publish monitor:run lên Redis
+
+Takeaway
+Mỗi chu kỳ: đọc log → suy luận → RCA → lưu → đẩy real-time

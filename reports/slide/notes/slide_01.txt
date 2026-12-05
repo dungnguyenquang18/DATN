@@ -1,0 +1,1 @@
+Kính chào hội đồng và quý thầy cô. Nhóm chúng em gồm Bắc, Dũng, Nguyên, do TS. Nguyễn Kiều Linh hướng dẫn. Hôm nay nhóm báo cáo đề tài 'Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng Internet', dựa trên bài toán và dữ liệu thực tế của FPT Telecom. (~0,5 phút)

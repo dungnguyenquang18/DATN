@@ -1,0 +1,32 @@
+Slide Title
+Giao diện giám sát & phân tích nguyên nhân (NOC)
+
+Section Tag
+Chương 6
+
+Slide Number Placeholder 19
+20
+
+Caption
+Hình 3.21 – Đăng nhập
+
+UI Notes
+Tài khoản/email + mật khẩu
+Phân quyền Người dùng / NOC / Admin
+
+Caption
+Hình 3.22 – Trạng thái & cảnh báo
+
+UI Notes
+Cảnh báo theo chu kỳ (mới → cũ)
+Xếp theo xác suất giảm dần
+
+Caption
+Hình 3.28 – Chi tiết cảnh báo (RCA)
+
+UI Notes
+Xác suất, cửa sổ thời gian
+Mẫu log xếp hạng theo ATE
+
+Takeaway
+Thanh trên: chu kỳ gần nhất + đếm ngược chu kỳ kế · cập nhật SignalR

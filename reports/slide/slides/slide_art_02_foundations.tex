@@ -1,0 +1,47 @@
+% Slide 11 — Nền tảng khái niệm & liên hệ công trình trước (1-1 Conf Slide 9)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 3 + Số trang 11
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Nền tảng khái niệm \& liên hệ công trình trước};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}11}
+
+% Thẻ trên (y=118..197bp): Nền tảng lý thuyết cho suy luận theo khái niệm
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=118bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=118bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=183bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+\fill[ptitNavy] ([xshift=20bp,yshift=183bp]current page.south west) rectangle ([xshift=433bp,yshift=188bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=190bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.8bp}{9bp}\selectfont Nền tảng lý thuyết cho suy luận theo khái niệm};
+
+\node[anchor=north west,inner sep=0,align=left,text width=395bp] at ([xshift=28bp,yshift=179bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.3bp}{8.3bp}\selectfont
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Large Concept Models (LCMs – Barrault et al.):}} chuyển từ mô hình hóa token mịn sang khái niệm ngữ nghĩa mức cao để tăng hiệu quả tính toán và trừu tượng hóa.\\[2pt]
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Causal Feature Learning (CFL – Chalupka et al.):}} gom các quan sát vi mô thành biến vĩ mô có tính chất nhân quả ổn định hơn.\\[2pt]
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Ứng dụng trong ART:}} xem mỗi mẫu log phân tích bằng Drain3 là một \textbf{concept token} rời rạc, trừu tượng hóa dòng log thô bất ổn thành trạng thái hệ thống nhất quán về ngữ nghĩa.%
+};
+
+% Thẻ dưới (y=45..113bp): Công trình gần nhất: LogBERT (Guo et al.)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=45bp]current page.south west) rectangle ([xshift=433bp,yshift=113bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=45bp]current page.south west) rectangle ([xshift=433bp,yshift=113bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=99bp]current page.south west) rectangle ([xshift=433bp,yshift=113bp]current page.south west);
+\fill[ptitNavy] ([xshift=20bp,yshift=99bp]current page.south west) rectangle ([xshift=433bp,yshift=104bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=106bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.8bp}{9bp}\selectfont Công trình gần nhất: LogBERT (Guo et al.)};
+
+\node[anchor=north west,inner sep=0,align=left,text width=395bp] at ([xshift=28bp,yshift=94bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.4bp}{8.5bp}\selectfont
+  \textcolor{ptitRed}{\textbf{•}} Áp dụng BERT trên mẫu log phân tích bởi Drain (He et al.), huấn luyện bằng dự đoán log-key bị che cho bài toán phát hiện bất thường không giám sát.\\[2.2pt]
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{ART}} kế thừa biểu diễn \emph{template-as-token}, nhưng bổ sung \textbf{mặt nạ nhân quả}, \textbf{học đa nhiệm có giám sát} và \textbf{đầu tổng hợp học được cho RCA}.%
+};
+
+% Takeaway (y=31bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=29.5bp]current page.south west) -- ([xshift=30bp,yshift=29.5bp]current page.south west) -- ([xshift=30bp,yshift=27.3bp]current page.south west) -- ([xshift=35bp,yshift=31bp]current page.south west) -- ([xshift=30bp,yshift=34.7bp]current page.south west) -- ([xshift=30bp,yshift=32.5bp]current page.south west) -- ([xshift=20bp,yshift=32.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=31bp]current page.south west) {\color{ptitText}\carlito\fontsize{8.2bp}{9bp}\selectfont \textcolor{ptitRed}{\textbf{ART}} = Phần mở rộng nhân quả, có giám sát, giải thích được của mô hình template};
+\end{tikzpicture}
+\end{frame}

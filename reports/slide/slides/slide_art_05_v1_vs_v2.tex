@@ -1,0 +1,78 @@
+% Slide 14 — So sánh trực diện 2 kiến trúc: ART (Hội nghị) vs. ART v2 (Đồ án)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 3 + Số trang 14
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Cải tiến kiến trúc: Từ ART v1 sang ART v2};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}14}
+
+% ==================== KHUNG TRÁI: ART v1 (x=14..180bp, y=44..198bp) ====================
+\fill[white,rounded corners=3.5bp] ([xshift=14bp,yshift=44bp]current page.south west) rectangle ([xshift=180bp,yshift=198bp]current page.south west);
+\draw[ptitBorder,line width=0.6bp,rounded corners=3.5bp] ([xshift=14bp,yshift=44bp]current page.south west) rectangle ([xshift=180bp,yshift=198bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=14bp,yshift=184bp]current page.south west) rectangle ([xshift=180bp,yshift=198bp]current page.south west);
+\fill[ptitNavy] ([xshift=14bp,yshift=184bp]current page.south west) rectangle ([xshift=180bp,yshift=189bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=97bp,yshift=191bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont ART v1};
+
+% Sơ đồ ART v1
+\node[anchor=center,inner sep=0] at ([xshift=97bp,yshift=123bp]current page.south west) {\includegraphics[height=112bp]{figures/art_v1_architecture.pdf}};
+% Khung nét đứt đỏ khoanh Upsampling + Aggregation Layer
+\draw[ptitRed,dashed,line width=0.9bp,rounded corners=2bp] ([xshift=61bp,yshift=115bp]current page.south west) rectangle ([xshift=113bp,yshift=143bp]current page.south west);
+
+% Chú thích đáy khung trái
+\fill[ptitCard] ([xshift=15bp,yshift=45bp]current page.south west) rectangle ([xshift=179bp,yshift=60bp]current page.south west);
+\node[anchor=center,inner sep=0,align=center,text width=160bp] at ([xshift=97bp,yshift=52.5bp]current page.south west) {\color{ptitNavy}\carlito\fontsize{5.4bp}{6.6bp}\selectfont Khóa cứng \textbf{max\_seq\_len = 35.999} $\cdot$ $w_i$ tĩnh $\cdot$ Có $\mathcal{L}_{\ell_1}$};
+
+% ==================== CỘT GIỮA: DIFF CẢI TIẾN (x=184..270bp) ====================
+% Mũi tên lớn chuyển tiếp
+\fill[ptitRed] ([xshift=212bp,yshift=181bp]current page.south west) -- ([xshift=231bp,yshift=181bp]current page.south west) -- ([xshift=231bp,yshift=177bp]current page.south west) -- ([xshift=242bp,yshift=185.5bp]current page.south west) -- ([xshift=231bp,yshift=194bp]current page.south west) -- ([xshift=231bp,yshift=190bp]current page.south west) -- ([xshift=212bp,yshift=190bp]current page.south west) -- cycle;
+\node[anchor=center,inner sep=0] at ([xshift=227bp,yshift=171bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.0bp}{8bp}\selectfont Cải tiến cốt lõi};
+
+% 4 thẻ diff xếp dọc (y=44..163bp) — tách node tiêu đề & mô tả để không bị \parskip của Beamer
+\fill[ptitCard,rounded corners=2.5bp] ([xshift=184bp,yshift=133bp]current page.south west) rectangle ([xshift=270bp,yshift=163bp]current page.south west);
+\draw[ptitRed,line width=0.5bp,rounded corners=2.5bp] ([xshift=184bp,yshift=133bp]current page.south west) rectangle ([xshift=270bp,yshift=163bp]current page.south west);
+\node[anchor=north west,inner sep=0] at ([xshift=187.5bp,yshift=159.5bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{5.8bp}{6.5bp}\selectfont 1. Độc lập độ dài $L$};
+\node[anchor=north west,inner sep=0,align=left,text width=79bp] at ([xshift=187.5bp,yshift=150.5bp]current page.south west) {\color{ptitText}\carlito\fontsize{5.0bp}{6.3bp}\selectfont Chuỗi dài thêm \textbf{không sửa arg} hay huấn luyện lại\par};
+
+\fill[ptitCard,rounded corners=2.5bp] ([xshift=184bp,yshift=104bp]current page.south west) rectangle ([xshift=270bp,yshift=129bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=2.5bp] ([xshift=184bp,yshift=104bp]current page.south west) rectangle ([xshift=270bp,yshift=129bp]current page.south west);
+\node[anchor=north west,inner sep=0] at ([xshift=187.5bp,yshift=125.5bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{5.8bp}{6.5bp}\selectfont 2. Bỏ Upsampling};
+\node[anchor=north west,inner sep=0,align=left,text width=79bp] at ([xshift=187.5bp,yshift=116.5bp]current page.south west) {\color{ptitText}\carlito\fontsize{5.0bp}{6.3bp}\selectfont Không căng chuỗi về 35.999\par};
+
+\fill[ptitCard,rounded corners=2.5bp] ([xshift=184bp,yshift=72bp]current page.south west) rectangle ([xshift=270bp,yshift=100bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=2.5bp] ([xshift=184bp,yshift=72bp]current page.south west) rectangle ([xshift=270bp,yshift=100bp]current page.south west);
+\node[anchor=north west,inner sep=0] at ([xshift=187.5bp,yshift=96.5bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{5.8bp}{6.5bp}\selectfont 3. Trọng số nội dung};
+\node[anchor=north west,inner sep=0,align=left,text width=79bp] at ([xshift=187.5bp,yshift=87.5bp]current page.south west) {\color{ptitText}\carlito\fontsize{5.0bp}{6.3bp}\selectfont $w_i$ tĩnh $\rightarrow \alpha_{s,i}$ động, bỏ softmax giữ biên độ\par};
+
+\fill[ptitCard,rounded corners=2.5bp] ([xshift=184bp,yshift=44bp]current page.south west) rectangle ([xshift=270bp,yshift=68bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=2.5bp] ([xshift=184bp,yshift=44bp]current page.south west) rectangle ([xshift=270bp,yshift=68bp]current page.south west);
+\node[anchor=north west,inner sep=0] at ([xshift=187.5bp,yshift=64.5bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{5.8bp}{6.5bp}\selectfont 4. Tinh gọn Loss};
+\node[anchor=north west,inner sep=0,align=left,text width=79bp] at ([xshift=187.5bp,yshift=55.5bp]current page.south west) {\color{ptitText}\carlito\fontsize{5.0bp}{6.3bp}\selectfont Bỏ $\mathcal{L}_{\ell_1}$, giữ $\mathcal{L}_{\text{cls}} + 0{,}1\mathcal{L}_{\text{causal}}$\par};
+
+% ==================== KHUNG PHẢI: ART v2 (x=274..440bp, y=44..198bp) ====================
+\fill[white,rounded corners=3.5bp] ([xshift=274bp,yshift=44bp]current page.south west) rectangle ([xshift=440bp,yshift=198bp]current page.south west);
+\draw[ptitRed,line width=0.7bp,rounded corners=3.5bp] ([xshift=274bp,yshift=44bp]current page.south west) rectangle ([xshift=440bp,yshift=198bp]current page.south west);
+\fill[ptitRed,rounded corners=3.5bp] ([xshift=274bp,yshift=184bp]current page.south west) rectangle ([xshift=440bp,yshift=198bp]current page.south west);
+\fill[ptitRed] ([xshift=274bp,yshift=184bp]current page.south west) rectangle ([xshift=440bp,yshift=189bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=357bp,yshift=191bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont ART v2};
+
+% Sơ đồ ART v2
+\node[anchor=center,inner sep=0] at ([xshift=357bp,yshift=123bp]current page.south west) {\includegraphics[height=112bp]{figures/art_v2_architecture.png}};
+% Khung nét đứt xanh khoanh vùng AttentionPooling (Chấm điểm + Nhân mặt nạ + Tổng có trọng số)
+\draw[ptitBlue,dashed,line width=0.9bp,rounded corners=2bp] ([xshift=310bp,yshift=102bp]current page.south west) rectangle ([xshift=370bp,yshift=140bp]current page.south west);
+
+% Chú thích đáy khung phải
+\fill[ptitRed!7] ([xshift=275bp,yshift=45bp]current page.south west) rectangle ([xshift=439bp,yshift=60bp]current page.south west);
+\node[anchor=center,inner sep=0,align=center,text width=160bp] at ([xshift=357bp,yshift=52.5bp]current page.south west) {\color{ptitRed}\carlito\fontsize{5.4bp}{6.6bp}\selectfont Chiếu trên \textbf{$H=256$} $\cdot$ Độc lập $L$ $\cdot$ $\alpha_{s,i}$ động};
+
+% Takeaway (y=30bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.4bp}{9bp}\selectfont Thay tầng tổng hợp khóa theo \texttt{max\_seq\_len} bằng \textcolor{ptitRed}{\textbf{AttentionPooling}} trên chiều ẩn — độc lập độ dài \& RCA theo nội dung};
+\end{tikzpicture}
+\end{frame}

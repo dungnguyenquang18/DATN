@@ -1,0 +1,55 @@
+Slide Title
+Đặc thù dữ liệu & tiền xử lý với Drain3
+
+Section Tag
+Chương 1
+
+Slide Number Placeholder 19
+5
+
+Token Number
+8.120
+
+Drain3 Notes
+concept token từ Drain3
+Chỉ khai phá trên tập train (chống data leakage)
+Mẫu lạ → [UNK] theo dõi drift
+
+Challenge Header
+3 thách thức của dữ liệu
+
+Num Circle
+1
+
+Challenge
+Mất cân bằng nhãn – 6,73% mẫu dương (39.727 dương / 550.311 âm)
+
+Num Circle
+2
+
+Challenge
+Bùng nổ log trước sự cố – dải 3.000–5.000 log: dương 74–95%
+
+Num Circle
+3
+
+Challenge
+Độ dài biến thiên – từ vài token tới >30.000 token
+
+Bảng 1.2
+Độ dài chuỗi (token)	Số cửa sổ	Tần suất (%)	Tỉ lệ dương (%)
+0–999	563.368	95,44	5,27
+1.000–1.999	12.566	2,13	4,98
+2.000–2.999	4.507	0,76	5,24
+3.000–3.999	270	0,05	74,44
+4.000–4.999	9.427	1,60	94,53
+5.000–9.999	89	0,02	21,35
+10.000–19.999	38	0,01	18,42
+20.000–29.999	33	0,01	45,45
+≥ 30.000	13	0,00	0,00
+
+Caption
+Bảng 1.2 – Phân bố độ dài chuỗi và tỉ lệ mẫu dương
+
+Takeaway
+Khối lượng log trong cửa sổ chính là tín hiệu dự báo quan trọng

@@ -1,0 +1,32 @@
+Slide Title
+Thiết lập thực nghiệm & cấu hình mô hình
+
+Section Tag
+Chương 5
+
+Slide Number Placeholder 19
+15
+
+Split Bar
+Train · 20 ngày
+huấn luyện, khai phá từ điển
+
+Split Bar
+Validation · 10 ngày
+chọn siêu tham số, ngưỡng
+
+Split Bar
+Test · 10 ngày
+đánh giá độc lập
+
+Split Caption
+Bảng 5.1 · Test: 159.511 cửa sổ, 7.716 mẫu dương (4,84%) · Bổ sung: 67 thiết bị (tháng 1–4/2026) để đo FPR ngoài mẫu
+
+Bảng 5.2
+Mô hình	Biểu diễn / kiến trúc	Tham số	Huấn luyện
+LightGBM baseline	TF-IDF bigram + dịch chuyển phân phối + Levenshtein; 16.384 đặc trưng (MI)	–	Siêu tham số tinh chỉnh trên tập kiểm định
+ART ban đầu	1 khối Transformer nhân quả, ẩn 256; upsampling 35.999	4,73 triệu	λ₁=1, λ₂=0,1, λ₃=10⁻⁴; lr 10⁻⁴, batch 32, 20 epoch
+ART v2 đề xuất	1 khối Pre-LN Transformer, ẩn 256 + AttentionPooling	4,70 triệu	α=0,1; lr 10⁻⁴, batch 32, 20 epoch
+
+Caption
+Bảng 5.2 – Cấu hình các mô hình thực nghiệm · cùng từ điển 8.120 concept token

@@ -1,0 +1,11 @@
+\begin{tabular}{lll}
+\toprule
+Thành phần & Công cụ & Vai trò \\
+\midrule
+Giao diện & Vue 3 · Pinia · Vue Router · Vite & SPA cho kỹ sư NOC \\
+Backend & ASP.NET Core (.NET 8) · EF Core · Worker JobRunner · Simulator & REST API, JWT, SignalR; chạy chu kỳ; sinh log thử \\
+Dữ liệu & PostgreSQL · MongoDB (TTL 24h) · Redis · RabbitMQ · MinIO & Kết quả, log ngắn hạn, cache \& sự kiện, hàng đợi, tệp \\
+AI Server & Python · FastAPI · PyTorch & POST /forward trả logits \\
+Triển khai & Docker · nginx · GitHub Actions & Image, HTTPS, deploy qua SSH \\
+\bottomrule
+\end{tabular}
