@@ -1,0 +1,27 @@
+Slide Title
+Kiến trúc đề xuất ART v2 (AttentionPooling)
+
+Section Tag
+Chương 4
+
+Slide Number Placeholder 19
+13
+
+Big Number
+35.999 → 257
+
+Big Number Label
+tham số lớp tổng hợp (giảm ~99,3%)
+
+Bảng 4.1
+Phương diện	ART ban đầu	ART v2
+Nén trục độ dài	Upsampling về 35.999 + Linear	AttentionPooling
+Trọng số tại vị trí i	Tĩnh wᵢ (theo vị trí)	Phụ thuộc nội dung αₛ,ᵢ
+Tham số lớp tổng hợp	35.999	257
+Hàm mất mát	λ₁L + λ₂L + λ₃L₁	L_phân loại + 0,1·L_nhân quả
+
+Caption
+Hình 4.2 – Kiến trúc ART v2 với AttentionPooling
+
+Takeaway
+Pre-LN Causal Transformer (hidden 256) + AttentionPooling thay upsampling

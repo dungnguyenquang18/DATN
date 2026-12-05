@@ -1,0 +1,35 @@
+% Slide 02 — Mục lục (6 phần, lưới 3x2)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+% Che phần lưới 7 thẻ cũ ở giữa trang, giữ nguyên header PTIT + footer
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Mục lục + Số trang
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.025bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.2bp}{14bp}\selectfont Nội dung trình bày};
+\puttext{399.226}{232.081}{33.764}{10.392}{FF0000}{\carlito{}\bfseries Mục lục}
+\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}2}
+
+% Lưới 3x2 (6 phần): x = 20..433bp (3 cột rộng 131bp, gap 10bp); y = 58..190bp (2 hàng cao 60bp, gap 12bp)
+\foreach \col/\row/\num/\title in {
+  0/0/1/{Giới thiệu bài toán},
+  1/0/2/{Phân tích \& thiết kế hệ thống},
+  2/0/3/{Kiến trúc ART},
+  0/1/4/{Thực nghiệm \& đánh giá},
+  1/1/5/{Cài đặt \& kiểm thử},
+  2/1/6/{Kết luận \& hướng phát triển}
+}{
+  \pgfmathsetmacro{\xL}{20 + \col*141}
+  \pgfmathsetmacro{\yT}{190 - \row*72}
+  \pgfmathsetmacro{\yB}{\yT - 60}
+  \fill[ptitCard,rounded corners=4bp] ([xshift=\xL bp,yshift=\yB bp]current page.south west) rectangle ([xshift=\xL bp + 131bp,yshift=\yT bp]current page.south west);
+  \fill[ptitRed] ([xshift=\xL bp + 16bp,yshift=\yT bp - 16bp]current page.south west) circle (8.5bp);
+  \node[anchor=center,inner sep=0] at ([xshift=\xL bp + 16bp,yshift=\yT bp - 16bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{9.5bp}{10bp}\selectfont \num};
+  \node[anchor=north west,inner sep=0,align=left,text width=113bp] at ([xshift=\xL bp + 9bp,yshift=\yT bp - 31bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{8.3bp}{10.5bp}\selectfont \title};
+}
+\end{tikzpicture}
+\end{frame}

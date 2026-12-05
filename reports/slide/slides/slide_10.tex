@@ -1,0 +1,32 @@
+% Slide 10 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_10.pdf}};
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{119.536}{210.025}{214.369}{13.231}{1E1C0D}{\carlito{}\bfseries Kiến trúc tổng thể \& mô hình triển khai}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 2};
+\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}8}
+\puttext{79.374}{80.539}{84.284}{5.665}{595959}{\carlito{}Hình 3.13 – Kiến trúc tổng thể 4 tầng}
+\puttext{280.574}{84.222}{102.270}{5.665}{595959}{\carlito{}Hình 3.14 – Biểu đồ triển khai (Docker / VPS)}
+\puttext{24.494}{60.866}{34.354}{6.616}{002060}{\carlito{}\bfseries 1 · Giao diện}
+\puttext{24.494}{53.407}{44.657}{5.665}{1E1C0D}{\carlito{}Vue 3 SPA + SignalR}
+\puttext{128.575}{60.866}{31.305}{6.616}{002060}{\carlito{}\bfseries 2 · Backend}
+\puttext{128.575}{53.407}{14.939}{5.665}{C00000}{\carlito{}\bfseries .NET 8}
+\puttext{143.548}{53.407}{65.142}{5.665}{1E1C0D}{\carlito{} App · JobRunner · Simulator}
+\puttext{232.671}{64.268}{28.209}{6.616}{002060}{\carlito{}\bfseries 3 · Dữ liệu}
+\puttext{232.671}{56.809}{73.203}{5.665}{1E1C0D}{\carlito{}PostgreSQL · MongoDB · Redis · }
+\puttext{232.671}{50.005}{41.819}{5.665}{1E1C0D}{\carlito{}RabbitMQ · MinIO}
+\puttext{336.753}{60.866}{33.005}{6.616}{002060}{\carlito{}\bfseries 4 · AI Server}
+\puttext{336.753}{53.407}{41.128}{5.665}{C00000}{\carlito{}\bfseries FastAPI + PyTorch}
+\puttext{377.973}{53.407}{37.587}{5.665}{1E1C0D}{\carlito{} · POST /forward}
+\puttext{40.805}{29.609}{24.619}{8.504}{C00000}{\carlito{}\bfseries Docker}
+\puttext{65.446}{29.609}{5.978}{8.504}{1E1C0D}{\carlito{} · }
+\puttext{71.432}{29.609}{44.416}{8.504}{C00000}{\carlito{}\bfseries Nginx HTTPS}
+\puttext{115.907}{29.609}{5.978}{8.504}{1E1C0D}{\carlito{} · }
+\puttext{121.893}{29.609}{75.191}{8.504}{C00000}{\carlito{}\bfseries GitHub Actions CI/CD}
+\puttext{197.182}{29.609}{73.354}{8.504}{1E1C0D}{\carlito{} · AI Server tách riêng}
+\end{tikzpicture}
+\end{frame}

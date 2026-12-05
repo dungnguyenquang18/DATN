@@ -1,0 +1,10 @@
+\begin{tabular}{lll}
+\toprule
+Phương diện & ART ban đầu & ART v2 \\
+\midrule
+Nén trục độ dài & Upsampling về 35.999 + Linear & AttentionPooling \\
+Trọng số tại vị trí i & Tĩnh wᵢ (theo vị trí) & Phụ thuộc nội dung αₛ,ᵢ \\
+Tham số lớp tổng hợp & 35.999 & 257 \\
+Hàm mất mát & λ₁L + λ₂L + λ₃L₁ & L\_phân loại + 0,1·L\_nhân quả \\
+\bottomrule
+\end{tabular}

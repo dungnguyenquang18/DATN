@@ -1,0 +1,55 @@
+Slide Title
+Công nghệ sử dụng & quy trình triển khai
+
+Section Tag
+Chương 6
+
+Slide Number Placeholder 19
+19
+
+Bảng 6.1
+Thành phần	Công cụ	Vai trò
+Giao diện	Vue 3 · Pinia · Vue Router · Vite	SPA cho kỹ sư NOC
+Backend	ASP.NET Core (.NET 8) · EF Core · Worker JobRunner · Simulator	REST API, JWT, SignalR; chạy chu kỳ; sinh log thử
+Dữ liệu	PostgreSQL · MongoDB (TTL 24h) · Redis · RabbitMQ · MinIO	Kết quả, log ngắn hạn, cache & sự kiện, hàng đợi, tệp
+AI Server	Python · FastAPI · PyTorch	POST /forward trả logits
+Triển khai	Docker · nginx · GitHub Actions	Image, HTTPS, deploy qua SSH
+
+Caption
+Bảng 6.1 – Công cụ và công nghệ sử dụng
+
+CICD Header
+Quy trình CI/CD
+
+Num Circle
+1
+
+CICD Text
+Push nhánh deploy_test
+
+Num Circle
+2
+
+CICD Text
+GitHub Actions build 3 image (app, runner, sim)
+
+Num Circle
+3
+
+CICD Text
+Deploy qua SSH; AI Server: logbert-api :8000
+
+Num Circle
+4
+
+CICD Text
+Migration EF + nạp từ điển, thiết bị
+
+Num Circle
+5
+
+CICD Text
+Đăng ký & kích hoạt mô hình → cron 5 phút
+
+Takeaway
+VPS chính: 1 vCPU · 960 MiB RAM · không GPU (Debian 12)

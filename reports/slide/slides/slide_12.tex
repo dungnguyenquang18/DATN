@@ -1,0 +1,43 @@
+% Slide 12 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_12.pdf}};
+\puttext{171.711}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}
+\puttext{171.711}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{90.369}{210.025}{272.758}{13.231}{1E1C0D}{\carlito{}\bfseries Mô hình cơ sở LightGBM \& kiến trúc ART ban đầu}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}12}
+\puttext{20.396}{189.549}{125.825}{9.455}{002060}{\carlito{}\bfseries LightGBM (baseline phi tuần tự)}
+\puttext{27.199}{169.140}{17.306}{6.616}{C00000}{\carlito{}\bfseries TF-IDF}
+\puttext{44.555}{169.140}{81.100}{6.616}{1E1C0D}{\carlito{} tới bigram trên log chuẩn hóa}
+\puttext{27.199}{145.329}{62.682}{6.616}{C00000}{\carlito{}\bfseries Dịch chuyển phân phối}
+\puttext{89.967}{145.329}{73.558}{6.616}{1E1C0D}{\carlito{} theo 7 severity × 23 facility}
+\puttext{27.199}{121.518}{45.773}{6.616}{C00000}{\carlito{}\bfseries Tỉ lệ Levenshtein}
+\puttext{73.053}{121.518}{65.791}{6.616}{1E1C0D}{\carlito{} giữa các cửa sổ liên tiếp}
+\puttext{20.396}{99.408}{22.222}{6.616}{1E1C0D}{\carlito{}→ chọn }
+\puttext{42.667}{99.408}{18.530}{6.616}{002060}{\carlito{}\bfseries 16.384}
+\puttext{61.241}{99.408}{121.058}{6.616}{1E1C0D}{\carlito{} đặc trưng (mutual information) → LightGBM}
+\puttext{20.396}{80.700}{23.975}{6.616}{C00000}{\carlito{}\bfseries Hạn chế:}
+\puttext{44.421}{80.700}{125.629}{6.616}{1E1C0D}{\carlito{} bag-of-words, thiếu ngữ nghĩa → khó diễn giải}
+\puttext{296.041}{73.267}{75.458}{5.665}{595959}{\carlito{}Hình 4.1 – Kiến trúc ART ban đầu}
+\puttext{30.051}{55.844}{3.822}{7.553}{FFFFFF}{\carlito{}\bfseries 1}
+\puttext{43.537}{56.219}{22.362}{6.147}{1E1C0D}{\carlito{}Trọng số }
+\puttext{65.902}{56.219}{10.167}{6.147}{C00000}{\carlito{}\bfseries tĩnh}
+\puttext{76.053}{56.219}{37.312}{6.147}{1E1C0D}{\carlito{}, gắn theo vị trí}
+\puttext{170.024}{55.844}{3.822}{7.553}{FFFFFF}{\carlito{}\bfseries 2}
+\puttext{183.509}{59.902}{50.613}{6.147}{1E1C0D}{\carlito{}Upsampling cố định }
+\puttext{234.104}{59.902}{17.174}{6.147}{C00000}{\carlito{}\bfseries 35.999}
+\puttext{251.259}{59.902}{26.880}{6.147}{1E1C0D}{\carlito{} – lãng phí }
+\puttext{183.509}{52.523}{20.119}{6.147}{1E1C0D}{\carlito{}tham số}
+\puttext{309.996}{55.844}{3.822}{7.553}{FFFFFF}{\carlito{}\bfseries 3}
+\puttext{323.481}{59.902}{38.350}{6.147}{1E1C0D}{\carlito{}Điểm xếp hạng }
+\puttext{361.809}{59.902}{23.346}{6.147}{C00000}{\carlito{}\bfseries chưa gắn}
+\puttext{385.138}{59.902}{33.365}{6.147}{1E1C0D}{\carlito{} trực tiếp với }
+\puttext{323.481}{52.523}{26.807}{6.147}{1E1C0D}{\carlito{}quyết định}
+\puttext{40.805}{29.609}{150.722}{8.504}{1E1C0D}{\carlito{}3 hạn chế của ART ban đầu → động lực của }
+\puttext{191.705}{29.609}{24.296}{8.504}{C00000}{\carlito{}\bfseries ART v2}
+\end{tikzpicture}
+\end{frame}

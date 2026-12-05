@@ -1,0 +1,1 @@
+Điểm liên đới ATE của từng concept token được tính trực tiếp bằng cách cộng các trọng số chú ý alpha của những vị trí xuất hiện token đó, ngay trong một lần forward. Hàm mất mát đa nhiệm gồm thành phần phân loại cộng 0,1 lần thành phần nhân quả; nhóm đã bỏ thành phần L1 để tinh gọn. Nhờ vậy điểm xếp hạng nguyên nhân gắn trực tiếp với quyết định phân loại sự cố. (~1 phút)

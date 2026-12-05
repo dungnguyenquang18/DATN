@@ -1,0 +1,62 @@
+\documentclass[aspectratio=169]{beamer}
+\usepackage{fontspec,graphicx,tikz,booktabs,amsmath}
+\setsansfont{DejaVu Sans}
+\IfFontExistsTF{Carlito}{\newfontfamily\carlito{Carlito}}{\newfontfamily\carlito{DejaVu Sans}}
+\newfontfamily\sansfont{DejaVu Sans}
+\newfontfamily\seriffont{DejaVu Serif}
+\newfontfamily\monofont{DejaVu Sans Mono}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{background}{}
+
+% Bảng màu chuẩn PTIT (trích từ Slide.pptx)
+\definecolor{ptitNavy}{HTML}{002060}
+\definecolor{ptitRed}{HTML}{C00000}
+\definecolor{ptitCard}{HTML}{EEF1F8}
+\definecolor{ptitBorder}{HTML}{D0D5E0}
+\definecolor{ptitBlue}{HTML}{4472C4}
+\definecolor{ptitText}{HTML}{1E1C0D}
+\definecolor{ptitGray}{HTML}{595959}
+
+\newcommand{\puttext}[6]{\definecolor{spanColor}{HTML}{#5}\node[anchor=base west,inner sep=0,outer sep=0] at ([xshift=#1bp,yshift=#2bp]current page.south west) {\color{spanColor}\resizebox{#3bp}{!}{\fontsize{#4bp}{#4bp}\selectfont #6}};}
+\newcommand{\facultyheaderspread}{%
+  \node[anchor=center,inner sep=0] at ([xshift=207.367bp,yshift=240.500bp]current page.south west) {\includegraphics[height=23.0bp]{figures/logo-it-faculty.png}};%
+  \node[anchor=center,inner sep=0] at ([xshift=356.419bp,yshift=240.500bp]current page.south west) {\includegraphics[height=25.8bp]{figures/logo-ai-faculty.jpeg}};%
+  \puttext{222.557}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}%
+  \puttext{222.557}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}%
+  \puttext{371.569}{241.630}{69.859}{6.616}{FF0000}{\carlito{}\bfseries KHOA TRÍ TUỆ NHÂN TẠO}%
+  \puttext{371.569}{234.639}{70.431}{5.665}{000000}{\carlito{}Faculty of Artificial Intelligence}%
+}
+\newcommand{\facultyheadercompact}{%
+  \node[anchor=center,inner sep=0] at ([xshift=181.410bp,yshift=240.500bp]current page.south west) {\includegraphics[height=20.4bp]{figures/logo-it-faculty.png}};%
+  \node[anchor=center,inner sep=0] at ([xshift=302.848bp,yshift=240.500bp]current page.south west) {\includegraphics[height=23.0bp]{figures/logo-ai-faculty.jpeg}};%
+  \puttext{194.393}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}%
+  \puttext{194.393}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}%
+  \puttext{315.842}{241.630}{69.859}{6.616}{FF0000}{\carlito{}\bfseries KHOA TRÍ TUỆ NHÂN TẠO}%
+  \puttext{315.842}{234.639}{70.431}{5.665}{000000}{\carlito{}Faculty of Artificial Intelligence}%
+}
+\begin{document}
+\input{slides/slide_01.tex}
+\input{slides/slide_02.tex}
+\input{slides/slide_03.tex}
+\input{slides/slide_04.tex}
+\input{slides/slide_05.tex}
+\input{slides/slide_08.tex}
+\input{slides/slide_09.tex}
+\input{slides/slide_10.tex}
+\input{slides/slide_11.tex}
+\input{slides/slide_art_01_baseline.tex}
+\input{slides/slide_art_02_foundations.tex}
+\input{slides/slide_art_03_representation.tex}
+\input{slides/slide_art_04_mechanisms.tex}
+\input{slides/slide_art_05_v1_vs_v2.tex}
+\input{slides/slide_exp_01_setup.tex}
+\input{slides/slide_exp_02_accuracy.tex}
+\input{slides/slide_exp_03_rca.tex}
+\input{slides/slide_exp_04_efficiency.tex}
+\input{slides/slide_19.tex}
+\input{slides/slide_20.tex}
+\input{slides/slide_21.tex}
+\input{slides/slide_22.tex}
+\input{slides/slide_23.tex}
+\input{slides/slide_24.tex}
+\end{document}

@@ -1,0 +1,3 @@
+ART v2 giữ bộ mã hóa Pre-LN Causal Transformer gồm 4,70 triệu tham số, kích thước ẩn 256, nhưng thay upsampling cố định cộng lớp tuyến tính bằng AttentionPooling. Lớp tổng hợp giảm từ 35.999 xuống chỉ còn 257 tham số, và trọng số chú ý phụ thuộc vào nội dung từng concept token chứ không còn gắn với vị trí. Nhờ đó chuỗi dài hay ngắn đều xử lý được mà không cần nội suy về độ dài cố định.
+
+Nếu Hội đồng hỏi thêm: đầu vào là tổng của concept embedding, positional embedding và device embedding; trạng thái ẩn đi vào hai nhánh song song là phân loại sự cố qua AttentionPooling và dự đoán concept token kế tiếp. Lớp AttentionPooling có 257 tham số (tương ứng một lớp tuyến tính 256 → 1: 256 trọng số và 1 hệ số chặn). (~1 phút)

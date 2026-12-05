@@ -1,0 +1,36 @@
+Slide Title
+Cơ sở lý thuyết: Syslog & Log Parsing (Drain3)
+
+Section Tag
+Chương 2
+
+Slide Number Placeholder 19
+6
+
+Syslog Structure
+Syslog (RFC 5424) = PRI + thời gian + thiết bị + tiến trình + nội dung
+PRI = facility × 8 + severity
+
+Bảng 2.1
+Mã	Mức	Ý nghĩa
+0	Emergency	Hệ thống không sử dụng được
+1	Alert	Cần xử lý ngay lập tức
+2	Critical	Tình trạng nghiêm trọng
+3	Error	Lỗi
+4	Warning	Cảnh báo
+5	Notice	Bình thường nhưng đáng chú ý
+6	Informational	Thông tin
+7	Debug	Gỡ lỗi
+
+Caption
+Bảng 2.1 – 8 mức nghiêm trọng của syslog (RFC 5424)
+
+Caption
+Hình 2.1 – Cây phân tích cú pháp độ sâu cố định của Drain
+
+Drain Notes
+Biến thiên cao (IP, MAC, mã tiến trình) → bùng nổ từ vựng
+Drain3: gom log cùng mẫu → 1 concept token
+
+Takeaway
+Drain: 5 bước – tiền xử lý → theo độ dài → token đầu → độ tương đồng → cập nhật <*>

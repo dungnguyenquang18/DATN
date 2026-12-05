@@ -1,0 +1,50 @@
+Slide Title
+Mô hình cơ sở LightGBM & kiến trúc ART ban đầu
+
+Section Tag
+Chương 4
+
+Slide Number Placeholder 19
+12
+
+LGBM Header
+LightGBM (baseline phi tuần tự)
+
+Feature Text
+TF-IDF tới bigram trên log chuẩn hóa
+
+Feature Text
+Dịch chuyển phân phối theo 7 severity × 23 facility
+
+Feature Text
+Tỉ lệ Levenshtein giữa các cửa sổ liên tiếp
+
+Select Note
+→ chọn 16.384 đặc trưng (mutual information) → LightGBM
+
+LGBM Limit
+Hạn chế: bag-of-words, thiếu ngữ nghĩa → khó diễn giải
+
+Caption
+Hình 4.1 – Kiến trúc ART ban đầu
+
+Num Circle
+1
+
+Limit Text
+Trọng số tĩnh, gắn theo vị trí
+
+Num Circle
+2
+
+Limit Text
+Upsampling cố định 35.999 – lãng phí tham số
+
+Num Circle
+3
+
+Limit Text
+Điểm xếp hạng chưa gắn trực tiếp với quyết định
+
+Takeaway
+3 hạn chế của ART ban đầu → động lực của ART v2

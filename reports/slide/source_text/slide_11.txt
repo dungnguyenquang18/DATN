@@ -1,0 +1,29 @@
+Slide Title
+Thiết kế lớp, cơ sở dữ liệu & API cốt lõi
+
+Section Tag
+Chương 3
+
+Slide Number Placeholder 19
+11
+
+Caption
+Hình 3.18 – Lớp thực thể
+
+Caption
+Hình 3.19 – Lớp xử lý (InferenceService, AiInferenceClient…)
+
+Caption
+Hình 3.20 – ERD PostgreSQL
+
+Mongo Notes
+MongoDB log_events · TTL 24h
+d – mã thiết bị
+t – thời gian (UTC)
+c – concept token (vượt từ điển → [UNK])
+
+API Notes
+API chính (Bảng 3.26)
+REST + JWT: users · runs · alerts · predictions · devices · data-quality · models · alert-policy · ingest/logs
+Quyền: Noc đọc kết quả · Admin quản trị · API Key cho nhận log
+SignalR /hubs/monitor: RunCompleted · RunFailed

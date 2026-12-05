@@ -1,0 +1,29 @@
+Slide Title
+Giao diện tra cứu & quản trị hệ thống
+
+Section Tag
+Chương 6
+
+Slide Number Placeholder 19
+21
+
+Caption
+Hình 3.23 – Lịch sử dự báo
+
+Caption
+Hình 3.24 – Chất lượng dữ liệu [UNK]
+
+Caption
+Hình 3.25 – Quản lý thiết bị
+
+Caption
+Hình 3.26 – Phiên bản mô hình
+
+Caption
+Hình 3.27 – Chính sách cảnh báo
+
+Admin Notes
+Chất lượng: tỉ lệ [UNK], HighUnk > 20%, MissingLog
+Thiết bị: API Key (SHA-256)
+Mô hình: 1 phiên bản kích hoạt
+Chính sách: Threshold / Top N

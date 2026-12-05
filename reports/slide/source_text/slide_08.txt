@@ -1,0 +1,44 @@
+Slide Title
+Phân tích yêu cầu & Use Case hệ thống
+
+Section Tag
+Chương 3
+
+Slide Number Placeholder 19
+8
+
+Caption
+Hình 3.1 – Biểu đồ use case tổng quát
+
+Actor Label
+Người dùng
+
+Actor UC
+UC01 · đăng nhập, đăng xuất
+
+Actor Label
+Kỹ sư NOC
+
+Actor UC
+UC02–05 · cảnh báo, nguyên nhân, lịch sử, chất lượng dữ liệu
+
+Actor Label
+Quản trị viên
+
+Actor UC
+UC06–08 · thiết bị, mô hình, chính sách cảnh báo
+
+Actor Label
+Bộ lập lịch
+
+Actor UC
+UC09 · chạy chu kỳ suy luận mỗi 5 phút
+
+FR Text
+9 yêu cầu chức năng (FR01–09): xác thực, chu kỳ 5 phút, cảnh báo & RCA, chất lượng dữ liệu, quản lý thiết bị/mô hình/chính sách, thu nhận log
+
+NFR Text
+7 yêu cầu phi chức năng (NFR01–07): chu kỳ < 5 phút, tin cậy, truy vết, khối lượng cảnh báo (NOC 21 người), bảo mật, bảo trì, triển khai
+
+Takeaway
+4 tác nhân · 9 use case · Quản trị viên kế thừa Kỹ sư NOC
