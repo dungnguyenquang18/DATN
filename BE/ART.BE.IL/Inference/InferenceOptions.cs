@@ -29,7 +29,8 @@ namespace ART.BE.IL.Inference
         public string PsiReferencePath { get; init; } = string.Empty;
 
         /// <summary>
-        /// Số mã khái niệm tối đa được lưu làm nguyên nhân (điểm ATE từ POST /rootcause của AI server) cho mỗi thiết bị cảnh báo. 0 = tắt.
+        /// Số mã khái niệm tối đa được lưu làm nguyên nhân cho mỗi thiết bị cảnh báo, xếp theo P(Sự cố | mã) từ thống kê 21/11 - 10/12.
+        /// 0 = tắt. Cần đặt AI_UNK_CONCEPT_ID.
         /// </summary>
         public int CauseTopK { get; init; } = 5;
 
