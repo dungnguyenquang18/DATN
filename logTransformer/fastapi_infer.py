@@ -66,7 +66,6 @@ class RootCauseRequest(BaseModel):
     return_all_positions: bool = False
     exclude_special_tokens: bool = False
     batch_size: Optional[int] = Field(default=None, ge=1)
-    rank_by: str = Field(default="score", pattern="^(score|attn)$")
 
 
 class RootCausePosition(BaseModel):
@@ -85,7 +84,6 @@ class RootCauseToken(BaseModel):
     total_score: float
     mean_score: float
     max_score: float
-    total_attn: float = 0.0
 
 
 class RootCauseSequenceResult(BaseModel):
@@ -255,7 +253,6 @@ def create_app(
                 exclude_special_tokens=req.exclude_special_tokens,
                 batch_size=req.batch_size,
                 device=application.state.device,
-                rank_by=req.rank_by,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

@@ -78,18 +78,19 @@ namespace ART.BE.IL.Inference
         private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => null);
 
         /// <summary>
-        /// Gợi ý nguyên nhân cho các thiết bị đã cảnh báo: gọi POST /rootcause của AI server, lấy
-        /// ATE(s, t) = tổng trọng số chú ý αs,i của các vị trí chứa mã khái niệm t (công thức 4.6 của đồ án),
-        /// tính ngay từ mô hình ART v2 đã dùng để dự báo. Chỉ giữ mã có ATE dương. Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
+        /// Gợi ý nguyên nhân cho các thiết bị đã cảnh báo: xếp các mã khái niệm trong cửa sổ theo xác suất có điều kiện
+        /// P(Sự cố | mã) tính trên tập huấn luyện 21/11 - 10/12 (concept_stats.json), không dùng điểm c_t của bài báo.
+        /// Mã không có trong thống kê thì bỏ qua. Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
         /// </summary>
         private async Task EstimateCausesAsync(long runId, Dictionary<long, (int[] Tokens, int[] DeviceIds)> tokenMap, Action<string> log, CancellationToken ct)
         {
             if (opt.CauseTopK <= 0) return;
+            if (opt.UnkConceptId < 0) { log("Bỏ qua gợi ý nguyên nhân: chưa đặt AI_UNK_CONCEPT_ID"); return; }
 
             var alerted = await db.Set<Prediction>().AsNoTracking()
                 .Where(p => p.RunId == runId && p.IsAlert)
                 .OrderByDescending(p => p.PCombined).Take(10)
-                .Select(p => new { p.Id, p.DeviceId }).ToListAsync(ct);
+                .Select(p => new { p.Id, p.DeviceId, p.PArt }).ToListAsync(ct);
             if (alerted.Count == 0) return;
 
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -100,19 +101,31 @@ namespace ART.BE.IL.Inference
                 if (sw.Elapsed > budget) { log("Hết thời gian ước lượng nguyên nhân, bỏ qua các thiết bị còn lại"); break; }
                 if (!tokenMap.TryGetValue(a.DeviceId, out var seq)) continue;
 
-                // Mỗi thiết bị một lần gọi: AI server không nhận mặt nạ đệm nên không gộp các chuỗi khác độ dài
-                var res = await ai.RootCauseAsync([new AiForwardItem(seq.Tokens, seq.DeviceIds)], opt.CauseTopK, ct);
-                var scored = res[0].Where(t => t.Ate > 0).OrderByDescending(t => t.Ate).Take(opt.CauseTopK).ToList();
+                // Mã không có trong thống kê thì bỏ qua (không bịa điểm)
+                var scored = seq.Tokens.Where(t => t != opt.UnkConceptId)
+                    .GroupBy(t => t)
+                    .Select(g => new
+                    {
+                        Ok = ConceptIncidentStatistics.TryGet(g.Key, out var p),
+                        Concept = g.Key,
+                        Count = g.Count(),
+                        Prob = p
+                    })
+                    .Where(x => x.Ok && x.Prob > 0)
+                    .OrderByDescending(x => x.Prob)
+                    .ThenByDescending(x => x.Count)
+                    .Take(opt.CauseTopK)
+                    .ToList();
                 if (scored.Count == 0) continue;
 
                 short rank = 1;
                 foreach (var s in scored)
-                    db.Add(Stamp(new PredictionCause { PredictionId = a.Id, Rank = rank++, ConceptId = s.ConceptId, Ct = s.Ate, Occurrences = s.Count }));
+                    db.Add(Stamp(new PredictionCause { PredictionId = a.Id, Rank = rank++, ConceptId = s.Concept, Ct = s.Prob, Occurrences = s.Count }));
                 await db.SaveChangesAsync(ct);
                 db.ChangeTracker.Clear();
                 devicesDone++; causes += scored.Count;
             }
-            log($"Phân tích nguyên nhân (ATE từ trọng số chú ý): {causes} mã cho {devicesDone}/{alerted.Count} thiết bị cảnh báo");
+            log($"Phân tích nguyên nhân (xác suất có điều kiện 21/11-10/12): {causes} mã cho {devicesDone}/{alerted.Count} thiết bị cảnh báo");
         }
 
         private const long LockNamespace = 0x4152540000000000L; // "ART" để khác khóa của ứng dụng khác dùng chung Postgres
