@@ -29,24 +29,18 @@ const props = defineProps({
 })
 
 const level = computed(() => {
-  // Ưu tiên cờ isAlert từ Backend
+  // Chỉ dùng isAlert từ backend để phân biệt Nguy cơ cao / Bình thường
   if (props.isAlert !== null && props.isAlert !== undefined) {
-    if (props.isAlert) return 'danger'
-    const warnThreshold = (props.threshold !== null && props.threshold !== undefined ? props.threshold : 0.5) * 0.7
-    if (props.probability >= warnThreshold) return 'warning'
-    return 'normal'
+    return props.isAlert ? 'danger' : 'normal'
   }
 
-  // Fallback theo ngưỡng xác suất
+  // Fallback chỉ áp dụng khi backend không trả isAlert
   const effThreshold = props.threshold !== null && props.threshold !== undefined ? props.threshold : 0.5
-  if (props.probability >= effThreshold) return 'danger'
-  if (props.probability >= effThreshold * 0.7) return 'warning'
-  return 'normal'
+  return props.probability >= effThreshold ? 'danger' : 'normal'
 })
 
 const label = computed(() => {
   if (level.value === 'danger') return 'Nguy cơ cao'
-  if (level.value === 'warning') return 'Cảnh giác'
   return 'Bình thường'
 })
 </script>
