@@ -1,0 +1,1 @@
+Mạng lõi của FPT Telecom có hàng nghìn thiết bị Juniper, mỗi giờ sinh ra hàng triệu dòng log, trong khi đội NOC chỉ có 21 kỹ sư. Hiện nay vận hành chủ yếu là bị động: xử lý sau khi sự cố xảy ra. Mục tiêu của đồ án là chuyển sang chủ động: cứ mỗi 5 phút dự báo xác suất sự cố trong 5–20 phút tới và đồng thời chỉ ra mẫu log là nguyên nhân gốc để kỹ sư xử lý sớm. (~45 giây)

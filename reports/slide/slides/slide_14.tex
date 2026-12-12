@@ -1,0 +1,59 @@
+% Slide 14 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_14.pdf}};
+\puttext{171.711}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}
+\puttext{171.711}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{88.427}{210.025}{276.674}{13.231}{1E1C0D}{\carlito{}\bfseries Cơ chế phân tích nguyên nhân gốc \& hàm mất mát}
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}14}
+\puttext{49.095}{182.451}{35.671}{6.616}{FFFFFF}{\carlito{}\bfseries Trạng thái ẩn}
+\puttext{44.260}{174.510}{45.270}{6.616}{FFFFFF}{\carlito{}h theo từng vị trí}
+\puttext{148.248}{182.451}{44.807}{6.616}{FFFFFF}{\carlito{}\bfseries Điểm chú ý theo}
+\puttext{158.908}{174.510}{23.505}{6.616}{FFFFFF}{\carlito{}nội dung}
+\puttext{248.888}{182.451}{51.059}{6.616}{FFFFFF}{\carlito{}\bfseries Softmax có mặt nạ}
+\puttext{257.004}{174.510}{34.811}{6.616}{FFFFFF}{\carlito{}→ trọng số α}
+\puttext{352.515}{182.451}{51.284}{6.616}{FFFFFF}{\carlito{}\bfseries Cộng theo concept}
+\puttext{369.549}{174.510}{17.260}{6.616}{FFFFFF}{\carlito{}→ ATE}
+\puttext{161.748}{152.320}{54.637}{7.553}{595959}{\carlito{}Toàn bộ chỉ trong }
+\puttext{216.453}{152.320}{74.093}{7.553}{C00000}{\carlito{}\bfseries 1 lần suy luận (forward)}
+\puttext{28.900}{130.973}{131.716}{8.504}{002060}{\carlito{}\bfseries Điểm nguyên nhân (Treatment Effect)}
+\puttext{77.486}{105.796}{18.556}{12.281}{1E1C0D}{\seriffont{}\itshape ATE}
+\puttext{96.061}{109.490}{3.953}{7.136}{1E1C0D}{\seriffont{}\textasciicircum{}}
+\puttext{99.997}{105.796}{32.924}{12.281}{1E1C0D}{\seriffont{}(s,t) = }
+\puttext{132.955}{105.796}{7.430}{12.281}{1E1C0D}{\seriffont{}Σ}
+\puttext{140.399}{103.919}{13.301}{4.394}{1E1C0D}{\seriffont{}i I(s,t)}
+\puttext{141.604}{103.919}{3.252}{4.394}{1E1C0D}{\seriffont{}∈}
+\puttext{156.404}{105.796}{7.368}{12.281}{1E1C0D}{\seriffont{}\itshape α}
+\puttext{163.762}{103.919}{3.634}{4.394}{1E1C0D}{\seriffont{}\itshape s,i}
+\puttext{28.900}{85.186}{2.479}{7.084}{C00000}{\sansfont{}•}
+\puttext{38.421}{84.771}{62.355}{7.084}{1E1C0D}{\carlito{}Trọng số α phụ thuộc }
+\puttext{100.854}{84.771}{25.680}{7.084}{C00000}{\carlito{}\bfseries nội dung}
+\puttext{126.580}{84.771}{66.436}{7.084}{1E1C0D}{\carlito{}, không phụ thuộc vị trí}
+\puttext{28.900}{74.325}{2.479}{7.084}{C00000}{\sansfont{}•}
+\puttext{38.421}{73.910}{50.092}{7.084}{1E1C0D}{\carlito{}Gắn trực tiếp với }
+\puttext{88.587}{73.910}{31.794}{7.084}{C00000}{\carlito{}\bfseries quyết định}
+\puttext{120.420}{73.910}{28.110}{7.084}{1E1C0D}{\carlito{} phân loại}
+\puttext{239.112}{130.973}{83.516}{8.504}{002060}{\carlito{}\bfseries Hàm mất mát đa nhiệm}
+\puttext{285.489}{105.796}{23.566}{12.281}{1E1C0D}{\seriffont{}\itshape L = L}
+\puttext{309.091}{103.919}{17.062}{4.394}{1E1C0D}{\seriffont{}phân lo i}
+\puttext{322.501}{103.919}{2.474}{4.394}{1E1C0D}{\seriffont{}ạ}
+\puttext{326.160}{105.796}{36.289}{12.281}{1E1C0D}{\seriffont{}\itshape  + 0,1 · L}
+\puttext{362.517}{103.919}{14.892}{4.394}{1E1C0D}{\seriffont{}nhân qu}
+\puttext{377.388}{103.919}{2.474}{4.394}{1E1C0D}{\seriffont{}ả}
+\puttext{239.112}{85.186}{2.479}{7.084}{C00000}{\sansfont{}•}
+\puttext{248.634}{84.771}{43.837}{7.084}{1E1C0D}{\carlito{}Bỏ thành phần }
+\puttext{292.533}{84.771}{4.768}{7.084}{C00000}{\carlito{}\bfseries L₁}
+\puttext{297.314}{84.771}{45.828}{7.084}{1E1C0D}{\carlito{} → loss tinh gọn}
+\puttext{239.112}{74.325}{2.479}{7.084}{C00000}{\sansfont{}•}
+\puttext{248.634}{73.910}{17.632}{7.084}{1E1C0D}{\carlito{}Hệ số }
+\puttext{266.284}{73.910}{8.990}{7.084}{C00000}{\carlito{}\bfseries 0,1}
+\puttext{275.297}{73.910}{75.269}{7.084}{1E1C0D}{\carlito{} cho thành phần nhân quả}
+\puttext{40.805}{32.328}{34.458}{8.504}{1E1C0D}{\carlito{}Giải thích }
+\puttext{75.329}{32.328}{64.655}{8.504}{C00000}{\carlito{}\bfseries ngay trong dự báo}
+\puttext{140.052}{32.328}{116.069}{8.504}{1E1C0D}{\carlito{} – không cần bước hậu xử lý riêng}
+\end{tikzpicture}
+\end{frame}

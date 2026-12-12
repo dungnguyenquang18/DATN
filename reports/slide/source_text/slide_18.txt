@@ -1,0 +1,38 @@
+Slide Title
+Kết quả phân tích nguyên nhân gốc (RCA)
+
+Section Tag
+Chương 5
+
+Slide Number Placeholder 19
+18
+
+Rho Chip
+ART ban đầu · ρ = 0,52
+
+Rho Chip
+ART v2 · ρ = 0,86
+
+Caption
+Hình 5.1 & 5.2 – Thứ hạng tỉ lệ sự cố và ATE (20 nhóm, 400 concept token)
+
+Bảng 5.5
+Tiêu chí	ART ban đầu	ART v2
+Điểm mẫu ATE	Σ wᵢ (tĩnh)	Σ αₛ,ᵢ (nội dung)
+Spearman ρ (20 nhóm)	0,52	0,86
+AUC-ROC / F1	0,96 / 0,78	0,96 / 0,79
+
+Caption
+Bảng 5.5 – So sánh khả năng RCA của hai kiến trúc
+
+Bảng 5.6
+Mẫu log Juniper	P(Y=1|t)	ATE
+mib2d … PFES_TRAFFIC_FABRIC_DROPS decreasing	1,0	0,32
+mib2d … PFES_TRAFFIC_INPUT decreasing	1,0	0,26
+rpd … JTASK_SEND_RECV_ERROR (PIM Recv6)	0,5	0,17
+
+Caption
+Bảng 5.6 – Mẫu log Juniper có tỉ lệ sự cố cao
+
+Takeaway
+Spearman ρ tăng 0,52 → 0,86 · khớp tri thức vận hành Juniper

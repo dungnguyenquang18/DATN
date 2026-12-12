@@ -22,7 +22,7 @@ from pydantic import BaseModel, Field
 import torch
 
 from logbert.inference import encode_tokens, explain_root_cause, forward_sequences, load_model
-from logbert.vocab import DeviceVocab, WordVocab
+from logbert.vocab import WordVocab
 
 try:
     from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -53,9 +53,7 @@ class ForwardResponse(BaseModel):
     logits: List[List[float]]
     probs: List[List[float]]
     pred_proba: List[float]
-    preds: List[int]
     device_ids: Optional[List[int]] = None
-    devices: Optional[List[Optional[str]]] = None
 
 
 class RootCauseRequest(BaseModel):
@@ -68,6 +66,7 @@ class RootCauseRequest(BaseModel):
     return_all_positions: bool = False
     exclude_special_tokens: bool = False
     batch_size: Optional[int] = Field(default=None, ge=1)
+    rank_by: str = Field(default="score", pattern="^(score|attn)$")
 
 
 class RootCausePosition(BaseModel):
@@ -86,12 +85,11 @@ class RootCauseToken(BaseModel):
     total_score: float
     mean_score: float
     max_score: float
+    total_attn: float = 0.0
 
 
 class RootCauseSequenceResult(BaseModel):
     device_id: Optional[int] = None
-    device: Optional[str] = None
-    pred_label: int
     pred_proba: float
     logits: List[float]
     logit_margin: float
@@ -150,7 +148,6 @@ def _resolve_sidecar_file(
 def create_app(
     model_path: Optional[str] = None,
     vocab_path: Optional[str] = None,
-    device_vocab_path: Optional[str] = None,
     api_key: Optional[str] = None,
     config_path: Optional[str] = None,
 ) -> FastAPI:
@@ -182,17 +179,10 @@ def create_app(
         resolved_vocab = _resolve_sidecar_file(vocab_path, "VOCAB_PATH", model_dir, "vocab.pkl", cfg_vocab)
         vocab = WordVocab.load_vocab(resolved_vocab) if resolved_vocab else None
 
-        cfg_dev_vocab = exp_cfg.data.device_vocab_path if exp_cfg is not None else None
-        resolved_dev_vocab = _resolve_sidecar_file(
-            device_vocab_path, "DEVICE_VOCAB_PATH", model_dir, "dev_vocab.pkl", cfg_dev_vocab
-        )
-        device_vocab = DeviceVocab.load_vocab(resolved_dev_vocab) if resolved_dev_vocab else None
-
         app_instance.state.api_key = resolved_key
         app_instance.state.model = model
         app_instance.state.device = device
         app_instance.state.vocab = vocab
-        app_instance.state.device_vocab = device_vocab
         yield
 
     application = FastAPI(title="LogBERT Inference & Root-Cause API", lifespan=lifespan)
@@ -227,7 +217,6 @@ def create_app(
                 model=application.state.model,
                 input_ids=req.input_ids,
                 device_ids=req.device_ids,
-                device_vocab=getattr(application.state, "device_vocab", None),
                 prepend_sos=req.prepend_sos,
                 batch_size=req.batch_size,
                 device=application.state.device,
@@ -259,7 +248,6 @@ def create_app(
                 input_ids=seq_ids,
                 device_ids=req.device_ids,
                 vocab=vocab,
-                device_vocab=getattr(application.state, "device_vocab", None),
                 prepend_sos=prepend_sos,
                 top_k=req.top_k,
                 aggregate_by_token=req.aggregate_by_token,
@@ -267,6 +255,7 @@ def create_app(
                 exclude_special_tokens=req.exclude_special_tokens,
                 batch_size=req.batch_size,
                 device=application.state.device,
+                rank_by=req.rank_by,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc

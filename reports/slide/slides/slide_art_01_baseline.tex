@@ -1,0 +1,58 @@
+% Slide 10 — Baseline: LightGBM trên pipeline đặc trưng thủ công (1-1 Conf Slide 8)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 3 + Số trang 10
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Baseline: LightGBM trên pipeline đặc trưng thủ công};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}10}
+
+% Thẻ trên (y=124..196bp): Pipeline trích xuất đặc trưng
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=124bp]current page.south west) rectangle ([xshift=433bp,yshift=196bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=124bp]current page.south west) rectangle ([xshift=433bp,yshift=196bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=182bp]current page.south west) rectangle ([xshift=433bp,yshift=196bp]current page.south west);
+\fill[ptitNavy] ([xshift=20bp,yshift=182bp]current page.south west) rectangle ([xshift=433bp,yshift=187bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=189bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.8bp}{9bp}\selectfont Pipeline trích xuất đặc trưng};
+
+\node[anchor=north west,inner sep=0,align=left,text width=395bp] at ([xshift=28bp,yshift=176bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.8bp}{9.2bp}\selectfont
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Đặc trưng từ vựng:}} TF-IDF bigram trên văn bản log chuẩn hóa + đặc trưng tỉ lệ Levenshtein.\\[2.5pt]
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Đặc trưng dịch chuyển phân phối:}} 7 mức severity $\times$ 23 facility.\\[2.5pt]
+  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Chọn lọc đặc trưng:}} Top \textbf{16.384} đặc trưng theo Mutual Information.%
+};
+
+% Hàng giữa: 2 cột song song (y=58..117bp)
+% Cột trái: Điểm mạnh (x=20..222bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=58bp]current page.south west) rectangle ([xshift=222bp,yshift=117bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=58bp]current page.south west) rectangle ([xshift=222bp,yshift=117bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=103bp]current page.south west) rectangle ([xshift=222bp,yshift=117bp]current page.south west);
+\fill[ptitNavy] ([xshift=20bp,yshift=103bp]current page.south west) rectangle ([xshift=222bp,yshift=108bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=110bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.6bp}{9bp}\selectfont Điểm mạnh};
+\node[anchor=north west,inner sep=0,align=left,text width=186bp] at ([xshift=28bp,yshift=97bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.8bp}{9.4bp}\selectfont
+  \textcolor{ptitNavy}{\textbf{Hiệu năng dự báo cao:}} đạt \textcolor{ptitNavy}{\textbf{AUC-ROC 0,963}} và \textcolor{ptitNavy}{\textbf{F1-score 0,77}} trên tập kiểm thử.%
+};
+
+% Cột phải: Nút thắt cốt lõi (x=231..433bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=231bp,yshift=58bp]current page.south west) rectangle ([xshift=433bp,yshift=117bp]current page.south west);
+\draw[ptitRed,line width=0.5bp,rounded corners=3.5bp] ([xshift=231bp,yshift=58bp]current page.south west) rectangle ([xshift=433bp,yshift=117bp]current page.south west);
+\fill[ptitRed,rounded corners=3.5bp] ([xshift=231bp,yshift=103bp]current page.south west) rectangle ([xshift=433bp,yshift=117bp]current page.south west);
+\fill[ptitRed] ([xshift=231bp,yshift=103bp]current page.south west) rectangle ([xshift=433bp,yshift=108bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=239bp,yshift=110bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.6bp}{9bp}\selectfont Nút thắt cốt lõi};
+\node[anchor=north west,inner sep=0,align=left,text width=186bp] at ([xshift=239bp,yshift=97bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.8bp}{9.4bp}\selectfont
+  Xé lẻ sự kiện log thành các đặc trưng rời rạc $\rightarrow$ \textcolor{ptitRed}{\textbf{giòn trước template drift}} và thiếu ngữ cảnh cho RCA.%
+};
+
+% Thanh cảnh báo hạn chế vận hành (y=29..50bp)
+\fill[ptitRed!6,rounded corners=3bp] ([xshift=20bp,yshift=29bp]current page.south west) rectangle ([xshift=433bp,yshift=50bp]current page.south west);
+\draw[ptitRed,line width=0.6bp,rounded corners=3bp] ([xshift=20bp,yshift=29bp]current page.south west) rectangle ([xshift=433bp,yshift=50bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=39.5bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.4bp}{9bp}\selectfont \textcolor{ptitRed}{\textbf{Hạn chế vận hành:}} Một đặc trưng chỉ là mảnh từ vựng bề mặt, không phải một sự kiện ngữ nghĩa hoàn chỉnh.};
+\end{tikzpicture}
+\end{frame}

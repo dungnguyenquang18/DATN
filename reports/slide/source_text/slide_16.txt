@@ -1,0 +1,74 @@
+Slide Title
+Độ đo đánh giá & cách tính Spearman ρ
+
+Section Tag
+Chương 5
+
+Slide Number Placeholder 19
+16
+
+Metric Header
+Độ đo dự báo sự cố
+
+Metric Name
+Precision
+
+Metric Formula
+TP / (TP + FP)
+
+Metric Name
+Recall
+
+Metric Formula
+TP / (TP + FN)
+
+Metric Name
+F1
+
+Metric Formula
+2·P·R / (P + R)
+
+Metric Name
+FPR
+
+Metric Formula
+FP / (FP + TN)
+
+AUC Text
+AUC-ROC: diện tích dưới đường Recall–FPR, không phụ thuộc ngưỡng
+
+RCA Metric Header
+Độ đo RCA: Spearman ρ giữa f̂(t) và ATE(t)
+
+Num Circle
+1
+
+Step Text
+f̂(t) = Nₜ,Y=1 / Nₜ – tỉ lệ sự cố của cửa sổ chứa token t (bỏ 5 token đặc biệt)
+
+Num Circle
+2
+
+Step Text
+Chọn 400 token đủ điều kiện (có trước sự cố, trong 8.120)
+
+Num Circle
+3
+
+Step Text
+Sắp xếp tăng dần theo f̂(t), chia 20 bin bằng nhau
+
+Num Circle
+4
+
+Step Text
+Mỗi bin: trung bình f̂(t) và ATE(t)
+
+Num Circle
+5
+
+Step Text
+Tính Spearman ρ trên 20 nhóm
+
+Takeaway
+Không dùng accuracy (dương chỉ 6,73%) · ngưỡng cân bằng Precision–Recall

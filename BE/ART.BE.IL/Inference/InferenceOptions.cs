@@ -29,8 +29,7 @@ namespace ART.BE.IL.Inference
         public string PsiReferencePath { get; init; } = string.Empty;
 
         /// <summary>
-        /// Số mã khái niệm tối đa được ước lượng đóng góp (Ct) cho mỗi thiết bị cảnh báo, bằng cách thay mã đó bằng [UNK] rồi gọi lại AI server.
-        /// 0 = tắt. Cần đặt AI_UNK_CONCEPT_ID. Đây là xấp xỉ do BE tự tính, không phải Ct do mô hình xuất ra.
+        /// Số mã khái niệm tối đa được lưu làm nguyên nhân (điểm ATE từ POST /rootcause của AI server) cho mỗi thiết bị cảnh báo. 0 = tắt.
         /// </summary>
         public int CauseTopK { get; init; } = 5;
 

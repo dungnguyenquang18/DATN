@@ -1,0 +1,3 @@
+Cả ba mô hình đều đạt AUC-ROC 0,96. ART v2 đạt Precision 0,92, Recall 0,69 và F1 0,79, nhỉnh hơn LightGBM 0,77 và ART ban đầu 0,78. Ma trận nhầm lẫn: TP 5.248, FN 2.468, FP 421, TN 151.374. FPR là 0,28%, tương đương khoảng 42 cảnh báo sai mỗi ngày, hay 1,75 mỗi giờ; ngoài mẫu trên 67 thiết bị là 0,26%. Khối lượng này nằm trong khả năng xử lý của đội NOC 21 kỹ sư.
+
+Nếu Hội đồng hỏi thêm: ngoài mẫu trên 67 thiết bị (tháng 1–4/2026) có 164.143 âm đúng và 430 dương sai trên 164.573 cửa sổ, tức FPR 0,26% và độ đặc hiệu 99,7%, tối đa khoảng 2 cảnh báo sai mỗi giờ. Trong vận hành thực tế mô hình và danh sách thiết bị được cập nhật hằng ngày nên số cảnh báo sai dự kiến còn thấp hơn. (~75 giây)

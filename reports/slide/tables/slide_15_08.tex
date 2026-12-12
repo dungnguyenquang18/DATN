@@ -1,0 +1,9 @@
+\begin{tabular}{llll}
+\toprule
+Mô hình & Biểu diễn / kiến trúc & Tham số & Huấn luyện \\
+\midrule
+LightGBM baseline & TF-IDF bigram + dịch chuyển phân phối + Levenshtein; 16.384 đặc trưng (MI) & – & Siêu tham số tinh chỉnh trên tập kiểm định \\
+ART ban đầu & 1 khối Transformer nhân quả, ẩn 256; upsampling 35.999 & 4,73 triệu & λ₁=1, λ₂=0,1, λ₃=10⁻⁴; lr 10⁻⁴, batch 32, 20 epoch \\
+ART v2 đề xuất & 1 khối Pre-LN Transformer, ẩn 256 + AttentionPooling & 4,70 triệu & α=0,1; lr 10⁻⁴, batch 32, 20 epoch \\
+\bottomrule
+\end{tabular}

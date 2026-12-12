@@ -1,0 +1,50 @@
+Slide Title
+Nội dung trình bày
+
+Section Tag
+Mục lục
+
+Slide Number Placeholder 19
+2
+
+Num Circle
+1
+
+Chapter Title
+Giới thiệu bài toán
+
+Num Circle
+2
+
+Chapter Title
+Cơ sở lý thuyết
+
+Num Circle
+3
+
+Chapter Title
+Phân tích & thiết kế hệ thống
+
+Num Circle
+4
+
+Chapter Title
+Mô hình dự báo sự cố & RCA
+
+Num Circle
+5
+
+Chapter Title
+Thực nghiệm & đánh giá
+
+Num Circle
+6
+
+Chapter Title
+Cài đặt & kiểm thử
+
+Num Circle
+7
+
+Chapter Title
+Kết luận & hướng phát triển

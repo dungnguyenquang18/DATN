@@ -1,0 +1,56 @@
+% Slide 06 — editable text; coordinates in bp
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_06.pdf}};
+\puttext{171.711}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}
+\puttext{171.711}{234.639}{82.097}{5.665}{000000}{\carlito{}Faculty of Information Technology 1}
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\puttext{102.515}{210.025}{248.466}{13.231}{1E1C0D}{\carlito{}\bfseries Cơ sở lý thuyết: Syslog \& Log Parsing (Drain3)}
+\puttext{390.574}{232.081}{42.411}{10.392}{FF0000}{\carlito{}\bfseries Chương 2}
+\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}6}
+\puttext{20.396}{192.375}{47.870}{6.616}{C00000}{\carlito{}\bfseries Syslog (RFC 5424)}
+\puttext{68.339}{192.375}{131.622}{6.616}{1E1C0D}{\carlito{} = PRI + thời gian + thiết bị + tiến trình + nội dung}
+\puttext{20.396}{183.482}{71.315}{6.616}{C00000}{\carlito{}\bfseries PRI = facility × 8 + severity}
+\puttext{28.136}{164.921}{8.378}{6.147}{FFFFFF}{\carlito{}\bfseries Mã}
+\puttext{48.291}{164.921}{11.882}{6.147}{FFFFFF}{\carlito{}\bfseries Mức}
+\puttext{106.117}{164.921}{18.576}{6.147}{FFFFFF}{\carlito{}\bfseries Ý nghĩa}
+\puttext{30.761}{151.998}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 0}
+\puttext{48.291}{151.998}{27.452}{6.147}{1E1C0D}{\carlito{}Emergency}
+\puttext{106.117}{151.998}{75.570}{6.147}{1E1C0D}{\carlito{}Hệ thống không sử dụng được}
+\puttext{30.761}{139.075}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 1}
+\puttext{48.291}{139.075}{12.183}{6.147}{1E1C0D}{\carlito{}Alert}
+\puttext{106.117}{139.075}{54.289}{6.147}{1E1C0D}{\carlito{}Cần xử lý ngay lập tức}
+\puttext{30.761}{126.152}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 2}
+\puttext{48.291}{126.152}{17.101}{6.147}{1E1C0D}{\carlito{}Critical}
+\puttext{106.117}{126.152}{60.295}{6.147}{1E1C0D}{\carlito{}Tình trạng nghiêm trọng}
+\puttext{30.761}{113.228}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 3}
+\puttext{48.291}{113.228}{12.521}{6.147}{1E1C0D}{\carlito{}Error}
+\puttext{106.117}{113.228}{7.210}{6.147}{1E1C0D}{\carlito{}Lỗi}
+\puttext{30.761}{100.305}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 4}
+\puttext{48.291}{100.305}{21.028}{6.147}{1E1C0D}{\carlito{}Warning}
+\puttext{106.117}{100.305}{23.413}{6.147}{1E1C0D}{\carlito{}Cảnh báo}
+\puttext{30.761}{87.382}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 5}
+\puttext{48.291}{87.382}{16.234}{6.147}{1E1C0D}{\carlito{}Notice}
+\puttext{106.117}{87.382}{77.162}{6.147}{1E1C0D}{\carlito{}Bình thường nhưng đáng chú ý}
+\puttext{30.761}{74.459}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 6}
+\puttext{48.291}{74.459}{33.808}{6.147}{1E1C0D}{\carlito{}Informational}
+\puttext{106.117}{74.459}{23.555}{6.147}{1E1C0D}{\carlito{}Thông tin}
+\puttext{30.761}{61.536}{3.110}{6.147}{1E1C0D}{\carlito{}\bfseries 7}
+\puttext{48.291}{61.536}{16.142}{6.147}{1E1C0D}{\carlito{}Debug}
+\puttext{106.117}{61.536}{14.832}{6.147}{1E1C0D}{\carlito{}Gỡ lỗi}
+\puttext{20.396}{50.474}{122.415}{5.665}{595959}{\carlito{}Bảng 2.1 – 8 mức nghiêm trọng của syslog (RFC 5424)}
+\puttext{270.717}{106.372}{132.776}{5.665}{595959}{\carlito{}Hình 2.1 – Cây phân tích cú pháp độ sâu cố định của Drain}
+\puttext{248.313}{78.303}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{257.834}{77.954}{39.124}{6.616}{C00000}{\carlito{}\bfseries Biến thiên cao}
+\puttext{297.046}{77.954}{117.710}{6.616}{1E1C0D}{\carlito{} (IP, MAC, mã tiến trình) → bùng nổ từ vựng}
+\puttext{248.313}{68.473}{2.315}{6.616}{C00000}{\sansfont{}•}
+\puttext{257.834}{68.124}{20.005}{6.616}{C00000}{\carlito{}\bfseries Drain3:}
+\puttext{277.882}{68.124}{64.620}{6.616}{1E1C0D}{\carlito{} gom log cùng mẫu → 1 }
+\puttext{342.618}{68.124}{38.959}{6.616}{C00000}{\carlito{}\bfseries concept token}
+\puttext{40.805}{32.328}{22.688}{8.504}{1E1C0D}{\carlito{}Drain: }
+\puttext{63.518}{32.328}{25.214}{8.504}{C00000}{\carlito{}\bfseries 5 bước}
+\puttext{88.761}{32.328}{256.451}{8.504}{1E1C0D}{\carlito{} – tiền xử lý → theo độ dài → token đầu → độ tương đồng → cập nhật <*>}
+\end{tikzpicture}
+\end{frame}

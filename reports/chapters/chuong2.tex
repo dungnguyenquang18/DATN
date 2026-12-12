@@ -1,0 +1,196 @@
+\section{CƠ SỞ LÝ THUYẾT}
+\label{sec:chuong2}
+
+\subsection{Log thiết bị mạng và bài toán phân tích log}
+
+\subsubsection{Cấu trúc log thiết bị mạng}
+
+Thiết bị mạng ghi lại các sự kiện vận hành dưới dạng thông điệp syslog, được chuẩn hóa trong RFC 5424 \cite{ref10}. Mỗi thông điệp gồm phần đầu có cấu trúc và phần nội dung tự do. Phần đầu chứa giá trị ưu tiên \texttt{PRI} --- mã hóa đồng thời nhóm chức năng \texttt{facility} và mức độ nghiêm trọng \texttt{severity} theo công thức $\text{PRI} = \text{facility} \times 8 + \text{severity}$ --- cùng dấu thời gian, tên thiết bị, tên tiến trình phát sinh và mã tiến trình. Phần nội dung mô tả sự kiện bằng ngôn ngữ bán cấu trúc do hãng thiết bị quy định.
+
+Ví dụ một thông điệp log thực tế của thiết bị Juniper:
+
+\begin{quote}
+\small\ttfamily
+<13>Dec 1 12:27:22 VLG-AggPE-01-02 ppman[8452]: \%USER-5: ... Lacp pdu change, Send to RE iflIdx: 1052
+\end{quote}
+
+Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} là tên thiết bị, \texttt{ppman} là tiến trình quản lý gói tin định kỳ, \texttt{\%USER-5} là nhóm và mức nghiêm trọng, phần còn lại là nội dung sự kiện. RFC 5424 định nghĩa 8 mức nghiêm trọng từ 0 đến 7, trải từ Emergency tới Debug, cùng 24 nhóm chức năng.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Các mức nghiêm trọng của syslog theo RFC 5424}
+\label{tab:tbl-3-cac-muc-nghiem-trong-cua-syslog-theo-rfc}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.79cm}|>{\raggedright\arraybackslash}p{4.74cm}|>{\raggedright\arraybackslash}p{7.81cm}|}
+\hline
+\textbf{Mã} & \textbf{Mức} & \textbf{Ý nghĩa} \\ \hline
+\textbf{0} & Emergency & Hệ thống không sử dụng được \\ \hline
+\textbf{1} & Alert & Cần xử lý ngay lập tức \\ \hline
+\textbf{2} & Critical & Tình trạng nghiêm trọng \\ \hline
+\textbf{3} & Error & Lỗi \\ \hline
+\textbf{4} & Warning & Cảnh báo \\ \hline
+\textbf{5} & Notice & Bình thường nhưng đáng chú ý \\ \hline
+\textbf{6} & Informational & Thông tin \\ \hline
+\textbf{7} & Debug & Gỡ lỗi \\ \hline
+\end{tabular}
+\end{table}
+
+Đặc điểm quan trọng của log là phần nội dung chứa nhiều trường có độ biến thiên cao như địa chỉ IP, địa chỉ MAC, mã tiến trình, chỉ số giao diện và các bộ đếm. Cùng một loại sự kiện có thể sinh ra hàng nghìn chuỗi ký tự khác nhau chỉ vì các trường biến thiên này. Nếu đưa trực tiếp log thô vào mô hình, không gian từ vựng sẽ bùng nổ và mô hình khó học được quy luật tổng quát.
+
+\subsubsection{Các bài toán phân tích log}
+
+Các nghiên cứu về log hệ thống thường xoay quanh bốn bài toán chính:
+
+\begin{itemize}
+    \item \textbf{Log parsing:} tách phần hằng là log template khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
+    \item \textbf{Anomaly detection:} học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
+    \item \textbf{Failure prediction:} ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
+    \item \textbf{Phân tích nguyên nhân gốc:} xác định những sự kiện hoặc trạng thái có khả năng gây ra sự cố, thường gọi tắt là RCA.
+\end{itemize}
+
+Đồ án tập trung vào bài toán dự báo sự cố có giám sát kết hợp với RCA tại thời điểm dự báo. Khác với phát hiện bất thường, dự báo sự cố cần mô hình hóa hướng thời gian giữa các sự kiện log và sự cố xảy ra sau đó.
+
+\subsection{Phân tích cú pháp log với Drain}
+
+\subsubsection{Thuật toán Drain}
+
+Drain \cite{ref13} là thuật toán log parsing trực tuyến dựa trên cây phân tích có độ sâu cố định. Ý tưởng chính là các thông điệp cùng mẫu thường có cùng số lượng token và cùng một vài token đầu tiên. Drain xử lý mỗi thông điệp mới qua năm bước:
+
+\begin{itemize}
+    \item \textbf{Tiền xử lý:} dùng biểu thức chính quy do người dùng định nghĩa để thay các trường biến phổ biến như IP, số và mã định danh bằng ký hiệu đại diện.
+    \item \textbf{Tìm theo độ dài:} tầng thứ nhất của cây phân nhánh theo số lượng token của thông điệp.
+    \item \textbf{Tìm theo token đầu:} các tầng tiếp theo phân nhánh theo một số token đầu tiên của thông điệp với độ sâu cố định. Các token chứa chữ số được thay bằng ký tự đại diện để tránh bùng nổ nhánh.
+    \item \textbf{Tìm theo độ tương đồng:} tại nút lá, Drain so sánh thông điệp với các nhóm log hiện có theo độ tương đồng chuỗi và chọn nhóm có độ tương đồng lớn nhất nếu vượt ngưỡng.
+    \item \textbf{Cập nhật:} nếu tìm được nhóm phù hợp, các vị trí khác nhau giữa thông điệp và mẫu của nhóm được thay bằng ký hiệu \texttt{<*>}, nếu không thì tạo nhóm mới với thông điệp hiện tại làm mẫu.
+\end{itemize}
+
+Độ tương đồng giữa thông điệp $\text{seq}_1$ và mẫu $\text{seq}_2$ có cùng độ dài $n$ được tính theo công thức:
+
+\begin{equation}
+    \operatorname{simSeq}(\text{seq}_1, \text{seq}_2) = \frac{1}{n} \sum_{i=1}^{n} \operatorname{equ}\big(\text{seq}_1(i), \text{seq}_2(i)\big)
+    \label{eq:drain-simseq}
+\end{equation}
+
+trong đó $\operatorname{equ}(a, b) = 1$ nếu hai token giống nhau và bằng $0$ nếu khác nhau. Thông điệp được gán vào nhóm khi $\operatorname{simSeq} \geq st$, với $st$ là ngưỡng tương đồng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_2_1.png}
+\caption{Cây phân tích cú pháp độ sâu cố định của thuật toán Drain}
+\label{fig:cay-drain}
+\end{figure}
+
+\subsubsection{Drain3}
+
+Drain3 là phiên bản mở rộng của Drain, hỗ trợ xử lý luồng, lưu trạng thái cây phân tích và cấu hình danh sách luật masking linh hoạt. Đồ án sử dụng Drain3 làm bộ trích xuất log template, kết hợp các luật masking chuyên biệt cho log thiết bị mạng như đã trình bày tại mục 1.4.2.
+
+\subsection{Gradient Boosting và LightGBM}
+
+\subsubsection{Phương pháp Gradient Boosting}
+
+Gradient Boosting \cite{ref26} xây dựng mô hình dự báo dưới dạng tổng của nhiều mô hình yếu, thường là cây quyết định, được thêm dần qua từng vòng lặp:
+
+\begin{equation}
+    F_m(x) = F_{m-1}(x) + \eta \cdot h_m(x)
+    \label{eq:gbdt-step}
+\end{equation}
+
+trong đó $\eta$ là learning rate và $h_m$ là cây thứ $m$. Tại mỗi vòng, $h_m$ được khớp với gradient âm của hàm mất mát $\mathcal{L}$ theo dự báo hiện tại:
+
+\begin{equation}
+    r_{im} = -\left.\frac{\partial \mathcal{L}(y_i, F(x_i))}{\partial F(x_i)}\right|_{F = F_{m-1}}
+    \label{eq:gbdt-grad}
+\end{equation}
+
+Với bài toán phân loại nhị phân, $\mathcal{L}$ thường là hàm log-loss và đầu ra của mô hình được chuyển thành xác suất qua hàm sigmoid.
+
+\subsubsection{LightGBM}
+
+LightGBM \cite{ref20} là một cài đặt hiệu năng cao của GBDT với các kỹ thuật chính:
+
+\begin{itemize}
+    \item \textbf{Thuật toán dựa trên histogram:} rời rạc hóa giá trị đặc trưng thành các bin, giúp giảm chi phí tìm điểm chia.
+    \item \textbf{Phát triển cây theo lá:} ở mỗi bước, thuật toán chọn lá có mức giảm mất mát lớn nhất để tách theo chiến lược leaf-wise, thay vì phát triển theo tầng level-wise.
+    \item \textbf{GOSS:} viết tắt của Gradient-based One-Side Sampling, giữ lại các mẫu có gradient lớn và lấy mẫu ngẫu nhiên các mẫu có gradient nhỏ.
+    \item \textbf{EFB:} viết tắt của Exclusive Feature Bundling, gộp các đặc trưng thưa hiếm khi đồng thời khác 0, rất hiệu quả với đặc trưng văn bản thưa như TF-IDF.
+\end{itemize}
+
+\subsection{Transformer và cơ chế chú ý nhân quả}
+
+\subsubsection{Cơ chế self-attention}
+
+Transformer \cite{ref18} xử lý chuỗi dựa hoàn toàn trên cơ chế attention. Với chuỗi biểu diễn đầu vào $X$, ba ma trận truy vấn $Q$, khóa $K$ và giá trị $V$ được tính bằng phép chiếu tuyến tính, sau đó:
+
+\begin{equation}
+    \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}} + M\right) V
+    \label{eq:attention}
+\end{equation}
+
+trong đó $d_k$ là số chiều của vector khóa và $M$ là ma trận mask. Cơ chế multi-head attention thực hiện song song nhiều phép attention trên các không gian con rồi ghép kết quả. Mỗi khối Transformer gồm một lớp multi-head attention và một mạng truyền thẳng FFN, trong đó mỗi lớp con đều có residual connection và LayerNorm.
+
+\subsubsection{Causal mask}
+
+Để mô hình hóa chuỗi theo hướng thời gian, causal mask đặt $M_{ij} = -\infty$ khi $j > i$ và $M_{ij} = 0$ khi $j \leq i$. Khi đó trạng thái ẩn tại vị trí $i$ chỉ phụ thuộc vào các vị trí từ $1$ tới $i$. Đây là cơ chế được dùng trong các mô hình ngôn ngữ tự hồi quy như GPT \cite{ref17}, phù hợp với bản chất của log: một sự kiện chỉ có thể bị ảnh hưởng bởi các sự kiện xảy ra trước nó.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_2_2.png}
+\caption{Ma trận causal mask theo vị trí chuỗi}
+\label{fig:mat-na-nhan-qua}
+\end{figure}
+
+\subsubsection{Tiền chuẩn hóa}
+
+Kiến trúc Transformer gốc đặt LayerNorm sau residual connection theo thiết kế Post-LN. Biến thể tiền chuẩn hóa Pre-LN đặt LayerNorm trước lớp attention và FFN, giúp gradient ổn định hơn và giảm phụ thuộc vào giai đoạn learning rate warmup \cite{ref21}. Kiến trúc đề xuất ART v2 trong đồ án sử dụng khối Transformer theo thiết kế Pre-LN.
+
+\subsubsection{Độ phức tạp tính toán}
+
+Chi phí của cơ chế self-attention chuẩn tăng theo bình phương độ dài chuỗi. Một số biến thể giảm chi phí này bằng attention thưa hoặc xấp xỉ, được tóm tắt trong Bảng~\ref{tab:tbl-4-so-sanh-do-phuc-tap-cua-co-che-tu-chu-y}.
+
+\begin{table}[H]
+\centering
+\small
+\caption{So sánh độ phức tạp của cơ chế self-attention}
+\label{tab:tbl-4-so-sanh-do-phuc-tap-cua-co-che-tu-chu-y}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.09cm}|>{\raggedright\arraybackslash}p{4.63cm}|>{\raggedright\arraybackslash}p{4.63cm}|}
+\hline
+\textbf{Kiến trúc} & \textbf{Độ phức tạp mỗi lớp} & \textbf{Số thao tác tuần tự} \\ \hline
+Transformer \cite{ref18} & $O(n^2)$ & $O(1)$ \\ \hline
+Sparse Transformer \cite{ref8} & $O(n\sqrt{n})$ & $O(1)$ \\ \hline
+Reformer \cite{ref14} & $O(n \log n)$ & $O(\log n)$ \\ \hline
+Linformer \cite{ref19} & $O(n)$ & $O(1)$ \\ \hline
+\end{tabular}
+\end{table}
+
+Với chuỗi log có thể dài hàng chục nghìn sự kiện, việc rút ngắn độ dài chuỗi hiệu dụng là yếu tố quyết định tính khả thi của mô hình. Đây là động lực của việc biểu diễn log ở mức khái niệm như trình bày ở mục 2.5.
+
+\subsection{LogBERT và mô hình khái niệm}
+
+\subsubsection{BERT và LogBERT}
+
+BERT \cite{ref9} là bộ mã hóa Transformer hai chiều được pre-training bằng bài toán Masked Language Modeling (MLM): một phần token trong câu bị che và mô hình dự đoán lại token bị che dựa trên ngữ cảnh hai phía.
+
+LogBERT \cite{ref12} áp dụng kiến trúc BERT trên chuỗi log template thu được bằng Drain, xem mỗi log template là một token rời rạc. LogBERT được huấn luyện tự giám sát bằng hai nhiệm vụ: dự đoán log key bị che và thu gọn biểu diễn của chuỗi bình thường vào một siêu cầu. Chuỗi bị đánh giá là bất thường khi mô hình dự đoán sai nhiều log key bị che.
+
+LogBERT có hai hạn chế khi áp dụng cho bài toán của đồ án. Thứ nhất, mô hình được thiết kế cho bài toán phát hiện bất thường, không phải dự báo sự cố có giám sát. Thứ hai, mục tiêu che hai chiều không mô hình hóa tường minh hướng thời gian giữa các sự kiện, trong khi phân tích nguyên nhân cần quan hệ có hướng giữa sự kiện log và sự cố xảy ra sau đó.
+
+\subsubsection{Mô hình khái niệm}
+
+Mô hình khái niệm lớn (LCM) \cite{ref3} đề xuất mô hình hóa ở mức concept, tức đơn vị ngữ nghĩa cao hơn token thông thường, nhằm tăng hiệu quả tính toán và khả năng trừu tượng hóa. Tương tự, học đặc trưng nhân quả (CFL) \cite{ref7} cho rằng các quan sát vi mô có thể được gộp thành biến vĩ mô có ý nghĩa nhân quả ổn định hơn.
+
+Trong bài toán log, mỗi log template có thể xem là một biến vĩ mô: nó đại diện cho cả một lớp thông điệp cùng ngữ nghĩa, bỏ qua các trường biến không mang thông tin. Đồ án gọi mỗi log template là một \textbf{concept token}. Mô hình hóa trên chuỗi concept token mang lại hai lợi ích: giảm nhiễu từ vựng do trường biến gây ra và rút ngắn độ dài chuỗi xuống khoảng $\kappa$ lần so với chuỗi token văn bản, với $\kappa$ là số token trung bình của một thông điệp.
+
+\subsection{Học đa nhiệm}
+
+Học đa nhiệm \cite{ref6} huấn luyện đồng thời một mô hình cho nhiều nhiệm vụ liên quan thông qua việc chia sẻ phần biểu diễn chung. Các nhiệm vụ phụ đóng vai trò regularization, giúp biểu diễn chung tổng quát hơn, đặc biệt khi nhãn của nhiệm vụ chính thưa. Dạng phổ biến nhất là hard parameter sharing: các nhiệm vụ dùng chung bộ mã hóa và có đầu ra riêng, hàm mất mát tổng là tổng có trọng số:
+
+\begin{equation}
+    \mathcal{L}_{\text{total}} = \sum_{k} \lambda_k \mathcal{L}_k
+    \label{eq:multitask-loss}
+\end{equation}
+
+Trong đồ án, nhiệm vụ chính là phân loại sự cố, còn nhiệm vụ phụ là dự đoán concept token kế tiếp theo kiểu autoregressive. Nhiệm vụ phụ không cần nhãn sự cố, tận dụng toàn bộ chuỗi log để học quy luật chuyển trạng thái của thiết bị.
+
+\subsection{Kết luận chương}
+
+Chương 2 đã trình bày các kiến thức nền tảng của đồ án: cấu trúc log syslog và các bài toán phân tích log, thuật toán Drain và Drain3, phương pháp GBDT với LightGBM và TF-IDF, cơ chế self-attention nhân quả của Transformer, mô hình LogBERT cùng quan điểm mô hình khái niệm và học đa nhiệm. Chương 3 sẽ trình bày chi tiết quá trình phân tích và thiết kế hệ thống giám sát, dự báo sự cố.

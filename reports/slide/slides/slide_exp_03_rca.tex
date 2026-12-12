@@ -1,0 +1,64 @@
+% Slide 17 — RCA: từ trọng số tổng hợp đến xếp hạng nguyên nhân (1-1 Conf Slide 15 + ART v2)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 4 + Số trang 17
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.0bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont RCA: từ trọng số tổng hợp đến xếp hạng nguyên nhân};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}17}
+
+% Thẻ công thức trên cùng (x=20..433bp, y=154..197bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=154bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=154bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=181bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{7.2bp}{9bp}\selectfont
+  \textcolor{ptitNavy}{\textbf{ART v1:}}\; $\hat{w}(s,t)=\sum_{i\in I_{s,t}} w_i$
+  \quad\textcolor{ptitRed}{\textbf{ART v2:}}\; $\hat{w}(s,t)=\sum_{i\in I_{s,t}} \alpha_{s,i}$
+  \quad$\longrightarrow$\quad
+  \textbf{Tổng hợp:}\; $\hat{w}(t)=\frac{1}{N_t}\sum_{s=1}^{N_t}\hat{w}(s,t)$%
+};
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=161bp]current page.south west) {\color{ptitGray}\carlito\fontsize{6.0bp}{7bp}\selectfont $I_{s,t}$: các vị trí của token $t$ trong chuỗi $s$ \quad$\cdot$\quad $N_t$: số chuỗi chứa token $t$};
+
+% Hàng dưới: 2 biểu đồ + 1 thẻ tóm tắt (y=44..148bp)
+% Biểu đồ trái: ART ban đầu (x=20..158bp)
+\fill[white,rounded corners=3.5bp] ([xshift=20bp,yshift=44bp]current page.south west) rectangle ([xshift=158bp,yshift=148bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=44bp]current page.south west) rectangle ([xshift=158bp,yshift=148bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=134bp]current page.south west) rectangle ([xshift=158bp,yshift=148bp]current page.south west);
+\fill[ptitNavy] ([xshift=20bp,yshift=134bp]current page.south west) rectangle ([xshift=158bp,yshift=139bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=89bp,yshift=141bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v1};
+\node[anchor=center,inner sep=0] at ([xshift=89bp,yshift=89bp]current page.south west) {\includegraphics[height=84bp,trim=0 4 0 0,clip]{figures/exp_rca_v1.pdf}};
+
+% Biểu đồ giữa: ART v2 đề xuất (x=166..304bp)
+\fill[white,rounded corners=3.5bp] ([xshift=166bp,yshift=44bp]current page.south west) rectangle ([xshift=304bp,yshift=148bp]current page.south west);
+\draw[ptitRed,line width=0.6bp,rounded corners=3.5bp] ([xshift=166bp,yshift=44bp]current page.south west) rectangle ([xshift=304bp,yshift=148bp]current page.south west);
+\fill[ptitRed,rounded corners=3.5bp] ([xshift=166bp,yshift=134bp]current page.south west) rectangle ([xshift=304bp,yshift=148bp]current page.south west);
+\fill[ptitRed] ([xshift=166bp,yshift=134bp]current page.south west) rectangle ([xshift=304bp,yshift=139bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=235bp,yshift=141bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v2};
+\node[anchor=center,inner sep=0] at ([xshift=235bp,yshift=89bp]current page.south west) {\includegraphics[height=84bp]{figures/exp_rca_v2.png}};
+
+% Thẻ phải: Tóm tắt Spearman rho (x=312..433bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=312bp,yshift=44bp]current page.south west) rectangle ([xshift=433bp,yshift=148bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=312bp,yshift=44bp]current page.south west) rectangle ([xshift=433bp,yshift=148bp]current page.south west);
+
+\node[anchor=center,inner sep=0] at ([xshift=372.5bp,yshift=137bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v1};
+\node[anchor=center,inner sep=0] at ([xshift=372.5bp,yshift=124bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{13.5bp}{14bp}\selectfont $\rho = 0{,}52$};
+
+\draw[ptitBorder,line width=0.5bp] ([xshift=322bp,yshift=113bp]current page.south west) -- ([xshift=423bp,yshift=113bp]current page.south west);
+
+\node[anchor=center,inner sep=0] at ([xshift=372.5bp,yshift=102bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v2};
+\node[anchor=center,inner sep=0] at ([xshift=372.5bp,yshift=85bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{17.5bp}{18bp}\selectfont $\rho = 0{,}86$};
+
+\node[anchor=north,inner sep=0,align=center,text width=108bp] at ([xshift=372.5bp,yshift=71bp]current page.south west) {\color{ptitGray}\carlito\fontsize{5.8bp}{7.3bp}\selectfont Thứ hạng liên kết so với tỉ lệ sự cố thực nghiệm trên 400 token, chia 20 bin.\par};
+
+% Takeaway (y=30bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.9bp}{9bp}\selectfont Cùng quy trình tổng hợp 20 bin — trọng số nội dung $\alpha_{s,i}$ nâng Spearman \textcolor{ptitRed}{\textbf{$\rho$: 0,52 $\rightarrow$ 0,86}}};
+\end{tikzpicture}
+\end{frame}

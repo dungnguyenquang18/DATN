@@ -1,0 +1,37 @@
+% Slide 15 — Thiết lập đánh giá thực nghiệm (1-1 Conf Slide 13)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 4 + Số trang 15
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.0bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Thiết lập đánh giá thực nghiệm};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}15}
+
+% Phụ đề
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=197bp]current page.south west) {\color{ptitGray}\carlito\fontsize{7.4bp}{8.5bp}\selectfont 58 thiết bị Juniper $\cdot$ 40 ngày liên tục $\cdot$ hàng triệu dòng log mỗi giờ};
+
+% Hình timeline (y=124..190bp)
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=156bp]current page.south west) {\includegraphics[width=370bp]{figures/exp_timeline.pdf}};
+
+% Thẻ 3 ý bên dưới (y=45..117bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=45bp]current page.south west) rectangle ([xshift=433bp,yshift=117bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=45bp]current page.south west) rectangle ([xshift=433bp,yshift=117bp]current page.south west);
+
+\node[anchor=north west,inner sep=0,align=left,text width=395bp] at ([xshift=28bp,yshift=111bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.8bp}{9.2bp}\selectfont
+  \textcolor{ptitRed}{\textbf{•}} Không sử dụng bất kỳ dữ liệu tương lai nào để khớp mô hình — phản ánh đúng cách hệ thống vận hành thực tế.\\[3pt]
+  \textcolor{ptitRed}{\textbf{•}} Từ điển \textbf{8.120 concept token} chỉ khai phá trên tập huấn luyện rồi đóng băng cho tập kiểm định và kiểm thử, chống rò rỉ ngược qua từ điển.\\[3pt]
+  \textcolor{ptitRed}{\textbf{•}} Tập kiểm thử gồm \textbf{159.511 cửa sổ thiết bị} trong 10 ngày, trong đó \textbf{7.716 mẫu dương}, chiếm \textbf{4,84\%}; bổ sung \textbf{67 thiết bị} giai đoạn tháng 1–4/2026 để đo FPR ngoài mẫu.\par%
+};
+
+% Takeaway (y=30bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{8.2bp}{9bp}\selectfont Không rò rỉ theo thời gian và \textcolor{ptitRed}{\textbf{không rò rỉ qua từ điển}}};
+\end{tikzpicture}
+\end{frame}

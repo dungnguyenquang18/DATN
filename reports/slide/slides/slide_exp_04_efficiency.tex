@@ -1,0 +1,73 @@
+% Slide 18 — Hiệu quả: chi phí tính toán (1-1 Conf Slide 17)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 4 + Số trang 18
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.0bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Hiệu quả: chi phí tính toán};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}18}
+
+% Banner nhấn mạnh trên cùng (x=20..433bp, y=144..197bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=144bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+\draw[ptitRed,line width=0.7bp,rounded corners=3.5bp] ([xshift=20bp,yshift=144bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
+
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=183bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{8.2bp}{9.5bp}\selectfont
+  $L \gtrsim 30.000\text{ concept token} \;\longrightarrow\; L_{\text{thô}} = \kappa L,\;\; \kappa \approx 23 \;\longrightarrow\; \mathcal{O}(n^2),\;\text{ chi phí}\times\kappa^2$%
+};
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=159bp]current page.south west) {%
+  \color{ptitRed}\carlito\bfseries\fontsize{12.5bp}{14bp}\selectfont $\kappa^2 \approx 529\times$ \fontsize{10.0bp}{12bp}\selectfont chi phí self-attention nhiều hơn trên log thô%
+};
+
+% Hàng dưới: 2 cột (y=46..137bp)
+% Cột trái: Bảng độ phức tạp (x=20..226bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=46bp]current page.south west) rectangle ([xshift=226bp,yshift=137bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=46bp]current page.south west) rectangle ([xshift=226bp,yshift=137bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=129bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont Độ phức tạp theo kiến trúc};
+
+% Header bảng
+\fill[ptitNavy] ([xshift=26bp,yshift=109bp]current page.south west) rectangle ([xshift=220bp,yshift=120bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=30bp,yshift=114.5bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7.5bp}\selectfont Kiến trúc};
+\node[anchor=center,inner sep=0] at ([xshift=146bp,yshift=114.5bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7.5bp}\selectfont / lớp};
+\node[anchor=center,inner sep=0] at ([xshift=196bp,yshift=114.5bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7.5bp}\selectfont Tuần tự};
+
+\node[anchor=west,inner sep=0] at ([xshift=30bp,yshift=100bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{6.6bp}{7.5bp}\selectfont Transformer};
+\node[anchor=center,inner sep=0] at ([xshift=146bp,yshift=100bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{6.6bp}{7.5bp}\selectfont $O(n^2)$};
+\node[anchor=center,inner sep=0] at ([xshift=196bp,yshift=100bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{6.6bp}{7.5bp}\selectfont $O(1)$};
+
+\node[anchor=west,inner sep=0] at ([xshift=30bp,yshift=86bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont Sparse Transf.};
+\node[anchor=center,inner sep=0] at ([xshift=146bp,yshift=86bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont $O(n\sqrt{n})$};
+\node[anchor=center,inner sep=0] at ([xshift=196bp,yshift=86bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont $O(1)$};
+
+\node[anchor=west,inner sep=0] at ([xshift=30bp,yshift=72bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont Reformer};
+\node[anchor=center,inner sep=0] at ([xshift=146bp,yshift=72bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont $O(n\log n)$};
+\node[anchor=center,inner sep=0] at ([xshift=196bp,yshift=72bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont $O(\log n)$};
+
+\node[anchor=west,inner sep=0] at ([xshift=30bp,yshift=58bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont Linformer};
+\node[anchor=center,inner sep=0] at ([xshift=146bp,yshift=58bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont $O(n)$};
+\node[anchor=center,inner sep=0] at ([xshift=196bp,yshift=58bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.6bp}{7.5bp}\selectfont $O(1)$};
+
+% Cột phải: Nhận xét (x=234..433bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=234bp,yshift=46bp]current page.south west) rectangle ([xshift=433bp,yshift=137bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=234bp,yshift=46bp]current page.south west) rectangle ([xshift=433bp,yshift=137bp]current page.south west);
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=234bp,yshift=123bp]current page.south west) rectangle ([xshift=433bp,yshift=137bp]current page.south west);
+\fill[ptitNavy] ([xshift=234bp,yshift=123bp]current page.south west) rectangle ([xshift=433bp,yshift=128bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=242bp,yshift=130bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont Vì sao biến thể tăng tốc chưa đủ?};
+
+\node[anchor=north west,inner sep=0,align=left,text width=183bp] at ([xshift=242bp,yshift=115bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{6.8bp}{9.2bp}\selectfont
+  \textcolor{ptitRed}{\textbf{•}} Các biến thể hiệu quả chỉ làm giảm số mũ theo $n$, nhưng luồng log thô \textbf{vẫn dài hơn 23$\times$}.\\[5pt]
+  \textcolor{ptitRed}{\textbf{•}} Không phương pháp nào khôi phục được \textbf{tính giải thích}: một vị trí sub-word không phải là một sự kiện hệ thống.\par%
+};
+
+% Takeaway (y=30bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{8.1bp}{9bp}\selectfont Nhờ trừu tượng hóa, \textcolor{ptitRed}{\textbf{ART không bao giờ phải chạy khối tính toán đó}}};
+\end{tikzpicture}
+\end{frame}

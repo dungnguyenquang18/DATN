@@ -1,0 +1,14 @@
+Subtitle 2
+NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET
+
+Footer Placeholder 4
+ĐỒ ÁN TỐT NGHIỆP 
+Hà Nội, 2026
+
+TextBox 3
+Giảng viên hướng dẫn: TS. Nguyễn Kiều Linh
+Nhóm sinh viên thực hiện
+Nguyễn Quang Dũng – B22DCCN133
+Hoàng Cao Nguyên – B22DCCN589
+Bùi Công Bắc – B22DCCN073
+Khoa Công nghệ Thông tin 1 – Chuyên ngành Công nghệ phần mềm – Khóa D22

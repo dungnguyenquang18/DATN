@@ -1,0 +1,155 @@
+\section{GIỚI THIỆU BÀI TOÁN}
+\label{sec:chuong1}
+
+\subsection{Giới thiệu bài toán}
+
+Trung tâm điều hành mạng (NOC) của các nhà cung cấp dịch vụ viễn thông chịu trách nhiệm duy trì hạ tầng IP/MPLS lõi, nền tảng cho truy nhập băng rộng, truyền dẫn di động, phân phối nội dung và kết nối doanh nghiệp. Một sự cố trên thiết bị lõi có thể kích hoạt quá trình hội tụ lại định tuyến, chuyển mạch bảo vệ và tái tối ưu lưu lượng, từ đó làm suy giảm chất lượng của nhiều dịch vụ phụ thuộc \cite{ref_core}. Vì vậy, phát hiện sớm sự cố có ý nghĩa vận hành then chốt: kỹ sư có thể ưu tiên kiểm tra, điều hướng lưu lượng, áp dụng biện pháp giảm thiểu hoặc chuyển cho hãng hỗ trợ trước khi khách hàng nhận thấy suy giảm dịch vụ.
+
+Bên cạnh cảnh báo, kỹ sư vận hành còn cần bằng chứng liên kết cảnh báo với những sự kiện log hoặc trạng thái thiết bị cụ thể. Có bằng chứng này, việc can thiệp được thu hẹp vào các cơ chế lỗi khả dĩ nhất thay vì xử lý các triệu chứng phát sinh phía sau.
+
+Bài toán của đồ án được phát biểu như sau. Cứ mỗi 5 phút, hệ thống gom chuỗi log trong 15 phút gần nhất của từng thiết bị và thực hiện đồng thời hai nhiệm vụ:
+
+\begin{itemize}
+    \item \textbf{Dự báo sớm:} ước lượng xác suất thiết bị gặp sự cố trong khoảng 5--20 phút tiếp theo, tức nhãn nhị phân $Y \in \{0, 1\}$.
+    \item \textbf{Định vị nguyên nhân (RCA):} khi phát cảnh báo, xếp hạng các log template trong cửa sổ theo mức độ đóng góp vào quyết định cảnh báo, giúp kỹ sư biết cần ưu tiên đọc những dòng log nào thay vì rà soát thủ công hàng chục nghìn dòng.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_1_1.png}
+\caption{Quy trình xử lý dự báo sớm sự cố và định vị nguyên nhân cho kỹ sư NOC}
+\label{fig:quy-trinh-du-bao}
+\end{figure}
+
+Bài toán trở nên thách thức trong môi trường NOC thực tế vì ba lý do. Thứ nhất, luồng log có khối lượng rất lớn, nhiều nhiễu và mang tính không dừng: lưu lượng đạt hàng triệu thông điệp mỗi giờ, đồng thời mẫu thông điệp thay đổi theo các đợt cập nhật firmware, thay đổi cấu hình và những dạng lỗi mới phát sinh. Thứ hai, nhãn sự cố tương đối thưa, gây mất cân bằng lớp nghiêm trọng. Thứ ba, kết quả phải có khả năng diễn giải để kỹ sư hành động ngay. Một giải pháp thực tế vì thế phải đồng thời đạt hiệu năng dự báo tốt, bền vững trước hiện tượng drift của mẫu log và đưa ra bằng chứng diễn giải được trong thời gian thực.
+
+\subsection{Ý nghĩa thực tiễn}
+
+Về mặt vận hành, hệ thống dự báo sớm giúp chuyển đổi quy trình làm việc của NOC từ phản ứng sau sự cố sang chủ động phòng ngừa. Cảnh báo trước 5--20 phút cho phép kỹ sư kiểm tra thiết bị, chuẩn bị phương án điều hướng lưu lượng hoặc liên hệ hãng trước khi sự cố lan rộng. Điều này đặc biệt quan trọng với thiết bị lõi, nơi một sự cố dây chuyền có thể ảnh hưởng tới hàng triệu khách hàng.
+
+Về mặt hiệu quả công việc, phần gợi ý nguyên nhân thu hẹp phạm vi tra cứu từ toàn bộ cửa sổ log xuống một số ít mẫu log có điểm liên đới cao nhất, góp phần rút ngắn thời gian trung bình để xác định sự cố (MTTI). Với đội ngũ NOC gồm 21 kỹ sư như tại đơn vị triển khai, khối lượng cảnh báo phải nằm trong khả năng xử lý, vì vậy tỉ lệ cảnh báo sai là một tiêu chí thiết kế quan trọng ngang với độ chính xác.
+
+Về mặt kỹ thuật, việc biểu diễn log ở mức concept token thay vì mức token văn bản giúp giảm mạnh chi phí tính toán, làm cho mô hình học sâu trên chuỗi log dài trở nên khả thi ở quy mô nhà mạng.
+
+\subsection{Một số nghiên cứu liên quan}
+
+\textbf{Quản lý lỗi truyền thống.} Bài toán tương quan cảnh báo và xác định lỗi trong mạng truyền thông đã được nghiên cứu từ lâu \cite{ref5}, chủ yếu dựa trên luật và mô hình phụ thuộc giữa các phần tử mạng. Các phương pháp này phụ thuộc nhiều vào tri thức chuyên gia và khó thích nghi khi cấu hình mạng thay đổi.
+
+\textbf{Học máy trên dữ liệu bảng.} Trong các hệ thống vận hành, Gradient Boosted Decision Trees (GBDT) vẫn là lựa chọn mạnh cho dữ liệu giám sát không đồng nhất \cite{ref15}. Các nghiên cứu đối sánh cho thấy trên dữ liệu bảng, các mô hình dựa trên cây thường cạnh tranh hoặc vượt trội so với các mô hình học sâu \cite{ref11,ref15}. Hướng tiếp cận có giám sát cũng đã được áp dụng cho dự báo lỗi mạng trong các bối cảnh như mạng 5G \cite{ref4}. Tuy nhiên, các pipeline này thường dựa trên đặc trưng từ vựng thưa từ log thô, dễ bị ảnh hưởng khi mẫu log thay đổi và khó diễn giải về mặt ngữ nghĩa.
+
+\textbf{Mô hình học sâu trên log.} DeepLog \cite{ref25} sử dụng mạng LSTM để học chuỗi sự kiện log bình thường, còn LogBERT \cite{ref12} áp dụng kiến trúc BERT \cite{ref9} trên chuỗi log template thu được từ Drain \cite{ref13}. Các mô hình này nắm bắt cấu trúc tuần tự tốt hơn nhưng được thiết kế cho bài toán phát hiện bất thường không giám sát, không phải dự báo sự cố có giám sát trong tầm ngắn và hỗ trợ còn hạn chế cho việc giải thích nguyên nhân.
+
+\subsection{Dữ liệu bài toán}
+
+\subsubsection{Nguồn dữ liệu}
+
+Dữ liệu được thu thập từ hạ tầng mạng lõi của FPT Telecom, gồm syslog của 1.213 thiết bị định tuyến và chuyển mạch Juniper trong 40 ngày liên tục từ 21/11/2025 đến 30/12/2025, với khối lượng cỡ hàng triệu thông điệp mỗi giờ. Đi kèm là nhãn sự cố được ghi nhận trong quá trình vận hành, gồm năm dạng lỗi: lỗi line card, lỗi log, trap link down, suy giảm lưu lượng traffic down và lỗi thuê bao.
+
+Log được tập trung trên MongoDB và đi qua luồng làm sạch sẵn có của đơn vị, gồm chuẩn hóa thời gian, khử trùng lặp và masking các trường có độ biến thiên cao như địa chỉ IP, MAC và mã tiến trình. Đồ án sử dụng đầu ra của luồng này, không triển khai lại. Luồng làm sạch không gộp các log lặp liên tiếp nhằm bảo toàn khối lượng log trong cửa sổ, vốn là một tín hiệu quan trọng trước sự cố như đã phân tích ở mục 1.4.4.
+
+Trong 1.213 thiết bị, chỉ có 58 thiết bị phát sinh ít nhất một sự cố có nhãn trong 40 ngày thu thập. Nếu đưa toàn bộ thiết bị vào huấn luyện, tỉ lệ mẫu dương giảm xuống dưới 0,4\%, khiến bài toán học có giám sát gần như không khả thi. Vì vậy, việc huấn luyện và đánh giá được giới hạn trên 58 thiết bị này, đưa tỉ lệ mẫu dương lên 6,73\%. Lựa chọn này phù hợp với thống kê vận hành: từ tháng 1 tới tháng 4/2026 chỉ có 67 thiết bị phát sinh sự cố, trung bình 27 thiết bị mỗi tháng. Sự cố trên các thiết bị còn lại hiếm một cách ổn định, nên nhu cầu dự báo cho nhóm này thấp. Trong vận hành, danh sách thiết bị có nguy cơ được cập nhật hằng ngày khi có sự cố mới.
+
+\subsubsection{Biểu diễn log bằng mã khái niệm}
+
+Mỗi thông điệp log được ánh xạ về một log template bằng Drain3 như trình bày tại mục 2.2 và mỗi template đóng vai trò một concept token. Để tránh data leakage, từ điển mẫu log chỉ được khai phá trên tập huấn luyện, sau đó giữ cố định cho tập kiểm định, tập kiểm thử và giai đoạn vận hành. Từ điển cuối cùng gồm \textbf{8.120 concept token}. Các thông điệp trong tương lai không khớp mẫu nào được gán token chưa biết \texttt{[UNK]}. Tỉ lệ \texttt{[UNK]} theo thời gian vì thế là một chỉ báo trực tiếp về mức độ drift của log, được hệ thống theo dõi trong phần giám sát chất lượng dữ liệu tại Chương 3. Ví dụ một thông điệp trước và sau tiền xử lý được trình bày ở Phụ lục B.
+
+\subsubsection{Cửa sổ quan sát và gán nhãn}
+
+Log được gom thành chuỗi concept token tuần tự theo từng thiết bị trong các cửa sổ thời gian 15 phút. Với mỗi cửa sổ kết thúc tại thời điểm $\tau$, nhãn được gán như sau:
+
+\begin{equation}
+    y = 1 \iff \text{thiết bị có sự cố trong khoảng } (\tau + 5, \tau + 20] \text{ phút}
+    \label{eq:nhan-su-co}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_1_2.png}
+\caption{Cửa sổ quan sát 15 phút và tầm dự báo 5--20 phút}
+\label{fig:hinh-1-2}
+\end{figure}
+
+Khi huấn luyện, các cửa sổ không chồng lấn được ghép nhãn. Khi vận hành, cứ mỗi 5 phút, cửa sổ 15 phút mới nhất của mỗi thiết bị được đưa vào suy luận.
+
+\subsubsection{Đặc điểm dữ liệu}
+
+Bảng~\ref{tab:tbl-1-phan-bo-nhan-su-co} trình bày phân bố nhãn trên 58 thiết bị. Mẫu dương chiếm 6,73\%, trong đó lỗi line card chiếm phần lớn.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Phân bố nhãn sự cố}
+\label{tab:tbl-1-phan-bo-nhan-su-co}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.62cm}|>{\raggedright\arraybackslash}p{3.66cm}|>{\raggedright\arraybackslash}p{2.33cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{3.13cm}|}
+\hline
+\textbf{Nhãn} & \textbf{Loại sự cố} & \textbf{Số mẫu} & \textbf{Tỉ lệ (\%)} & \textbf{Số thiết bị} \\ \hline
+0 & Không sự cố & 550.311 & 93,27 & 58 \\ \hline
+1 & Tất cả sự cố & 39.727 & 6,73 & -- \\ \hline
+ & Line card down & -- & 5,15 & 22 \\ \hline
+ & Traffic down & -- & 1,36 & 9 \\ \hline
+ & Trap link down & -- & 0,20 & 31 \\ \hline
+ & Log error & -- & 0,02 & 22 \\ \hline
+\end{tabular}
+\end{table}
+
+Bảng~\ref{tab:tbl-2-phan-bo-do-dai-chuoi-va-ti-le-mau-duong} trình bày phân bố độ dài chuỗi theo số concept token trong mỗi cửa sổ cùng tỉ lệ mẫu dương tương ứng.
+
+{
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.63cm}|>{\raggedright\arraybackslash}p{2.86cm}|>{\raggedright\arraybackslash}p{3.45cm}|>{\raggedright\arraybackslash}p{3.98cm}|}
+\caption{Phân bố độ dài chuỗi và tỉ lệ mẫu dương} \label{tab:tbl-2-phan-bo-do-dai-chuoi-va-ti-le-mau-duong} \\
+\hline
+\textbf{Khoảng độ dài} & \textbf{Số cửa sổ} & \textbf{Tần suất (\%)} & \textbf{Tỉ lệ dương (\%)} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Khoảng độ dài} & \textbf{Số cửa sổ} & \textbf{Tần suất (\%)} & \textbf{Tỉ lệ dương (\%)} \\ \hline
+\endhead
+\hline
+\multicolumn{4}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
+0--999 & 563.368 & 95,44 & 5,27 \\ \hline
+1.000--1.999 & 12.566 & 2,13 & 4,98 \\ \hline
+2.000--2.999 & 4.507 & 0,76 & 5,24 \\ \hline
+3.000--3.999 & 270 & 0,05 & 74,44 \\ \hline
+4.000--4.999 & 9.427 & 1,60 & 94,53 \\ \hline
+5.000--9.999 & 89 & 0,02 & 21,35 \\ \hline
+10.000--19.999 & 38 & 0,01 & 18,42 \\ \hline
+20.000--29.999 & 33 & 0,01 & 45,45 \\ \hline
+$\geq$ 30.000 & 13 & 0,00 & 0,00 \\ \hline
+\end{longtable}
+}
+
+Từ hai bảng trên rút ra ba đặc điểm ảnh hưởng trực tiếp tới thiết kế mô hình:
+
+\begin{itemize}
+    \item \textbf{Mất cân bằng nhãn:} tỉ lệ mẫu dương chỉ 6,73\%, nên cần các độ đo phù hợp như F1, AUC-ROC và FPR thay vì độ chính xác tổng thể accuracy.
+    \item \textbf{Bùng nổ log trước sự cố:} 95,44\% cửa sổ có dưới 1.000 log với tỉ lệ dương khoảng 5\%. Ngược lại, ở dải 3.000--5.000 log, tỉ lệ dương lên tới 74,44\%--94,53\%. Khối lượng log trong cửa sổ là tín hiệu nghiệp vụ then chốt mà mô hình cần bảo toàn.
+    \item \textbf{Độ dài chuỗi biến thiên lớn:} độ dài trải từ vài token tới hơn 30.000 token. Kiến trúc mô hình phải xử lý được chuỗi có độ dài thay đổi mà không lãng phí chi phí tính toán vào phần padding.
+\end{itemize}
+
+\subsection{Phạm vi nghiên cứu}
+
+Đồ án giới hạn phạm vi nghiên cứu như sau:
+
+\begin{itemize}
+    \item \textbf{Đối tượng:} thiết bị định tuyến và chuyển mạch Juniper trong hạ tầng mạng lõi của FPT Telecom. Mô hình được huấn luyện và đánh giá trên 58 thiết bị từng phát sinh sự cố trong 40 ngày thu thập, từ 21/11 đến 30/12/2025, thuộc tổng số 1.213 thiết bị.
+    \item \textbf{Dữ liệu:} syslog của thiết bị lưu trên Elasticsearch, với nhãn sự cố gồm bốn dạng lỗi chính là line card down, log error, trap link down và traffic down.
+    \item \textbf{Bài toán:} dự báo nhị phân sự cố trong tầm 5--20 phút từ cửa sổ log 15 phút, cập nhật mỗi 5 phút, đồng thời xếp hạng các mẫu log nghi vấn cho từng cảnh báo.
+    \item \textbf{Luồng dữ liệu:} quy trình thu thập và xử lý dữ liệu được kế thừa từ hạ tầng dữ liệu hiện có của đơn vị. Đồ án mô tả luồng này để làm rõ đầu vào của mô hình và hệ thống, không triển khai lại.
+    \item \textbf{Hệ thống:} ứng dụng web kèm API nội bộ phục vụ kỹ sư NOC, gồm hiển thị cảnh báo, gợi ý nguyên nhân và giám sát chất lượng dữ liệu theo chu kỳ 5 phút.
+\end{itemize}
+
+Các chỉ số liên đới do mô hình đưa ra phản ánh mối liên hệ học được trên phân phối dữ liệu quan sát, chưa phải hiệu ứng nhân quả đã được xác định. Việc kiểm chứng nhân quả bằng can thiệp nằm ngoài phạm vi đồ án.
+
+\subsection{Đóng góp của đồ án}
+
+Đồ án có các đóng góp chính sau:
+
+\begin{itemize}
+    \item \textbf{Kiến trúc mô hình đề xuất ART v2:} thay thế cặp upsampling và lớp tổng hợp tuyến tính của ART bằng cơ chế gộp chú ý \texttt{AttentionPooling} trên trạng thái ẩn, xử lý trực tiếp chuỗi có độ dài thay đổi.
+    \item \textbf{Cơ chế tính điểm Treatment Effect trực tiếp từ trọng số chú ý:} thay trọng số tĩnh $w_i$ bằng tổng trọng số phụ thuộc nội dung $\widehat{\text{ATE}}(s, t) = \sum_{i \in \mathcal{I}_{s, t}} \alpha_{s, i}$ thu trực tiếp từ lớp gộp chú ý ngay trong cùng một lần suy luận, giữ nguyên quy trình tổng hợp $\widehat{\text{ATE}}(t)$ và đánh giá 20 nhóm của \cite{ref1}. Kết quả cho thấy hệ số tương quan hạng Spearman $\rho$ tăng từ 0,52 lên 0,86, trong khi hiệu năng dự báo giữ ở mức tương đương với AUC-ROC đạt 0,96 và F1 đạt 0,79.
+    \item \textbf{Hệ thống ứng dụng:} phân tích, thiết kế và xây dựng hệ thống web kèm API, mỗi 5 phút cập nhật các thiết bị có nguy cơ sự cố, gợi ý nguyên nhân và chỉ số chất lượng dữ liệu.
+\end{itemize}

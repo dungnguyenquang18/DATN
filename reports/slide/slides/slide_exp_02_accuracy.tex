@@ -1,0 +1,69 @@
+% Slide 16 — Độ chính xác dự báo & đánh giá vận hành NOC (1-1 Conf Slide 14 + ART v2)
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
+
+% Header PTIT + Tiêu đề + Phần 4 + Số trang 16
+\facultyheadercompact
+\puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
+\puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
+\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.0bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Độ chính xác dự báo \& đánh giá vận hành NOC};
+\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
+\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}16}
+
+% Bảng so sánh ở giữa-trên (x=50..403bp, y=126..196bp)
+\fill[white,rounded corners=3bp] ([xshift=50bp,yshift=126bp]current page.south west) rectangle ([xshift=403bp,yshift=196bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3bp] ([xshift=50bp,yshift=126bp]current page.south west) rectangle ([xshift=403bp,yshift=196bp]current page.south west);
+
+% Header bảng
+\fill[ptitNavy,rounded corners=3bp] ([xshift=50bp,yshift=180bp]current page.south west) rectangle ([xshift=403bp,yshift=196bp]current page.south west);
+\fill[ptitNavy] ([xshift=50bp,yshift=180bp]current page.south west) rectangle ([xshift=403bp,yshift=185bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=60bp,yshift=188bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont Mô hình};
+\node[anchor=center,inner sep=0] at ([xshift=210bp,yshift=188bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont AUC-ROC};
+\node[anchor=center,inner sep=0] at ([xshift=266bp,yshift=188bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont Precision};
+\node[anchor=center,inner sep=0] at ([xshift=322bp,yshift=188bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont Recall};
+\node[anchor=center,inner sep=0] at ([xshift=376bp,yshift=188bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.4bp}{8.5bp}\selectfont F1};
+
+% Dòng 1: LightGBM
+\node[anchor=west,inner sep=0] at ([xshift=60bp,yshift=171bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont LightGBM};
+\node[anchor=center,inner sep=0] at ([xshift=210bp,yshift=171bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,96};
+\node[anchor=center,inner sep=0] at ([xshift=266bp,yshift=171bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,91};
+\node[anchor=center,inner sep=0] at ([xshift=322bp,yshift=171bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,67};
+\node[anchor=center,inner sep=0] at ([xshift=376bp,yshift=171bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,77};
+\draw[ptitBorder,line width=0.4bp] ([xshift=56bp,yshift=162bp]current page.south west) -- ([xshift=397bp,yshift=162bp]current page.south west);
+
+% Dòng 2: ART ban đầu
+\node[anchor=west,inner sep=0] at ([xshift=60bp,yshift=153bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont ART v1};
+\node[anchor=center,inner sep=0] at ([xshift=210bp,yshift=153bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,96};
+\node[anchor=center,inner sep=0] at ([xshift=266bp,yshift=153bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,93};
+\node[anchor=center,inner sep=0] at ([xshift=322bp,yshift=153bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,68};
+\node[anchor=center,inner sep=0] at ([xshift=376bp,yshift=153bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.2bp}{8.5bp}\selectfont 0,78};
+
+% Dòng 3: ART v2 đề xuất (highlight đỏ nhạt)
+\fill[ptitRed!8] ([xshift=51bp,yshift=127bp]current page.south west) rectangle ([xshift=402bp,yshift=144bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=60bp,yshift=135.5bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.3bp}{8.5bp}\selectfont ART v2};
+\node[anchor=center,inner sep=0] at ([xshift=210bp,yshift=135.5bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.3bp}{8.5bp}\selectfont 0,96};
+\node[anchor=center,inner sep=0] at ([xshift=266bp,yshift=135.5bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.3bp}{8.5bp}\selectfont 0,92};
+\node[anchor=center,inner sep=0] at ([xshift=322bp,yshift=135.5bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.3bp}{8.5bp}\selectfont 0,69};
+\node[anchor=center,inner sep=0] at ([xshift=376bp,yshift=135.5bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.3bp}{8.5bp}\selectfont 0,79};
+
+% 2 thẻ số liệu vận hành NOC (y=46..118bp)
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=46bp]current page.south west) rectangle ([xshift=222bp,yshift=118bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=46bp]current page.south west) rectangle ([xshift=222bp,yshift=118bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=121bp,yshift=108bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{7.6bp}{8.5bp}\selectfont Trên tập kiểm thử 10 ngày};
+\node[anchor=center,inner sep=0] at ([xshift=121bp,yshift=89bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{17bp}{18bp}\selectfont 42 / ngày};
+\node[anchor=north,inner sep=0,align=center,text width=184bp] at ([xshift=121bp,yshift=73bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.2bp}{8.0bp}\selectfont 421 cảnh báo sai trong 10 ngày, tương đương $\approx$ 2 cảnh báo/kỹ sư/ngày trên đội NOC 21 người; FPR đạt 0,28\%.\par};
+
+\fill[ptitCard,rounded corners=3.5bp] ([xshift=231bp,yshift=46bp]current page.south west) rectangle ([xshift=433bp,yshift=118bp]current page.south west);
+\draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=231bp,yshift=46bp]current page.south west) rectangle ([xshift=433bp,yshift=118bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=332bp,yshift=108bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{7.6bp}{8.5bp}\selectfont Trên thiết bị chưa từng huấn luyện};
+\node[anchor=center,inner sep=0] at ([xshift=332bp,yshift=89bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{17bp}{18bp}\selectfont 0,26\%};
+\node[anchor=north,inner sep=0,align=center,text width=184bp] at ([xshift=332bp,yshift=73bp]current page.south west) {\color{ptitText}\carlito\fontsize{6.2bp}{8.0bp}\selectfont FPR trên 67 thiết bị phát sinh sự cố giai đoạn tháng 1–4/2026, hoàn toàn ngoài tập huấn luyện.\par};
+
+% Takeaway (y=30bp)
+\fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{8.0bp}{9bp}\selectfont Độ chính xác ngang hàng/nhỉnh hơn baseline, \textcolor{ptitRed}{\textbf{nằm trong năng lực xử lý của đội NOC}}};
+\end{tikzpicture}
+\end{frame}

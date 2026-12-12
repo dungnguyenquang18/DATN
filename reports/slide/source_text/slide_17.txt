@@ -1,0 +1,74 @@
+Slide Title
+Kết quả dự báo sự cố & đánh giá vận hành NOC
+
+Section Tag
+Chương 5
+
+Slide Number Placeholder 19
+17
+
+Bảng 5.3
+Mô hình	AUC-ROC	Precision	Recall	F1
+LightGBM baseline	0,96	0,91	0,67	0,77
+ART ban đầu	0,96	0,93	0,68	0,78
+ART v2 đề xuất	0,96	0,92	0,69	0,79
+
+Caption
+Bảng 5.3 – Kết quả dự báo sự cố trên tập kiểm thử
+
+Stat Number
+0,28%
+
+Stat Label
+FPR tập kiểm thử (421 / 151.795)
+
+Stat Number
+0,26%
+
+Stat Label
+FPR ngoài mẫu · 67 thiết bị, T1–4/2026
+
+Stat Number
+~42
+
+Stat Label
+cảnh báo sai mỗi ngày (~1,75/giờ)
+
+Matrix Header
+Dự báo sự cố
+
+Matrix Header
+Dự báo không
+
+Matrix Row Label
+Thực tế
+sự cố
+
+Matrix Row Label
+Thực tế
+không sự cố
+
+Matrix Cell
+TP
+5.248
+
+Matrix Cell
+FN
+2.468
+
+Matrix Cell
+FP
+421
+
+Matrix Cell
+TN
+151.374
+
+Caption
+Bảng 5.4 – Ma trận nhầm lẫn của ART v2 trên tập kiểm thử
+
+Test Note
+159.511 cửa sổ kiểm thử · 7.716 mẫu dương (4,84%)
+
+Takeaway
+ART v2: F1 0,79, AUC-ROC 0,96 · cảnh báo sai trong năng lực đội NOC 21 kỹ sư

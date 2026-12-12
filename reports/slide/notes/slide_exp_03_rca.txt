@@ -1,0 +1,1 @@
+Slide này so sánh chất lượng xếp hạng nguyên nhân gốc trên 400 concept token, chia thành 20 bin theo tỉ lệ sự cố thực nghiệm. Cả hai kiến trúc dùng chung công thức trung bình theo số chuỗi N_t; chỉ khác cách tính điểm mẫu: trọng số tĩnh w_i ở ART ban đầu đạt Spearman rho 0,52, còn trọng số phụ thuộc nội dung alpha ở ART v2 tăng lên 0,86. (~45 giây)

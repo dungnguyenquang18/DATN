@@ -1,0 +1,207 @@
+\documentclass[14pt]{extarticle}
+
+% --- HỖ TRỢ TIẾNG VIỆT ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+
+% --- CĂN LỀ & ĐỊNH DẠNG ---
+\usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2cm,headheight=16pt,headsep=10pt,footskip=24pt]{geometry}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\linespread{1.3}
+
+% --- HEADER & FOOTER ---
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textit{Đồ án tốt nghiệp}}
+\fancyfoot[L]{\footnotesize\textit{Bùi Công Bắc -- Nguyễn Quang Dũng -- Hoàng Cao Nguyên}}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% --- VẼ HÌNH, ĐỒ HỌA ---
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{float}
+
+% --- KÝ HIỆU & TOÁN HỌC ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\newtheorem{definition}{Định nghĩa}
+
+% --- BẢNG BIỂU (KHUNG LƯỚI ĐẦY ĐỦ) ---
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{makecell}
+\usepackage{changepage}
+\renewcommand{\arraystretch}{1.25}
+
+% --- TRANG TRÍ & TIỆN ÍCH ---
+\usepackage{dashrule}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt}
+\usepackage{seqsplit}
+\usepackage{xurl}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% --- ĐÁNH SỐ THEO CHƯƠNG ---
+\numberwithin{figure}{section}
+\numberwithin{table}{section}
+\numberwithin{equation}{section}
+\setcounter{tocdepth}{2}
+
+% --- NHÃN TIẾNG VIỆT ---
+\addto\captionsvietnamese{%
+    \renewcommand{\figurename}{Hình}%
+    \renewcommand{\tablename}{Bảng}%
+    \renewcommand{\listfigurename}{Danh mục hình ảnh}%
+    \renewcommand{\listtablename}{Danh mục bảng biểu}%
+    \renewcommand{\contentsname}{Mục lục}%
+}
+
+% --- TIÊU ĐỀ CHƯƠNG / MỤC ---
+\usepackage{titlesec}
+\newcommand{\sectionbreak}{\clearpage}
+\titleformat{\section}[block]{\Large\bfseries}{\MakeUppercase{CHƯƠNG \thesection.}\ }{0pt}{\MakeUppercase}
+\titleformat{name=\section,numberless}[block]{\Large\bfseries\centering}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{0pt}{14pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{3pt}
+
+% --- MÃ NGUỒN ---
+\usepackage{listings}
+\lstset{
+    backgroundcolor=\color{gray!10},
+    basicstyle=\ttfamily\small,
+    frame=single,
+    breaklines=true,
+    captionpos=b,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{orange},
+    columns=fullflexible,
+    keepspaces=true
+}
+
+% --- TÀI LIỆU THAM KHẢO ---
+\usepackage[style=american]{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\DeclareLanguageMapping{vietnamese}{english}
+\addbibresource{references.bib}
+
+% --- MACRO GHI CHÚ CẦN BỔ SUNG ---
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% --- LIÊN KẾT (NẠP CUỐI PREAMBLE) ---
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
+        \draw[blue!70!black,line width=4pt]
+        ([xshift=1cm,yshift=1.5cm]current page.south west) coordinate (A)
+        -- ([xshift=-1cm,yshift=1.5cm]current page.south east) coordinate (B)
+        -- ([xshift=-1cm,yshift=-1.5cm]current page.north east) coordinate (C)
+        -- ([xshift=1cm,yshift=-1.5cm]current page.north west) coordinate (D)
+        -- cycle;
+
+        % Viền gấp khúc trong
+        \draw ([yshift=0.5cm,xshift=-0.5cm]C)-- ([yshift=0.5cm,xshift=0.5cm]D)--
+        ([yshift=-0.5cm,xshift=0.5cm]D) --([yshift=-0.5cm,xshift=-0.5cm]D)
+        --([yshift=0.5cm,xshift=-0.5cm]A)--([yshift=0.5cm,xshift=0.5cm]A)
+        --([yshift=-0.5cm,xshift=0.5cm]A)-- ([yshift=-0.5cm,xshift=-0.5cm]B)
+        --([yshift=0.5cm,xshift=-0.5cm]B)--([yshift=0.5cm,xshift=0.5cm]B)
+        --([yshift=-0.5cm,xshift=0.5cm]C)--([yshift=-0.5cm,xshift=-0.5cm]C)
+        --([yshift=0.5cm,xshift=-0.5cm]C);
+
+        \draw ([yshift=-0.3cm,xshift=0.3cm]C)-- ([yshift=-0.3cm,xshift=-0.3cm]D)--
+        ([yshift=0.3cm,xshift=-0.3cm]D) --([yshift=0.3cm,xshift=0.3cm]D)
+        --([yshift=-0.3cm,xshift=0.3cm]A)--([yshift=-0.3cm,xshift=-0.3cm]A)
+        --([yshift=0.3cm,xshift=-0.3cm]A)-- ([yshift=0.3cm,xshift=0.3cm]B)
+        --([yshift=-0.3cm,xshift=0.3cm]B)--([yshift=-0.3cm,xshift=-0.3cm]B)
+        --([yshift=0.3cm,xshift=-0.3cm]C)--([yshift=0.3cm,xshift=0.3cm]C)
+        --([yshift=-0.3cm,xshift=0.3cm]C);
+    \end{tikzpicture}
+
+    \begin{center}
+        % \vspace*{pt}
+        {\fontsize{14pt}{18pt}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}}\\[4pt]
+        {\fontsize{13pt}{17pt}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN 1}}\\[6pt]
+        \hdashrule[0.5ex]{6cm}{1pt}{2mm 0.5mm}
+    \end{center}
+
+    \vspace{8pt}
+    \begin{center}
+        \IfFileExists{ptit.png}{%
+            \includegraphics[scale=0.52]{ptit.png}%
+        }{%
+            \fbox{\parbox{4.2cm}{\centering\vspace{0.7cm}\textit{[Logo PTIT: ptit.png]}\vspace{0.7cm}}}%
+        }
+
+        \vspace{12pt}
+        {\fontsize{20pt}{24pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
+
+
+        % \vspace{0pt}
+        % {\fontsize{15pt}{21pt}\selectfont \textbf{Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng internet}}
+        % {\fontsize{15pt}{21pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
+        \makebox[\linewidth][l]{\hspace*{0.4cm}{\fontsize{13pt}{17pt}\selectfont Đề tài:}}\\[4pt]
+        {\fontsize{15pt}{19pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
+    \end{center}
+
+    \vspace{10pt}
+    \begin{adjustwidth}{0.8cm}{0.5cm}
+        \begin{tabbing}
+            \hspace{6.2cm} \= \kill
+            \textbf{Giảng viên hướng dẫn:} \> \textbf{TS. Nguyễn Kiều Linh} \\[6pt]
+            \textbf{Sinh viên thực hiện:} \> \textbf{Bùi Công Bắc--B22DCCN073} \\[3pt]
+             \> \textbf{Nguyễn Quang Dũng--B22DCCN133} \\[3pt]
+             \> \textbf{Hoàng Cao Nguyên--B22DCCN589} \\[6pt]
+            \textbf{Ngành:} \> \textbf{Công nghệ thông tin} \\
+        \end{tabbing}
+    \end{adjustwidth}
+
+    \vfill
+    \begin{center}
+        \textbf{Hà Nội, 2026}
+    \end{center}
+    \vspace{4pt}
+\end{titlepage}
+
+\input{chapters/loinoidau}
+
+\clearpage
+\tableofcontents
+
+\clearpage
+\listoffigures
+\addcontentsline{toc}{section}{Danh mục hình ảnh}
+
+\clearpage
+\listoftables
+\addcontentsline{toc}{section}{Danh mục bảng biểu}
+
+% --- CÁC CHƯƠNG NỘI DUNG ---
+\input{chapters/chuong1}
+\input{chapters/chuong2}
+\input{chapters/chuong3}
+\input{chapters/chuong4}
+\input{chapters/chuong5}
+\input{chapters/chuong6}
+\input{chapters/chuong7}
+
+% --- TÀI LIỆU THAM KHẢO ---
+\clearpage
+\printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
+
+\end{document}

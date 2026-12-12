@@ -1,0 +1,37 @@
+Slide Title
+Kết luận, hạn chế & hướng phát triển
+
+Section Tag
+Chương 7
+
+Slide Number Placeholder 19
+23
+
+Col Header
+5 kết quả đạt được
+
+Col Bullets
+Bài toán & dữ liệu: 58 thiết bị Juniper → chuỗi concept token
+ART v2 (AttentionPooling): lớp tổng hợp 35.999 → 257
+F1 0,79 · AUC-ROC 0,96 · FPR 0,26–0,28% · Spearman 0,52 → 0,86
+Hệ thống giám sát hoàn chỉnh, chu kỳ 5 phút, real-time
+Docker · 18/18 test · chu kỳ < 5 phút
+
+Col Header
+3 hạn chế
+
+Col Bullets
+58 thiết bị Juniper, từ điển cố định 8.120 token (nhạy drift)
+ATE mới là liên đới thống kê, chưa kiểm chứng nhân quả
+Dữ liệu đơn kênh syslog; đo trên CPU + Simulator
+
+Col Header
+3 hướng phát triển
+
+Col Bullets
+Đa nguồn SNMP/telemetry, ensemble ART v2 + LightGBM
+Giám sát drift (PSI), cập nhật từ điển & re-train
+GPU + gom batch động + tô-pô mạng lõi
+
+Takeaway
+Mã nguồn minh chứng: github.com/dungnguyenquang18/DATN
