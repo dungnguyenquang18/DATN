@@ -299,9 +299,35 @@ const getLinePath = (data) => {
 
 const visibleLabels = computed(() => {
   const step = Math.ceil(props.labels.length / 7) || 1
-  return props.labels
+  const candidates = props.labels
     .map((text, idx) => ({ text, idx }))
     .filter((_, idx) => idx % step === 0 || idx === props.labels.length - 1)
+
+  const selected = []
+  for (const candidate of candidates) {
+    if (selected.length === 0) {
+      selected.push(candidate)
+      continue
+    }
+
+    const previous = selected[selected.length - 1]
+    const candidateX = getX(candidate.idx)
+    const previousX = getX(previous.idx)
+
+    // Ước lượng chiều rộng nhãn trong viewBox để giữ khoảng cách tối thiểu.
+    const candidateWidth = candidate.text.length * 6.5
+    const previousWidth = previous.text.length * 6.5
+    const minimumGap = previousWidth / 2 + candidateWidth / 2 + 10
+
+    if (Math.abs(candidateX - previousX) >= minimumGap) {
+      selected.push(candidate)
+    } else if (candidate.idx === props.labels.length - 1) {
+      // Ưu tiên nhãn cuối trục X; thay nhãn kế cận nếu hai nhãn bị đè.
+      selected[selected.length - 1] = candidate
+    }
+  }
+
+  return selected
 })
 
 const updateTooltipPosition = () => {
