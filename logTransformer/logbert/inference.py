@@ -173,8 +173,12 @@ def explain_root_cause(
     exclude_special_tokens: bool = False,
     batch_size: Optional[int] = None,
     device: Optional[torch.device] = None,
+    rank_by: str = "score",
 ) -> List[dict]:
     """Compute gauge-invariant per-token root-cause scores c_t = s_t * g(h_t).
+
+    rank_by: "score" xếp top_tokens theo tổng c_t; "attn" xếp theo tổng trọng số chú ý
+    (ATE(s,t) = sum_i alpha_{s,i}, công thức 4.6 của đồ án).
 
     Since AttentionPooling sums s_t * h_t without softmax, the anomaly logit
     margin decomposes additively over valid positions t > 0:
@@ -231,6 +235,7 @@ def explain_root_cause(
                 "count": 0,
                 "total_score": 0.0,
                 "max_score": float("-inf"),
+                "total_attn": 0.0,
             })
 
             for pos in range(1, len(seq_ids)):
@@ -253,6 +258,7 @@ def explain_root_cause(
                 agg = token_agg[tok_id]
                 agg["count"] += 1
                 agg["total_score"] += score
+                agg["total_attn"] += float(seq_alpha[pos])
                 if score > agg["max_score"]:
                     agg["max_score"] = score
 
@@ -271,8 +277,10 @@ def explain_root_cause(
                         "total_score": agg["total_score"],
                         "mean_score": agg["total_score"] / count,
                         "max_score": agg["max_score"],
+                        "total_attn": agg["total_attn"],
                     })
-                top_tokens.sort(key=lambda x: x["total_score"], reverse=True)
+                sort_key = "total_attn" if rank_by == "attn" else "total_score"
+                top_tokens.sort(key=lambda x: x[sort_key], reverse=True)
                 if top_k is not None:
                     top_tokens = top_tokens[:top_k]
 
