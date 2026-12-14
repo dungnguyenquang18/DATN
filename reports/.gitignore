@@ -12,4 +12,6 @@
 *.synctex.gz
 *.toc
 *.zip
+main-*_*.png
+exports/pdf-images/
 slide-conf/

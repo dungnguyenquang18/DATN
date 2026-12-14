@@ -1,5 +1,5 @@
 \section{CƠ SỞ LÝ THUYẾT}
-\label{sec:chuong2}
+\label{sec:co-so-ly-thuyet}
 
 \subsection{Syslog và các bài toán phân tích log}
 
@@ -20,7 +20,7 @@ Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} l
 \centering
 \small
 \caption{Các mức nghiêm trọng của syslog theo RFC 5424}
-\label{tab:tbl-3-cac-muc-nghiem-trong-cua-syslog-theo-rfc}
+\label{tab:muc-nghiem-trong-syslog}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{1.79cm}|>{\raggedright\arraybackslash}p{4.74cm}|>{\raggedright\arraybackslash}p{7.81cm}|}
 \hline
 \textbf{Mã} & \textbf{Mức} & \textbf{Ý nghĩa} \\ \hline
@@ -146,13 +146,13 @@ Kiến trúc Transformer gốc đặt LayerNorm sau residual connection theo thi
 
 \subsubsection{Độ phức tạp tính toán}
 
-Chi phí của cơ chế self-attention chuẩn tăng theo bình phương độ dài chuỗi. Một số biến thể giảm chi phí này bằng attention thưa hoặc xấp xỉ, được tóm tắt trong Bảng~\ref{tab:tbl-4-so-sanh-do-phuc-tap-cua-co-che-tu-chu-y}.
+Chi phí của cơ chế self-attention chuẩn tăng theo bình phương độ dài chuỗi. Một số biến thể giảm chi phí này bằng attention thưa hoặc xấp xỉ, được tóm tắt trong Bảng~\ref{tab:do-phuc-tap-tu-chu-y}.
 
 \begin{table}[H]
 \centering
 \small
 \caption{So sánh độ phức tạp của cơ chế self-attention}
-\label{tab:tbl-4-so-sanh-do-phuc-tap-cua-co-che-tu-chu-y}
+\label{tab:do-phuc-tap-tu-chu-y}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{5.09cm}|>{\raggedright\arraybackslash}p{4.63cm}|>{\raggedright\arraybackslash}p{4.63cm}|}
 \hline
 \textbf{Kiến trúc} & \textbf{Độ phức tạp mỗi lớp} & \textbf{Số thao tác tuần tự} \\ \hline

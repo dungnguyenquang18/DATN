@@ -2,13 +2,13 @@
 
 \subsubsection{Dữ liệu và phân chia theo thời gian}
 
-Thực nghiệm sử dụng dữ liệu của 58 thiết bị Juniper trong 40 ngày như mô tả tại mục~\ref{sec:du-lieu-bai-toan}. Dữ liệu được chia theo thứ tự thời gian trong Bảng~\ref{tab:tbl-32-phan-chia-du-lieu-theo-thoi-gian} để thông tin từ giai đoạn kiểm thử không được dùng trong huấn luyện và chọn ngưỡng.
+Thực nghiệm sử dụng dữ liệu của 58 thiết bị Juniper trong 40 ngày như mô tả tại mục~\ref{sec:du-lieu-bai-toan}. Dữ liệu được chia theo thứ tự thời gian trong Bảng~\ref{tab:phan-chia-du-lieu-theo-thoi-gian} để thông tin từ giai đoạn kiểm thử không được dùng trong huấn luyện và chọn ngưỡng.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Phân chia dữ liệu theo thời gian}
-\label{tab:tbl-32-phan-chia-du-lieu-theo-thoi-gian}
+\label{tab:phan-chia-du-lieu-theo-thoi-gian}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.55cm}|>{\raggedright\arraybackslash}p{6.59cm}|}
 \hline
 \textbf{Tập dữ liệu} & \textbf{Thời lượng} & \textbf{Vai trò} \\ \hline
@@ -24,13 +24,13 @@ Ngoài ra, để đánh giá khả năng tổng quát hóa trên các thiết b�
 
 \subsubsection{Cấu hình mô hình}
 
-Bảng~\ref{tab:tbl-33-cau-hinh-cac-mo-hinh-thuc-nghiem} tóm tắt cấu hình của LightGBM và ART trong nghiên cứu trước của nhóm \cite{ref1}, cùng cấu hình ART v2 dùng trong đồ án.
+Bảng~\ref{tab:cau-hinh-mo-hinh-thuc-nghiem} tóm tắt cấu hình của LightGBM và ART trong nghiên cứu trước của nhóm \cite{ref1}, cùng cấu hình ART v2 dùng trong đồ án.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Cấu hình các mô hình thực nghiệm}
-\label{tab:tbl-33-cau-hinh-cac-mo-hinh-thuc-nghiem}
+\label{tab:cau-hinh-mo-hinh-thuc-nghiem}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.84cm}|>{\raggedright\arraybackslash}p{10.92cm}|}
 \hline
 \textbf{Mô hình} & \textbf{Cấu hình} \\ \hline
@@ -61,7 +61,7 @@ Với $\text{TP}, \text{FP}, \text{TN}, \text{FN}$ lần lượt là số mẫu 
 
 AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng, đo khả năng xếp hạng mẫu dương cao hơn mẫu âm và không phụ thuộc vào việc chọn ngưỡng. Do dữ liệu mất cân bằng mạnh, độ chính xác tổng thể accuracy không được dùng. FPR được quan tâm đặc biệt vì quyết định trực tiếp khối lượng cảnh báo sai mà đội NOC phải xử lý.
 
-Precision, Recall, F1 và FPR phụ thuộc vào ngưỡng phân loại. Đối với ART v2, các độ đo này được tính trên các nhãn dự báo dùng để lập ma trận nhầm lẫn ở Bảng~\ref{tab:tbl-35-ma-tran-nham-lan-cua-artv2-tren-tap-kiem}.
+Precision, Recall, F1 và FPR phụ thuộc vào ngưỡng phân loại. Đối với ART v2, các độ đo này được tính trên các nhãn dự báo dùng để lập ma trận nhầm lẫn ở Bảng~\ref{tab:ma-tran-nham-lan-art-v2}.
 
 \subsection{Kết quả dự báo sự cố}
 
@@ -71,7 +71,7 @@ Precision, Recall, F1 và FPR phụ thuộc vào ngưỡng phân loại. Đối 
 \centering
 \footnotesize
 \caption{Kết quả dự báo sự cố trên tập kiểm thử}
-\label{tab:tbl-34-ket-qua-du-bao-su-co-tren-tap-kiem-thu}
+\label{tab:ket-qua-du-bao-tap-kiem-thu}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{8.1cm}|>{\centering\arraybackslash}p{2.9cm}|>{\centering\arraybackslash}p{2.9cm}|}
 \hline
 \textbf{Mô hình} & \textbf{AUC-ROC} & \textbf{F1} \\ \hline
@@ -89,7 +89,7 @@ Khi làm tròn đến hai chữ số thập phân, ART v2 đạt cùng AUC-ROC v
 \centering
 \small
 \caption{Ma trận nhầm lẫn của ART v2 trên tập kiểm thử}
-\label{tab:tbl-35-ma-tran-nham-lan-cua-artv2-tren-tap-kiem}
+\label{tab:ma-tran-nham-lan-art-v2}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{5.3cm}|>{\raggedright\arraybackslash}p{3.93cm}|>{\raggedright\arraybackslash}p{5.11cm}|}
 \hline
 \textbf{Nhãn thực tế} & \textbf{Dự báo sự cố} & \textbf{Dự báo không sự cố} \\ \hline
@@ -137,7 +137,7 @@ Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự c�
 
 \subsubsection{Kết quả tương quan hạng}
 
-Hình~\ref{fig:hinh-5-1} và Hình~\ref{fig:hinh-5-2} được vẽ lại từ các biểu đồ thứ hạng của ART và ART v2 với cùng ký hiệu trên hai trục. Spearman tăng từ 0,52 ở ART \cite{ref1} lên 0,86 ở ART v2. Trên 20 nhóm được đánh giá theo cùng quy trình tổng hợp và chia nhóm, thứ hạng theo điểm liên đới của ART v2 phù hợp hơn với thứ hạng theo tỉ lệ sự cố quan sát được.
+Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2} được vẽ lại từ các biểu đồ thứ hạng của ART và ART v2 với cùng ký hiệu trên hai trục. Spearman tăng từ 0,52 ở ART \cite{ref1} lên 0,86 ở ART v2. Trên 20 nhóm được đánh giá theo cùng quy trình tổng hợp và chia nhóm, thứ hạng theo điểm liên đới của ART v2 phù hợp hơn với thứ hạng theo tỉ lệ sự cố quan sát được.
 
 \begin{figure}[H]
     \centering
@@ -170,7 +170,7 @@ Hình~\ref{fig:hinh-5-1} và Hình~\ref{fig:hinh-5-2} được vẽ lại từ c
             11/14,12/6,13/20,14/9,15/12,16/15,17/13,18/5,19.5/18,19.5/19}
             {(1,5.57487)}{(19.5,15.16591)}
         \caption{Tương quan hạng của ART, $\rho=0{,}52$ \cite{ref1}}
-        \label{fig:hinh-5-1}
+        \label{fig:tuong-quan-hang-art-v1}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.48\linewidth}
         \centering
@@ -178,7 +178,7 @@ Hình~\ref{fig:hinh-5-1} và Hình~\ref{fig:hinh-5-2} được vẽ lại từ c
             11/10,12/9,13/17,14/19,15/14,16/11,17/16,18/15,19/18,20/20}
             {(1,2.32857)}{(20,18.67143)}
         \caption{Tương quan hạng của ART v2, $\rho=0{,}86$}
-        \label{fig:hinh-5-2}
+        \label{fig:tuong-quan-hang-art-v2}
     \end{minipage}
 \end{figure}
 
@@ -186,7 +186,7 @@ Hình~\ref{fig:hinh-5-1} và Hình~\ref{fig:hinh-5-2} được vẽ lại từ c
 \centering
 \small
 \caption{So sánh tương quan hạng Spearman trên 20 nhóm mẫu log}
-\label{tab:tbl-36-so-sanh-kha-nang-phan-tich-nguyen-nhan-c}
+\label{tab:so-sanh-tuong-quan-hang-art}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.09cm}|>{\raggedright\arraybackslash}p{4.13cm}|>{\raggedright\arraybackslash}p{4.13cm}|}
 \hline
 \textbf{Tiêu chí} & \textbf{ART} \cite{ref1} & \textbf{ART v2} \\ \hline
@@ -202,7 +202,7 @@ Kết quả phù hợp với cách lớp \texttt{AttentionPooling} tính trọng
 \centering
 \small
 \caption{Một số mẫu log Juniper có tỉ lệ sự cố cao}
-\label{tab:tbl-37-mot-so-mau-log-juniper-co-ti-le-su-co-ca}
+\label{tab:mau-log-co-ti-le-su-co-cao}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{9.89cm}|>{\raggedright\arraybackslash}p{3.04cm}|>{\raggedright\arraybackslash}p{1.41cm}|}
 \hline
 \textbf{Mẫu log} & \textbf{$\hat{P}(Y = 1 \mid t)$} & \textbf{$\widehat{\text{ATE}}(t)$} \\ \hline

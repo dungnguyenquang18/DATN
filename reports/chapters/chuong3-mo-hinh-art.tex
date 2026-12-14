@@ -1,7 +1,7 @@
 \section{MÔ HÌNH CẢNH BÁO SỰ CỐ VÀ KIẾN TRÚC ART}
 \label{sec:nghien-cuu-art}
 
-Chương này trình bày mô hình ART từ công trình trước của nhóm \cite{ref1} và kiến trúc mở rộng ART v2. Thực nghiệm đánh giá hiệu năng dự báo sự cố trên dữ liệu kiểm thử theo thời gian và đối chiếu điểm liên đới của hai kiến trúc với tỉ lệ sự cố quan sát được.
+Chương này trình bày kiến trúc ART và phần mở rộng ART v2 do nhóm phát triển trong đồ án. Thực nghiệm đánh giá hiệu năng dự báo sự cố trên dữ liệu kiểm thử theo thời gian và đối chiếu điểm liên đới của hai kiến trúc với tỉ lệ sự cố quan sát được.
 
 \subsection{Phát biểu bài toán}
 
@@ -38,7 +38,7 @@ LightGBM đạt hiệu năng dự báo cạnh tranh và dễ triển khai. Tuy n
 
 \subsubsection{Kiến trúc tổng thể}
 
-Nhóm đề xuất mô hình Abstract Reasoning LogTransformer, gọi tắt là ART, để dự báo sự cố và xếp hạng các mẫu log liên quan \cite{ref1}. ART kế thừa cách biểu diễn mẫu log thành token của LogBERT và mở rộng kiến trúc theo ba hướng.
+Mô hình Abstract Reasoning LogTransformer, gọi tắt là ART, được đề xuất trong công trình nghiên cứu thực hiện cùng FPT Telecom \cite{ref1}. Nguyễn Quang Dũng, thành viên nhóm thực hiện đồ án, là đồng tác giả của công trình này. ART dùng để dự báo sự cố và xếp hạng các mẫu log liên quan. Mô hình kế thừa cách biểu diễn mẫu log thành token của LogBERT và mở rộng kiến trúc theo ba hướng.
 
 \begin{itemize}
     \item Thay mục tiêu MLM hai chiều bằng mục tiêu dự đoán concept token kế tiếp theo kiểu tự hồi quy, buộc mô hình học quan hệ thời gian một chiều giữa các sự kiện log.
@@ -46,13 +46,13 @@ Nhóm đề xuất mô hình Abstract Reasoning LogTransformer, gọi tắt là 
     \item Thêm lớp tổng hợp tuyến tính học được, gán trọng số liên đới với sự cố cho từng vị trí concept token.
 \end{itemize}
 
-Kiến trúc ban đầu được trình bày trong Hình~\ref{fig:hinh-4-1}. Bộ mã hóa là một khối Transformer nhân quả nhỏ gọn với kích thước ẩn 256, tổng cộng 4,73 triệu tham số.
+Kiến trúc ban đầu được trình bày trong Hình~\ref{fig:kien-truc-art-v1}. Bộ mã hóa là một khối Transformer nhân quả nhỏ gọn với kích thước ẩn 256, tổng cộng 4,73 triệu tham số.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_4_1.png}
 \caption{Kiến trúc ART ban đầu}
-\label{fig:hinh-4-1}
+\label{fig:kien-truc-art-v1}
 \end{figure}
 
 \subsubsection{Upsampling và tổng hợp theo vị trí}
@@ -94,13 +94,13 @@ Kiến trúc ban đầu tồn tại ba hạn chế chính:
 
 \subsubsection{Kiến trúc tổng thể}
 
-Kiến trúc đề xuất ART v2, trình bày trong Hình~\ref{fig:hinh-4-2}, thay thế cặp upsampling và lớp tổng hợp tuyến tính bằng một lớp gộp chú ý có trọng số học trực tiếp trên trạng thái ẩn gọi là \texttt{AttentionPooling}. Bộ mã hóa là khối Transformer thiết kế Pre-LN \cite{ref21} với causal mask một chiều, đầu vào là tổng của concept embedding, positional embedding và device embedding. Chuỗi trạng thái ẩn được đưa đồng thời vào hai nhánh: nhánh phân loại sự cố qua \texttt{AttentionPooling} và nhánh dự đoán concept token kế tiếp.
+Kiến trúc đề xuất ART v2, trình bày trong Hình~\ref{fig:kien-truc-art-v2}, thay thế cặp upsampling và lớp tổng hợp tuyến tính bằng một lớp gộp chú ý có trọng số học trực tiếp trên trạng thái ẩn gọi là \texttt{AttentionPooling}. Bộ mã hóa là khối Transformer thiết kế Pre-LN \cite{ref21} với causal mask một chiều, đầu vào là tổng của concept embedding, positional embedding và device embedding. Chuỗi trạng thái ẩn được đưa đồng thời vào hai nhánh: nhánh phân loại sự cố qua \texttt{AttentionPooling} và nhánh dự đoán concept token kế tiếp.
 
 \begin{figure}[H]
 \centering
 \input{figures/art-v2-architecture}
 \caption{Kiến trúc ART v2 đề xuất với AttentionPooling}
-\label{fig:hinh-4-2}
+\label{fig:kien-truc-art-v2}
 \end{figure}
 
 \subsubsection{Cơ chế gộp chú ý}
@@ -146,13 +146,13 @@ Mất mát này được tính từ đầu dự đoán \texttt{Linear(256 $\righ
 
 Chiến lược bucket sampling tiếp tục được sử dụng để giảm lượng padding trong mỗi batch. Mặt nạ $m_{s, i}$ loại bỏ vị trí padding và vị trí \texttt{[SOS]} khỏi phép gộp, nên padding không ảnh hưởng tới biểu diễn chuỗi cũng như xác suất dự báo.
 
-Bảng~\ref{tab:tbl-31-doi-chieu-kien-truc-ban-dau-va-kien-truc} tóm tắt sự khác biệt về cơ chế tổng hợp và hàm mất mát giữa ART và ART v2.
+Bảng~\ref{tab:so-sanh-kien-truc-art} tóm tắt sự khác biệt về cơ chế tổng hợp và hàm mất mát giữa ART và ART v2.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đối chiếu kiến trúc ART ban đầu và kiến trúc đề xuất ART v2}
-\label{tab:tbl-31-doi-chieu-kien-truc-ban-dau-va-kien-truc}
+\label{tab:so-sanh-kien-truc-art}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.81cm}|>{\raggedright\arraybackslash}p{5.57cm}|>{\raggedright\arraybackslash}p{4.96cm}|}
 \hline
 \textbf{Phương diện} & \textbf{Kiến trúc ban đầu ART} & \textbf{Kiến trúc đề xuất ART v2} \\ \hline
@@ -163,8 +163,8 @@ Hàm mất mát & $\lambda_1 \mathcal{L}_{\mathrm{incident}} + \lambda_2 \mathca
 \end{tabular}
 \end{table}
 
-\input{chapters/chuong5}
+\input{chapters/chuong3-thuc-nghiem}
 
 \subsection{Kết luận chương}
 
-ART v2 mở rộng kiến trúc ART bằng lớp \texttt{AttentionPooling} để tổng hợp trực tiếp các trạng thái ẩn của chuỗi log. Trên tập kiểm thử, ART v2 đạt AUC-ROC 0,96, F1 0,78 và FPR 0,28\%. AUC-ROC và F1 bằng các giá trị của ART \cite{ref1} khi làm tròn đến hai chữ số thập phân. Trong thực nghiệm phân tích nguyên nhân sự cố, hệ số tương quan hạng Spearman giữa điểm liên đới và tỉ lệ sự cố quan sát được tăng từ 0,52 lên 0,86 trên 20 nhóm mẫu log. Chương~\ref{sec:chuong3} trình bày thiết kế hệ thống dự báo sự cố sử dụng ART v2.
+ART v2 mở rộng kiến trúc ART bằng lớp \texttt{AttentionPooling} để tổng hợp trực tiếp các trạng thái ẩn của chuỗi log. Trên tập kiểm thử, ART v2 đạt AUC-ROC 0,96, F1 0,78 và FPR 0,28\%. AUC-ROC và F1 bằng các giá trị của ART \cite{ref1} khi làm tròn đến hai chữ số thập phân. Trong thực nghiệm phân tích nguyên nhân sự cố, hệ số tương quan hạng Spearman giữa điểm liên đới và tỉ lệ sự cố quan sát được tăng từ 0,52 lên 0,86 trên 20 nhóm mẫu log. Chương~\ref{sec:phan-tich-thiet-ke} trình bày thiết kế hệ thống dự báo sự cố sử dụng ART v2.
