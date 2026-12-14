@@ -106,6 +106,7 @@
 
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
         \draw[blue!70!black,line width=4pt]
@@ -178,6 +179,12 @@
     \vspace{4pt}
 \end{titlepage}
 
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{chapters/nhanxet}
+\input{chapters/loicamon}
+
+\pagenumbering{arabic}
 \input{chapters/loinoidau}
 
 \clearpage
@@ -194,9 +201,8 @@
 % --- CÁC CHƯƠNG NỘI DUNG ---
 \input{chapters/chuong1}
 \input{chapters/chuong2}
-\input{chapters/chuong3}
 \input{chapters/chuong4}
-\input{chapters/chuong5}
+\input{chapters/chuong3}
 \input{chapters/chuong6}
 \input{chapters/chuong7}
 

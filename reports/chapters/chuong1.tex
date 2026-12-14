@@ -11,13 +11,26 @@ Bài toán của đồ án được phát biểu như sau. Cứ mỗi 5 phút, h
 
 \begin{itemize}
     \item \textbf{Dự báo sớm:} ước lượng xác suất thiết bị gặp sự cố trong khoảng 5--20 phút tiếp theo, tức nhãn nhị phân $Y \in \{0, 1\}$.
-    \item \textbf{Định vị nguyên nhân (RCA):} khi phát cảnh báo, xếp hạng các log template trong cửa sổ theo mức độ đóng góp vào quyết định cảnh báo, giúp kỹ sư biết cần ưu tiên đọc những dòng log nào thay vì rà soát thủ công hàng chục nghìn dòng.
+    \item \textbf{Gợi ý mẫu log cho kỹ sư NOC:} khi phát cảnh báo, hệ thống xếp hạng các mã khái niệm xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện từ dữ liệu lịch sử, rồi chọn tối đa $K$ mẫu log để kỹ sư ưu tiên tra cứu.
 \end{itemize}
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_1_1.png}
-\caption{Quy trình xử lý dự báo sớm sự cố và định vị nguyên nhân cho kỹ sư NOC}
+\resizebox{0.92\linewidth}{!}{%
+\begin{tikzpicture}[
+    box/.style={draw=blue!50!black, fill=blue!5, rounded corners=3pt, align=center, minimum height=1.65cm, text width=3.5cm, font=\footnotesize},
+    flow/.style={->, thick, draw=black!65}
+]
+    \node[box] (logs) at (0,0) {Chuỗi mã khái niệm\\Cửa sổ 15 phút};
+    \node[box] (predict) at (4.4,0) {Dự báo bằng ART v2\\Áp dụng chính sách\\cảnh báo};
+    \node[box] (rank) at (9.0,0) {Khi có cảnh báo\\Tra xác suất\\Chọn tối đa $K$ mẫu log};
+    \node[box] (noc) at (13.3,0) {Kỹ sư NOC\\Xem cảnh báo\\và mẫu log gợi ý};
+    \draw[flow] (logs) -- (predict);
+    \draw[flow] (predict) -- (rank);
+    \draw[flow] (rank) -- (noc);
+\end{tikzpicture}%
+}
+\caption{Quy trình dự báo sớm sự cố và gợi ý mẫu log cho kỹ sư NOC}
 \label{fig:quy-trinh-du-bao}
 \end{figure}
 
@@ -27,7 +40,7 @@ Bài toán trở nên thách thức trong môi trường NOC thực tế vì ba 
 
 Về mặt vận hành, hệ thống dự báo sớm giúp chuyển đổi quy trình làm việc của NOC từ phản ứng sau sự cố sang chủ động phòng ngừa. Cảnh báo trước 5--20 phút cho phép kỹ sư kiểm tra thiết bị, chuẩn bị phương án điều hướng lưu lượng hoặc liên hệ hãng trước khi sự cố lan rộng. Điều này đặc biệt quan trọng với thiết bị lõi, nơi một sự cố dây chuyền có thể ảnh hưởng tới hàng triệu khách hàng.
 
-Về mặt hiệu quả công việc, phần gợi ý nguyên nhân thu hẹp phạm vi tra cứu từ toàn bộ cửa sổ log xuống một số ít mẫu log có điểm liên đới cao nhất, góp phần rút ngắn thời gian trung bình để xác định sự cố (MTTI). Với đội ngũ NOC gồm 21 kỹ sư như tại đơn vị triển khai, khối lượng cảnh báo phải nằm trong khả năng xử lý, vì vậy tỉ lệ cảnh báo sai là một tiêu chí thiết kế quan trọng ngang với độ chính xác.
+Về mặt hiệu quả công việc, phần gợi ý nguyên nhân thu hẹp phạm vi tra cứu từ toàn bộ cửa sổ log xuống một số ít mẫu có xác suất sự cố có điều kiện cao nhất, góp phần rút ngắn thời gian trung bình để xác định sự cố (MTTI). Với đội ngũ NOC gồm 21 kỹ sư như tại đơn vị triển khai, khối lượng cảnh báo phải nằm trong khả năng xử lý, vì vậy tỉ lệ cảnh báo sai là một tiêu chí thiết kế quan trọng ngang với độ chính xác.
 
 Về mặt kỹ thuật, việc biểu diễn log ở mức concept token thay vì mức token văn bản giúp giảm mạnh chi phí tính toán, làm cho mô hình học sâu trên chuỗi log dài trở nên khả thi ở quy mô nhà mạng.
 
@@ -40,6 +53,7 @@ Về mặt kỹ thuật, việc biểu diễn log ở mức concept token thay v
 \textbf{Mô hình học sâu trên log.} DeepLog \cite{ref25} sử dụng mạng LSTM để học chuỗi sự kiện log bình thường, còn LogBERT \cite{ref12} áp dụng kiến trúc BERT \cite{ref9} trên chuỗi log template thu được từ Drain \cite{ref13}. Các mô hình này nắm bắt cấu trúc tuần tự tốt hơn nhưng được thiết kế cho bài toán phát hiện bất thường không giám sát, không phải dự báo sự cố có giám sát trong tầm ngắn và hỗ trợ còn hạn chế cho việc giải thích nguyên nhân.
 
 \subsection{Dữ liệu bài toán}
+\label{sec:du-lieu-bai-toan}
 
 \subsubsection{Nguồn dữ liệu}
 
@@ -50,8 +64,9 @@ Log được tập trung trên MongoDB và đi qua luồng làm sạch sẵn có
 Trong 1.213 thiết bị, chỉ có 58 thiết bị phát sinh ít nhất một sự cố có nhãn trong 40 ngày thu thập. Nếu đưa toàn bộ thiết bị vào huấn luyện, tỉ lệ mẫu dương giảm xuống dưới 0,4\%, khiến bài toán học có giám sát gần như không khả thi. Vì vậy, việc huấn luyện và đánh giá được giới hạn trên 58 thiết bị này, đưa tỉ lệ mẫu dương lên 6,73\%. Lựa chọn này phù hợp với thống kê vận hành: từ tháng 1 tới tháng 4/2026 chỉ có 67 thiết bị phát sinh sự cố, trung bình 27 thiết bị mỗi tháng. Sự cố trên các thiết bị còn lại hiếm một cách ổn định, nên nhu cầu dự báo cho nhóm này thấp. Trong vận hành, danh sách thiết bị có nguy cơ được cập nhật hằng ngày khi có sự cố mới.
 
 \subsubsection{Biểu diễn log bằng mã khái niệm}
+\label{sec:bieu-dien-log}
 
-Mỗi thông điệp log được ánh xạ về một log template bằng Drain3 như trình bày tại mục 2.2 và mỗi template đóng vai trò một concept token. Để tránh data leakage, từ điển mẫu log chỉ được khai phá trên tập huấn luyện, sau đó giữ cố định cho tập kiểm định, tập kiểm thử và giai đoạn vận hành. Từ điển cuối cùng gồm \textbf{8.120 concept token}. Các thông điệp trong tương lai không khớp mẫu nào được gán token chưa biết \texttt{[UNK]}. Tỉ lệ \texttt{[UNK]} theo thời gian vì thế là một chỉ báo trực tiếp về mức độ drift của log, được hệ thống theo dõi trong phần giám sát chất lượng dữ liệu tại Chương 3. Ví dụ một thông điệp trước và sau tiền xử lý được trình bày ở Phụ lục B.
+Drain3 ánh xạ mỗi thông điệp vào một mẫu log theo quy trình ở mục~\ref{sec:drain-drain3}. Mỗi mẫu được biểu diễn bằng một mã khái niệm. Để tránh rò rỉ dữ liệu, từ điển mẫu log chỉ được khai phá trên tập huấn luyện, sau đó giữ cố định cho tập kiểm định, tập kiểm thử và giai đoạn vận hành. Từ điển cuối cùng gồm \textbf{8.120 concept token}. Các thông điệp trong tương lai không khớp mẫu nào được gán token chưa biết \texttt{[UNK]}. Tỉ lệ \texttt{[UNK]} theo thời gian vì thế là một chỉ báo trực tiếp về mức độ drift của log, được hệ thống theo dõi trong phần giám sát chất lượng dữ liệu tại Chương~\ref{sec:chuong3}. Ví dụ một thông điệp trước và sau tiền xử lý được trình bày ở Phụ lục B.
 
 \subsubsection{Cửa sổ quan sát và gán nhãn}
 
@@ -150,6 +165,6 @@ Các chỉ số liên đới do mô hình đưa ra phản ánh mối liên hệ 
 
 \begin{itemize}
     \item \textbf{Kiến trúc mô hình đề xuất ART v2:} thay thế cặp upsampling và lớp tổng hợp tuyến tính của ART bằng cơ chế gộp chú ý \texttt{AttentionPooling} trên trạng thái ẩn, xử lý trực tiếp chuỗi có độ dài thay đổi.
-    \item \textbf{Cơ chế tính điểm Treatment Effect trực tiếp từ trọng số chú ý:} thay trọng số tĩnh $w_i$ bằng tổng trọng số phụ thuộc nội dung $\widehat{\text{ATE}}(s, t) = \sum_{i \in \mathcal{I}_{s, t}} \alpha_{s, i}$ thu trực tiếp từ lớp gộp chú ý ngay trong cùng một lần suy luận, giữ nguyên quy trình tổng hợp $\widehat{\text{ATE}}(t)$ và đánh giá 20 nhóm của \cite{ref1}. Kết quả cho thấy hệ số tương quan hạng Spearman $\rho$ tăng từ 0,52 lên 0,86, trong khi hiệu năng dự báo giữ ở mức tương đương với AUC-ROC đạt 0,96 và F1 đạt 0,79.
-    \item \textbf{Hệ thống ứng dụng:} phân tích, thiết kế và xây dựng hệ thống web kèm API, mỗi 5 phút cập nhật các thiết bị có nguy cơ sự cố, gợi ý nguyên nhân và chỉ số chất lượng dữ liệu.
+    \item \textbf{Đánh giá điểm liên đới từ trọng số chú ý:} dùng trọng số phụ thuộc nội dung của ART v2 để tính điểm liên đới theo quy trình đánh giá của nghiên cứu ART \cite{ref1}. Trên 20 nhóm mẫu log ở mục~\ref{sec:thuc-nghiem-rca}, hệ số tương quan hạng Spearman tăng từ 0,52 lên 0,86. ART v2 đạt AUC-ROC 0,96 và F1 0,78 trên tập kiểm thử.
+    \item \textbf{Hệ thống ứng dụng:} xây dựng hệ thống web kèm API để cập nhật cảnh báo và chất lượng dữ liệu mỗi 5 phút. Với thiết bị bị cảnh báo, hệ thống gợi ý các mẫu log trong cửa sổ có xác suất sự cố có điều kiện cao nhất.
 \end{itemize}

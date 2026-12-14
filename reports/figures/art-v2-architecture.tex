@@ -1,0 +1,106 @@
+\begingroup
+\setlength{\parskip}{0pt}
+\linespread{1}\selectfont
+\definecolor{artInk}{HTML}{24232B}
+\definecolor{artViolet}{HTML}{7665A7}
+\definecolor{artApricot}{HTML}{B07A3E}
+\definecolor{artFlow}{HTML}{625E68}
+
+\begin{tikzpicture}[
+    font=\small\sffamily,
+    text=artInk,
+    block/.style={draw, rounded corners=1.4mm, line width=0.65pt,
+        align=center, inner xsep=2mm, inner ysep=1.5mm},
+    encoder/.style={block, draw=artViolet, fill=artViolet!10},
+    head/.style={block, draw=artApricot, fill=artApricot!9, minimum width=5.25cm},
+    loss/.style={head, minimum height=8mm},
+    edge/.style={draw=artFlow, line width=0.7pt},
+    flow/.style={edge, ->, >=latex},
+    side label/.style={font=\footnotesize\sffamily\bfseries}
+]
+    % Input tokens and their corresponding hidden states.
+    \node[side label, anchor=west] at (-7.75,0) {Input Sequence};
+    \node[side label, anchor=west] at (-7.75,3.55) {Hidden States};
+    \foreach \column/\token/\state/\xpos in {
+        first/{\texttt{[SOS]}}/{h_{s,0}}/-3.7,
+        next/{x_1}/{h_{s,1}}/0.55,
+        last/{x_T}/{h_{s,T}}/5.65
+    } {
+        \node[encoder, minimum width=2.2cm, minimum height=7mm]
+            (token-\column) at (\xpos,0) {$\token$};
+        \node[encoder, minimum width=2.2cm, minimum height=7mm]
+            (hidden-\column) at (\xpos,3.55) {$\state$};
+    }
+    \node at (3.1,0) {$\cdots$};
+    \node at (3.1,3.55) {$\cdots$};
+
+    \node[encoder, minimum width=12.1cm, minimum height=1.42cm] (encoder)
+        at (1.2,1.81)
+        {\textbf{Transformer Block}};
+
+    \begin{scope}[shift={(-7.02,1.62)}, x=2.6mm, y=2.6mm]
+        \fill[artFlow!36] (0,4) -- (4,4) -- (4,0) -- cycle;
+        \draw[artFlow!40, step=1, line width=0.25pt] (0,0) grid (4,4);
+        \draw[edge] (0,0) rectangle (4,4) (0,4) -- (4,0);
+    \end{scope}
+    \node[side label] at (-6.5,1.26) {Look-ahead Mask};
+    \coordinate (maskoutput) at (-5.98,2.14);
+    \draw[flow, densely dashed] (maskoutput) -- (maskoutput -| encoder.west);
+
+    \coordinate (hiddenbus) at (0,4.25);
+    \foreach \column in {first,next,last} {
+        \draw[flow] (token-\column.north) -- (token-\column.north |- encoder.south);
+        \draw[flow] (hidden-\column.south |- encoder.north) -- (hidden-\column.south);
+        \draw[edge] (hidden-\column.north) -- (hidden-\column.north |- hiddenbus);
+    }
+    \draw[edge] (hidden-first.north |- hiddenbus) -- (hidden-last.north |- hiddenbus);
+
+    % The classification branch uses the original hidden states in the weighted sum.
+    \draw[artApricot!75, densely dashed, rounded corners=2mm, line width=0.55pt]
+        (-3.7,4.52) rectangle (2.1,9.83);
+    \node[side label, text=artApricot!75!black] at (-6.2,9.06) {AttentionPooling};
+
+    \node[head] (score) at (-0.8,5.25)
+        {\textbf{Token Scoring}\\
+         {\footnotesize $s_{s,i}=w^\top\operatorname{Dropout}(h_{s,i})+b$}};
+    \node[head] (mask) at (-0.8,7.1)
+        {\textbf{Pooling Mask}\\
+         {\footnotesize $\alpha_{s,i}=m_{s,i}s_{s,i}$}\\
+         {\footnotesize $m_{s,i}=0$ for \texttt{[SOS]} and padding}};
+    \node[head] (sum) at (-0.8,9.06)
+        {\textbf{Weighted Sum}\\
+         {\footnotesize $\text{pooled}_s=\sum_i\alpha_{s,i}h_{s,i}$}};
+    \node[head] (classifier) at (-0.8,10.78)
+        {\textbf{Incident Classifier Head}\\
+         {\footnotesize $\operatorname{Dropout}(0{,}1)\to\operatorname{Linear}(256\to 2)$}};
+
+    \node[head, minimum width=3.45cm] (rca) at (-6.2,7.1)
+        {\textbf{RCA Experiment}\\
+         {\footnotesize Association score $\widehat{\mathrm{ATE}}(s,t)$}};
+    \node[head] (prediction) at (5.15,5.25)
+        {\textbf{Next Concept Head}\\
+         {\footnotesize $\operatorname{Linear}(256\to 8120)$}\\
+         {\footnotesize \texttt{LogSoftmax}}};
+
+    \node[loss] (classificationloss) at (-0.8,12.35)
+        {$\mathcal{L}_{\mathrm{incident}}$};
+    \node[loss] (causalloss) at (5.15,12.35)
+        {$\mathcal{L}_{\mathrm{causal}}$};
+    \node[block, draw=artFlow, fill=artFlow!4, minimum width=15.25cm,
+        minimum height=9mm] (total) at (0.15,13.8)
+        {\textbf{Total Loss}\quad
+         $\mathcal{L} = \mathcal{L}_{\mathrm{incident}}
+            + \alpha\,\mathcal{L}_{\mathrm{causal}},\qquad \alpha=0.1$};
+
+    \draw[flow] (score.south |- hiddenbus) -- (score.south);
+    \draw[flow] (prediction.south |- hiddenbus) -- (prediction.south);
+    \draw[flow] (score) -- (mask);
+    \draw[flow] (mask) -- (sum);
+    \draw[flow, densely dashed] (mask.west) -- (rca.east);
+    \draw[flow] (sum) -- (classifier);
+    \draw[flow] (classifier) -- (classificationloss);
+    \draw[flow] (prediction) -- (causalloss);
+    \draw[flow] (classificationloss.north) -- (classificationloss.north |- total.south);
+    \draw[flow] (causalloss.north) -- (causalloss.north |- total.south);
+\end{tikzpicture}%
+\endgroup
