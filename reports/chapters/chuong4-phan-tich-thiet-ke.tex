@@ -1,90 +1,18 @@
 \section{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
-\label{sec:chuong3}
+\label{sec:phan-tich-thiet-ke}
 
-Chương này trình bày quá trình phân tích yêu cầu và thiết kế hệ thống giám sát, dự báo sự cố thiết bị mạng lõi. Nội dung gồm hai phần chính. Phần phân tích làm rõ hiện trạng, mục tiêu, các yêu cầu chức năng và phi chức năng, các tác nhân, biểu đồ use case cùng đặc tả từng use case và biểu đồ hoạt động. Phần thiết kế trình bày kiến trúc tổng thể, mô hình triển khai, biểu đồ tuần tự, biểu đồ lớp, thiết kế cơ sở dữ liệu, thiết kế giao diện lập trình ứng dụng API và giao diện người dùng. Các sơ đồ được xây dựng bám sát mã nguồn của hệ thống, bao gồm phần mềm phía máy chủ ART.BE viết bằng .NET 8, giao diện Vue 3 và dịch vụ suy luận LogBERT viết bằng FastAPI. Trong phạm vi chương này, mô hình dự báo được xem như một dịch vụ suy luận độc lập gọi là AI server với đầu vào và đầu ra xác định rõ, còn chi tiết thuật toán bên trong mô hình được trình bày tại Chương~\ref{sec:chuong4}.
+Chương này sử dụng các yêu cầu ở mục~\ref{sec:phan-tich-yeu-cau} để xác định tác nhân, use case và luồng hoạt động của hệ thống dự báo sự cố. Trên cơ sở đó, chương trình bày kiến trúc tích hợp dịch vụ suy luận ART v2, các biểu đồ thiết kế, cơ sở dữ liệu, API và giao diện người dùng.
 
-\subsection{Giới thiệu hệ thống}
+\subsection{Phân tích hệ thống}
 
-\subsubsection{Hiện trạng}
-
-Trong quy trình hiện tại, kỹ sư NOC chủ yếu tiếp nhận sự cố sau khi sự cố đã xảy ra, thông qua hệ thống cảnh báo truyền thống hoặc phản ánh từ khách hàng. Sau đó, kỹ sư truy cập kho log, lọc theo thiết bị và khoảng thời gian, rồi đọc thủ công hàng nghìn tới hàng chục nghìn dòng log để khoanh vùng nguyên nhân. Cách làm này có ba hạn chế: phản ứng chậm, tốn nhiều công sức và phụ thuộc vào kinh nghiệm của từng kỹ sư. Vì vậy cần xây dựng một hệ thống tự động hóa tối đa các thao tác này, giúp rút ngắn thời gian phát hiện và xử lý sự cố.
-
-\subsubsection{Mục tiêu}
-
-Hệ thống được xây dựng nhằm đưa mô hình dự báo từ môi trường thực nghiệm vào vận hành định kỳ, phục vụ trực tiếp kỹ sư NOC. Các mục tiêu chính gồm:
-
-\begin{itemize}
-    \item Thu nhận log từ các thiết bị mạng hoặc bộ giả lập thiết bị theo thời gian thực và lưu trữ ngắn hạn để phục vụ suy luận.
-    \item Cứ mỗi 5 phút, tự động dự báo khả năng sự cố trong 5--20 phút tới cho các thiết bị đang được giám sát.
-    \item Hiển thị danh sách thiết bị có nguy cơ kèm các mẫu log đóng góp cao nhất làm gợi ý nguyên nhân, đồng thời cập nhật giao diện theo thời gian thực khi có chu kỳ mới.
-    \item Cung cấp thông tin chi tiết về một thiết bị: log gần đây, lịch sử dự báo và cảnh báo, chất lượng dữ liệu đầu vào.
-    \item Quản lý danh sách thiết bị giám sát và khóa API ghi log, phiên bản mô hình và chính sách cảnh báo.
-\end{itemize}
-\subsubsection{Phạm vi}
-
-Hệ thống phục vụ nội bộ cho đội NOC, không thiết kế cho nhóm người dùng cuối không có chuyên môn kỹ thuật. Nhiệm vụ của hệ thống gồm tiếp nhận luồng log, định kỳ gọi AI server để tính xác suất sự cố, lưu kết quả và cung cấp thông tin trực quan qua giao diện Dashboard cho kỹ sư NOC.
-
-Hệ thống không bao gồm việc huấn luyện mô hình. Mô hình được huấn luyện riêng và chỉ được nạp vào hệ thống dưới dạng các phiên bản đã đóng gói, được quản trị viên đăng ký và kích hoạt. Ở bản triển khai hiện tại, dịch vụ suy luận chỉ sử dụng mô hình ART v2: xác suất kết hợp bằng xác suất của ART v2, trường xác suất của LightGBM để trống và dữ liệu SNMP chưa được tích hợp, tuy nhiên các trường này vẫn được giữ trong cơ sở dữ liệu để mở rộng về sau.
-
-\subsection{Phân tích yêu cầu}
-
-\subsubsection{Yêu cầu chức năng}
-
-{
-\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{1.29cm}|>{\raggedright\arraybackslash}p{4.75cm}|>{\raggedright\arraybackslash}p{8.3cm}|}
-\caption{Yêu cầu chức năng của hệ thống} \label{tab:tbl-5-yeu-cau-chuc-nang-cua-he-thong} \\
-\hline
-\textbf{Mã} & \textbf{Tên} & \textbf{Mô tả chức năng} \\ \hline
-\endfirsthead
-\multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
-\hline
-\textbf{Mã} & \textbf{Tên} & \textbf{Mô tả chức năng} \\ \hline
-\endhead
-\hline
-\multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
-\endfoot
-\hline
-\endlastfoot
-FR01 & Xác thực \& phân quyền & Đăng nhập, đăng xuất, phân quyền theo vai trò gồm Người dùng, Kỹ sư NOC và Quản trị viên. Quyền được kiểm tra theo từng action của API. \\ \hline
-FR02 & Tự động phân tích cảnh báo & Chu kỳ: mỗi 5 phút, Bộ lập lịch kích hoạt một chu kỳ suy luận cho toàn bộ thiết bị đang giám sát dựa trên log của cửa sổ 15 phút gần nhất, lưu xác suất sự cố, áp dụng chính sách cảnh báo và ước lượng các mẫu log nguyên nhân. Tính chỉ số chất lượng dữ liệu: số log, tỉ lệ \texttt{[UNK]} theo thiết bị, đánh dấu thiết bị mất log hoặc nhiều \texttt{[UNK]}, đồng thời đẩy sự kiện hoàn thành chu kỳ tới giao diện qua Redis và SignalR. \\ \hline
-FR03 & Xem trạng thái hệ thống & Hiển thị danh sách cảnh báo theo từng chu kỳ. Các chu kỳ hiển thị từ mới nhất đến cũ nhất, các cảnh báo trong một chu kỳ sắp xếp theo xác suất sự cố giảm dần. \\ \hline
-FR04 & Xem và tìm kiếm thông tin chi tiết & Hiển thị chi tiết một cảnh báo: thiết bị, cửa sổ thời gian, xác suất, danh sách mẫu log xếp hạng theo điểm ảnh hưởng $\widehat{\text{ATE}}$ kèm nội dung mẫu và số lần xuất hiện. Tra cứu lịch sử dự báo và log gần đây của một thiết bị theo khoảng thời gian. \\ \hline
-FR05 & Xem chất lượng dữ liệu & Hiển thị chất lượng dữ liệu theo chu kỳ gồm tổng số log và tỉ lệ \texttt{[UNK]} và theo thiết bị với các trạng thái Ok, mất log hoặc nhiều \texttt{[UNK]}. \\ \hline
-FR06 & Quản lý thiết bị & Quản trị viên quản lý danh sách thiết bị giám sát: thêm thiết bị, bật/tắt giám sát, cấp và thu hồi khóa API dùng để gửi log của từng thiết bị. \\ \hline
-FR07 & Quản lý phiên bản mô hình dự báo & Quản trị viên đăng ký phiên bản mô hình mới và kích hoạt một phiên bản. Mỗi phiên bản gắn với một phiên bản từ điển mẫu log, tại một thời điểm chỉ có một phiên bản được kích hoạt. \\ \hline
-FR08 & Quản lý chính sách cảnh báo & Quản trị viên cấu hình chính sách cảnh báo: theo ngưỡng xác suất hoặc theo N thiết bị có xác suất cao nhất tùy năng lực trực. \\ \hline
-FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành mã khái niệm tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. \\ \hline
-\end{longtable}
-}
-
-\subsubsection{Yêu cầu phi chức năng}
-
-\begin{table}[H]
-\centering
-\small
-\caption{Yêu cầu phi chức năng của hệ thống}
-\label{tab:tbl-6-yeu-cau-phi-chuc-nang-cua-he-thong}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{1.52cm}|>{\raggedright\arraybackslash}p{3.62cm}|>{\raggedright\arraybackslash}p{9.2cm}|}
-\hline
-\textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\ \hline
-NFR01 & Hiệu năng & Mỗi chu kỳ suy luận, từ đọc dữ liệu tới ghi kết quả, hoàn thành trong vòng 5 phút để không chồng lấn chu kỳ kế tiếp. \\ \hline
-NFR02 & Độ tin cậy & Chu kỳ lỗi không làm hỏng kết quả của chu kỳ trước, trạng thái từng chu kỳ gồm Running, Done hoặc Failed được ghi lại. Việc chạy lại một chu kỳ cho cùng cửa sổ không tạo bản ghi trùng nhờ ràng buộc duy nhất theo mốc $\tau$ kết hợp advisory lock của PostgreSQL nhằm tránh hai tiến trình xử lý cùng một mốc. \\ \hline
-NFR03 & Khả năng truy vết & Mỗi kết quả dự báo gắn với phiên bản mô hình và phiên bản từ điển đã sinh ra nó thông qua mã chu kỳ suy luận. \\ \hline
-NFR04 & Khối lượng cảnh báo & Số cảnh báo sai nằm trong khả năng xử lý của đội ngũ NOC gồm 21 người, chính sách cảnh báo cho phép giới hạn theo ngưỡng hoặc Top N. \\ \hline
-NFR05 & Bảo mật & Mọi API yêu cầu đăng nhập, trừ đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống health check và API nhận log vốn xác thực bằng khóa API và chỉ lưu giá trị băm SHA-256. Quyền truy cập kiểm tra theo vai trò, chức năng quản trị chỉ dành cho quản trị viên. \\ \hline
-NFR06 & Khả năng bảo trì & Dịch vụ suy luận AI server tách biệt với máy chủ ứng dụng và giao diện. Việc thay phiên bản mô hình bằng thao tác đăng ký và kích hoạt, không cần sửa mã nguồn. \\ \hline
-NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. \\ \hline
-\end{tabular}
-\end{table}
-
-\subsubsection{Xác định tác nhân}
+\subsubsection{Tác nhân của hệ thống}
+\label{sec:xac-dinh-tac-nhan}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Các tác nhân của hệ thống}
-\label{tab:tbl-7-cac-tac-nhan-cua-he-thong}
+\label{tab:tac-nhan-he-thong}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.47cm}|>{\raggedright\arraybackslash}p{11.29cm}|}
 \hline
 \textbf{Tác nhân} & \textbf{Mô tả} \\ \hline
@@ -97,7 +25,7 @@ Bộ lập lịch & Tác nhân hệ thống, kích hoạt chu kỳ suy luận k�
 
 \subsubsection{Biểu đồ use case tổng quát}
 
-Từ các yêu cầu ở mục 3.2.1 và các tác nhân ở mục 3.2.3, các chức năng tương ứng với từng tác nhân như sau:
+Biểu đồ use case cụ thể hóa các yêu cầu chức năng ở mục~\ref{sec:yeu-cau-chuc-nang} theo từng tác nhân. Chẳng hạn, FR04 được triển khai qua UC03 để xem chi tiết cảnh báo và UC04 để tra cứu lịch sử dự báo.
 
 \begin{itemize}
     \item Người dùng: Đăng nhập, Đăng xuất.
@@ -110,7 +38,7 @@ Từ các yêu cầu ở mục 3.2.1 và các tác nhân ở mục 3.2.3, các c
 
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC_TongQuan.png}
 \caption{Biểu đồ use case tổng quan toàn hệ thống}
-\label{fig:hinh-3-1}
+\label{fig:use-case-tong-quan}
 \end{figure}
 
 Mô tả các use case:
@@ -119,7 +47,7 @@ Mô tả các use case:
     \item Đăng nhập: cho phép Người dùng đăng nhập vào hệ thống bằng tài khoản và mật khẩu.
     \item Đăng xuất: cho phép Người dùng kết thúc phiên làm việc.
     \item Xem danh sách cảnh báo: cho phép Kỹ sư NOC xem danh sách các thiết bị có nguy cơ sự cố theo từng chu kỳ suy luận.
-    \item Xem nguyên nhân của cảnh báo: cho phép Kỹ sư NOC xem chi tiết một dự báo cùng các mẫu log đóng góp nhiều nhất và tra cứu log gần đây của thiết bị.
+    \item Xem nguyên nhân của cảnh báo: cho phép kỹ sư NOC xem chi tiết một dự báo, các mẫu log được ưu tiên theo xác suất sự cố có điều kiện và log gần đây của thiết bị.
     \item Tra cứu lịch sử dự báo: cho phép Kỹ sư NOC xem diễn biến xác suất sự cố của một thiết bị theo thời gian.
     \item Xem chất lượng dữ liệu: cho phép Kỹ sư NOC xem số log, tỉ lệ \texttt{[UNK]} của từng chu kỳ và tình trạng dữ liệu của từng thiết bị.
     \item Quản lý thiết bị: cho phép Quản trị viên thêm thiết bị, bật/tắt giám sát, cấp và thu hồi khóa API.
@@ -127,26 +55,27 @@ Mô tả các use case:
     \item Cấu hình chính sách cảnh báo: cho phép Quản trị viên chọn chế độ cảnh báo theo Ngưỡng hoặc Top N và giá trị tương ứng.
     \item Chạy chu kỳ suy luận: cho phép Bộ lập lịch kích hoạt việc đọc log, suy luận, lưu kết quả và thông báo cho giao diện.
 \end{itemize}
-\subsubsection{Biểu đồ use case chi tiết và đặc tả}
+\subsubsection{Biểu đồ và đặc tả use case chi tiết}
+\label{sec:use-case-chi-tiet}
 
-Mỗi use case ở Hình~\ref{fig:hinh-3-1} được tách thành một biểu đồ chi tiết riêng, kèm bảng đặc tả gồm tên, tác nhân, mô tả, điều kiện, luồng chính và luồng thay thế.
+Mỗi use case ở Hình~\ref{fig:use-case-tong-quan} được tách thành một biểu đồ chi tiết riêng, kèm bảng đặc tả gồm tên, tác nhân, mô tả, điều kiện, luồng chính và luồng thay thế.
 
  \textbf{UC chi tiết cho chức năng Đăng nhập, đăng xuất}
 
-Hai use case Đăng nhập và Đăng xuất được gộp trong một biểu đồ vì cùng thuộc tác nhân Người dùng (Hình~\ref{fig:hinh-3-2}).
+Hai use case Đăng nhập và Đăng xuất được gộp trong một biểu đồ vì cùng thuộc tác nhân Người dùng (Hình~\ref{fig:use-case-uc01}).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC01_DangNhap_DangXuat.png}
 \caption{Biểu đồ use case chi tiết Đăng nhập, Đăng xuất}
-\label{fig:hinh-3-2}
+\label{fig:use-case-uc01}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC01 -- Đăng nhập, đăng xuất}
-\label{tab:tbl-8-dac-ta-use-case-uc01-dang-nhap-dang-xuat}
+\label{tab:dac-ta-uc01}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -162,20 +91,20 @@ Hai use case Đăng nhập và Đăng xuất được gộp trong một biểu �
 
 \textbf{UC chi tiết cho chức năng Xem danh sách cảnh báo}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-3} mô tả use case Xem danh sách cảnh báo của Kỹ sư NOC.
+Biểu đồ ở Hình~\ref{fig:use-case-uc02} mô tả use case Xem danh sách cảnh báo của Kỹ sư NOC.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC02_XemDanhSachCanhBao.png}
 \caption{Biểu đồ use case chi tiết Xem danh sách cảnh báo}
-\label{fig:hinh-3-3}
+\label{fig:use-case-uc02}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC02 -- Xem danh sách cảnh báo}
-\label{tab:tbl-9-dac-ta-use-case-uc02-xem-danh-sach-canh-}
+\label{tab:dac-ta-uc02}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -191,19 +120,19 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-3} mô tả use case Xem danh sách cản
 
 \textbf{UC chi tiết cho chức năng Xem nguyên nhân của cảnh báo}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-4} mô tả use case Xem nguyên nhân của cảnh báo, use case này mở rộng từ use case Xem danh sách cảnh báo.
+Biểu đồ ở Hình~\ref{fig:use-case-uc03} mô tả use case Xem nguyên nhân của cảnh báo, use case này mở rộng từ use case Xem danh sách cảnh báo.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC03_XemNguyenNhanCanhBao.png}
 \caption{Biểu đồ use case chi tiết Xem nguyên nhân của cảnh báo}
-\label{fig:hinh-3-4}
+\label{fig:use-case-uc03}
 \end{figure}
 
 {
 \small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
-\caption{Đặc tả use case UC03 -- Xem nguyên nhân của cảnh báo} \label{tab:tbl-10-dac-ta-use-case-uc03-xem-nguyen-nhan-cua} \\
+\caption{Đặc tả use case UC03 -- Xem nguyên nhân của cảnh báo} \label{tab:dac-ta-uc03} \\
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
 \endfirsthead
@@ -216,30 +145,30 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-4} mô tả use case Xem nguyên nhân c�
 \endlastfoot
 \textbf{Tên use case} & Xem nguyên nhân của cảnh báo \\ \hline
 \textbf{Tác nhân} & Kỹ sư NOC \\ \hline
-\textbf{Mô tả} & Cho phép Kỹ sư NOC xem thông tin chi tiết của một dự báo cùng danh sách các mẫu log có mức đóng góp lớn nhất vào quyết định cảnh báo, xếp hạng theo điểm ảnh hưởng $\widehat{\text{ATE}}$, đồng thời tra cứu log gần đây của thiết bị. \\ \hline
+\textbf{Mô tả} & Kỹ sư NOC xem chi tiết dự báo, các mẫu log trong cửa sổ được xếp theo xác suất sự cố có điều kiện và log gần đây của thiết bị. \\ \hline
 \textbf{Tiền điều kiện} & - Kỹ sư NOC đã đăng nhập vào hệ thống. \newline - Bản ghi dự báo được chọn tồn tại trong hệ thống. \\ \hline
 \textbf{Hậu điều kiện} & Thông tin chi tiết cảnh báo, bảng xếp hạng mẫu log nguyên nhân và chất lượng dữ liệu của thiết bị được hiển thị trên màn hình. \\ \hline
-\textbf{Luồng chính} & 1. Kỹ sư NOC chọn một cảnh báo từ danh sách cảnh báo hoặc một điểm cảnh báo trên biểu đồ lịch sử thiết bị. \newline 2. Hệ thống truy xuất chi tiết dự báo qua API GET \path{/api/predictions/{id}} và hiển thị 3 phần: \newline - Thông tin chung: tên thiết bị, IP, khoảng thời gian cửa sổ log, phiên bản mô hình, xác suất sự cố pArt. \newline - Bảng xếp hạng nguyên nhân: các mẫu log theo điểm ảnh hưởng $\widehat{\text{ATE}}$ giảm dần gồm thứ hạng, mã khái niệm, nội dung mẫu, điểm $\widehat{\text{ATE}}$ và số lần xuất hiện trong cửa sổ. \newline - Chất lượng dữ liệu của thiết bị: số log, tỉ lệ \texttt{[UNK]} và trạng thái dữ liệu trong chu kỳ. \newline 3. Kỹ sư NOC lọc bảng mẫu log hoặc mở danh sách log gần đây của thiết bị qua API GET \path{/api/devices/{id}/logs}. \newline 4. Hệ thống hiển thị kết quả lọc và nội dung log tương ứng. \\ \hline
-\textbf{Luồng thay thế} & 2.1. Trạng thái dữ liệu của thiết bị là nhiều \texttt{[UNK]} với trạng thái HighUnk: \newline 2.1.1. Hệ thống vẫn hiển thị chi tiết cảnh báo, kèm nhãn cảnh báo màu vàng ``Nhiều log chưa có trong từ điển, gợi ý nguyên nhân có thể kém tin cậy''. \newline 2.2. Không có mẫu log nào có điểm $\widehat{\text{ATE}}$ dương: \newline 2.2.1. Hệ thống hiển thị thông báo ``Không ghi nhận mẫu log bất thường nổi bật''. \newline 2.3. Bản ghi dự báo không tồn tại hoặc lỗi kết nối máy chủ: \newline 2.3.1. Hệ thống hiển thị thông báo lỗi ``Không thể tải chi tiết nguyên nhân cảnh báo'' và quay lại màn hình trước đó. \\ \hline
+\textbf{Luồng chính} & 1. Kỹ sư NOC chọn một cảnh báo từ danh sách cảnh báo hoặc một điểm cảnh báo trên biểu đồ lịch sử thiết bị. \newline 2. Hệ thống truy xuất chi tiết dự báo qua API GET \path{/api/predictions/{id}} và hiển thị 3 phần: \newline - Thông tin chung: tên thiết bị, IP, khoảng thời gian cửa sổ log, phiên bản mô hình, xác suất dự báo pArt. \newline - Bảng gợi ý mẫu log: hiển thị thứ hạng, mã khái niệm, nội dung mẫu, xác suất sự cố có điều kiện và số lần xuất hiện trong cửa sổ. \newline - Chất lượng dữ liệu của thiết bị: số log, tỉ lệ \texttt{[UNK]} và trạng thái dữ liệu trong chu kỳ. \newline 3. Kỹ sư NOC lọc bảng mẫu log hoặc mở danh sách log gần đây của thiết bị qua API GET \path{/api/devices/{id}/logs}. \newline 4. Hệ thống hiển thị kết quả lọc và nội dung log tương ứng. \\ \hline
+\textbf{Luồng thay thế} & 2.1. Trạng thái dữ liệu của thiết bị là nhiều \texttt{[UNK]} với trạng thái HighUnk: \newline 2.1.1. Hệ thống vẫn hiển thị chi tiết cảnh báo, kèm nhãn cảnh báo màu vàng ``Nhiều log chưa có trong từ điển, gợi ý nguyên nhân có thể kém tin cậy''. \newline 2.2. Không có mẫu log gợi ý cho cảnh báo: \newline 2.2.1. Hệ thống hiển thị trạng thái rỗng của bảng. \newline 2.3. Bản ghi dự báo không tồn tại hoặc lỗi kết nối máy chủ: \newline 2.3.1. Hệ thống hiển thị thông báo lỗi ``Không thể tải chi tiết nguyên nhân cảnh báo'' và quay lại màn hình trước đó. \\ \hline
 \end{longtable}
 }
 
 \textbf{UC chi tiết cho chức năng Tra cứu lịch sử dự báo}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-5} mô tả use case Tra cứu lịch sử dự báo của một thiết bị.
+Biểu đồ ở Hình~\ref{fig:use-case-uc04} mô tả use case Tra cứu lịch sử dự báo của một thiết bị.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC04_TraCuuLichSuDuBao.png}
 \caption{Biểu đồ use case chi tiết Tra cứu lịch sử dự báo}
-\label{fig:hinh-3-5}
+\label{fig:use-case-uc04}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC04 -- Tra cứu lịch sử dự báo}
-\label{tab:tbl-11-dac-ta-use-case-uc04-tra-cuu-lich-su-du-}
+\label{tab:dac-ta-uc04}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -255,20 +184,20 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-5} mô tả use case Tra cứu lịch s�
 
 \textbf{UC chi tiết cho chức năng Xem chất lượng dữ liệu}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-6} mô tả use case Xem chất lượng dữ liệu đầu vào của các chu kỳ suy luận.
+Biểu đồ ở Hình~\ref{fig:use-case-uc05} mô tả use case Xem chất lượng dữ liệu đầu vào của các chu kỳ suy luận.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC05_XemChatLuongDuLieu.png}
 \caption{Biểu đồ use case chi tiết Xem chất lượng dữ liệu}
-\label{fig:hinh-3-6}
+\label{fig:use-case-uc05}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC05 -- Xem chất lượng dữ liệu}
-\label{tab:tbl-12-dac-ta-use-case-uc05-xem-chat-luong-du-l}
+\label{tab:dac-ta-uc05}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -284,20 +213,20 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-6} mô tả use case Xem chất lượng 
 
 \textbf{UC chi tiết cho chức năng Quản lý thiết bị}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-7} mô tả use case Quản lý thiết bị, gồm các thao tác xem danh sách, thêm thiết bị, bật/tắt giám sát và quản lý khóa API.
+Biểu đồ ở Hình~\ref{fig:use-case-uc06} mô tả use case Quản lý thiết bị, gồm các thao tác xem danh sách, thêm thiết bị, bật/tắt giám sát và quản lý khóa API.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC06_QuanLyThietBi.png}
 \caption{Biểu đồ use case chi tiết Quản lý thiết bị}
-\label{fig:hinh-3-7}
+\label{fig:use-case-uc06}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC06 -- Quản lý thiết bị}
-\label{tab:tbl-13-dac-ta-use-case-uc06-quan-ly-thiet-bi}
+\label{tab:dac-ta-uc06}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -313,49 +242,49 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-7} mô tả use case Quản lý thiết b
 
 \textbf{UC chi tiết cho chức năng Quản lý phiên bản mô hình}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-8} mô tả use case Quản lý phiên bản mô hình của Quản trị viên.
+Biểu đồ ở Hình~\ref{fig:use-case-uc07} mô tả use case Quản lý phiên bản mô hình của Quản trị viên.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC07_QuanLyPhienBanMoHinh.png}
 \caption{Biểu đồ use case chi tiết Quản lý phiên bản mô hình}
-\label{fig:hinh-3-8}
+\label{fig:use-case-uc07}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC07 -- Quản lý phiên bản mô hình}
-\label{tab:tbl-14-}
+\label{tab:dac-ta-uc07}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
 \textbf{Tên use case} & Quản lý phiên bản mô hình	 \\ \hline
 \textbf{Tác nhân} & Quản trị viên \\ \hline
-\textbf{Mô tả} & Cho phép Quản trị viên xem danh sách phiên bản mô hình dự báo, đăng ký phiên bản mới đã huấn luyện ngoài hệ thống và kích hoạt phiên bản dùng cho suy luận định kỳ. \\ \hline
+\textbf{Mô tả} & Quản trị viên xem, đăng ký và kích hoạt bản ghi phiên bản mô hình dự báo trong PostgreSQL. \\ \hline
 \textbf{Tiền điều kiện} & - Quản trị viên đã đăng nhập vào hệ thống. \newline - Tệp trọng số mô hình và phiên bản từ điển mẫu log tương ứng đã có sẵn trong hệ thống. \\ \hline
-\textbf{Hậu điều kiện} & Phiên bản mới được lưu vào cơ sở dữ liệu, hoặc trạng thái kích hoạt được cập nhật , bảo đảm tại một thời điểm chỉ có một phiên bản đang kích hoạt. \\ \hline
-\textbf{Luồng chính} & 1. Quản trị viên chọn mục ``Phiên bản mô hình'', hệ thống hiển thị danh sách qua API GET \path{/api/models} gồm tên, đường dẫn trọng số, phiên bản từ điển, trạng thái kích hoạt. \newline 2. Quản trị viên nhấn ``Đăng ký phiên bản'', nhập tên, đường dẫn trọng số ART v2, phiên bản từ điển và lưu qua API POST \path{/api/models}. \newline 3. Hệ thống kiểm tra phiên bản từ điển đã tồn tại, lưu phiên bản mới ở trạng thái chưa kích hoạt. \newline 4. Quản trị viên chọn một phiên bản và nhấn ``Kích hoạt'' qua API POST \path{/api/models/{id}/activate}. \newline 5. Hệ thống đặt phiên bản được chọn là đang kích hoạt, tắt các phiên bản khác để chu kỳ suy luận kế tiếp sử dụng phiên bản mới. \\ \hline
+\textbf{Hậu điều kiện} & Sau khi đăng ký, bản ghi mới ở trạng thái chưa kích hoạt. Sau khi kích hoạt, chỉ bản ghi được chọn có \texttt{IsActive = true}. \\ \hline
+\textbf{Luồng chính} & 1. Quản trị viên chọn mục ``Phiên bản mô hình'', hệ thống hiển thị danh sách qua API GET \path{/api/models} gồm tên, đường dẫn trọng số, phiên bản từ điển, trạng thái kích hoạt. \newline 2. Quản trị viên nhấn ``Đăng ký phiên bản'', nhập tên, đường dẫn trọng số ART v2, phiên bản từ điển và lưu qua API POST \path{/api/models}. \newline 3. Hệ thống kiểm tra phiên bản từ điển đã tồn tại, lưu phiên bản mới ở trạng thái chưa kích hoạt. \newline 4. Quản trị viên chọn một phiên bản và nhấn ``Kích hoạt'' qua API POST \path{/api/models/{id}/activate}. \newline 5. Hệ thống cập nhật \texttt{IsActive} trong PostgreSQL, bật bản ghi được chọn và tắt bản ghi đang kích hoạt trước đó. \\ \hline
 \textbf{Luồng thay thế} & 3.1. Phiên bản từ điển không tồn tại hoặc tên phiên bản trùng: \newline 3.1.1. Hệ thống báo lỗi cụ thể, không lưu phiên bản và yêu cầu nhập lại. \\ \hline
 \end{tabular}
 \end{table}
 
 \textbf{UC chi tiết cho chức năng Cấu hình chính sách cảnh báo}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-9} mô tả use case Cấu hình chính sách cảnh báo.
+Biểu đồ ở Hình~\ref{fig:use-case-uc08} mô tả use case Cấu hình chính sách cảnh báo.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC08_CauHinhChinhSachCanhBao.png}
 \caption{Biểu đồ use case chi tiết Cấu hình chính sách cảnh báo}
-\label{fig:hinh-3-9}
+\label{fig:use-case-uc08}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Đặc tả use case UC08 -- Cấu hình chính sách cảnh báo}
-\label{tab:tbl-15-dac-ta-use-case-uc08-cau-hinh-chinh-sach}
+\label{tab:dac-ta-uc08}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -371,19 +300,19 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-9} mô tả use case Cấu hình chính s
 
 \textbf{UC chi tiết cho chức năng Chạy chu kỳ suy luận}
 
-Biểu đồ ở Hình~\ref{fig:hinh-3-10} mô tả use case Chạy chu kỳ suy luận do Bộ lập lịch kích hoạt, bao gồm các bước đọc log, gọi AI server, ước lượng nguyên nhân, đánh giá chất lượng dữ liệu và công bố kết quả.
+Biểu đồ ở Hình~\ref{fig:use-case-uc09} mô tả use case Chạy chu kỳ suy luận do Bộ lập lịch kích hoạt, bao gồm các bước đọc log, gọi AI server, ước lượng nguyên nhân, đánh giá chất lượng dữ liệu và công bố kết quả.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_UC09_ChayChuKySuyLuan.png}
 \caption{Biểu đồ use case chi tiết Chạy chu kỳ suy luận}
-\label{fig:hinh-3-10}
+\label{fig:use-case-uc09}
 \end{figure}
 
 {
 \small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{11.16cm}|}
-\caption{Đặc tả use case UC09 -- Chạy chu kỳ suy luận} \label{tab:tbl-16-dac-ta-use-case-uc09-chay-chu-ky-suy-lua} \\
+\caption{Đặc tả use case UC09 -- Chạy chu kỳ suy luận} \label{tab:dac-ta-uc09} \\
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
 \endfirsthead
@@ -396,62 +325,75 @@ Biểu đồ ở Hình~\ref{fig:hinh-3-10} mô tả use case Chạy chu kỳ suy
 \endlastfoot
 \textbf{Tên use case} & Chạy chu kỳ suy luận \\ \hline
 \textbf{Tác nhân} & Bộ lập lịch \\ \hline
-\textbf{Mô tả} & Định kỳ mỗi 5 phút, Bộ lập lịch kích hoạt hệ thống suy luận dự báo sự cố cho toàn bộ thiết bị đang giám sát dựa trên cửa sổ log 15 phút gần nhất, ước lượng các mẫu log nguyên nhân theo điểm $\widehat{\text{ATE}}$, tính chất lượng dữ liệu và công bố kết quả. \\ \hline
-\textbf{Tiền điều kiện} & - Có đúng một phiên bản mô hình ở trạng thái kích hoạt. \newline - AI server sẵn sàng, log của cửa sổ ($\tau -$ 15 phút, $\tau$] đã có trong MongoDB. \\ \hline
+\textbf{Mô tả} & Định kỳ mỗi 5 phút, bộ lập lịch kích hoạt chu kỳ dự báo sự cố từ cửa sổ log 15 phút gần nhất của các thiết bị đang giám sát. Hệ thống chọn các mẫu log gợi ý theo xác suất sự cố có điều kiện, đánh giá chất lượng dữ liệu và công bố kết quả. \\ \hline
+\textbf{Tiền điều kiện} & - Có đúng một bản ghi mô hình đang kích hoạt. \newline - AI server sẵn sàng với tệp trọng số và từ điển khớp với bản ghi đang kích hoạt. \newline - Log của cửa sổ ($\tau -$ 15 phút, $\tau$] đã có trong MongoDB. \\ \hline
 \textbf{Hậu điều kiện} & Kết quả dự báo, mẫu log nguyên nhân và chất lượng dữ liệu của chu kỳ được lưu vào PostgreSQL, chu kỳ ở trạng thái Done và sự kiện hoàn thành được đẩy tới giao diện. \\ \hline
-\textbf{Luồng chính} & 1. Đến mốc 5 phút, Bộ lập lịch gửi tác vụ suy luận tới RabbitMQ, JobRunner nhận tác vụ và gọi InferenceService.RunCycleAsync. \newline 2. Hệ thống xác định mốc $\tau$ theo chu kỳ 5 phút, lấy advisory lock của PostgreSQL theo $\tau$ và tạo bản ghi chu kỳ ở trạng thái Running với cửa sổ ($\tau -$ 15 phút, $\tau$]. \newline 3. Hệ thống lấy phiên bản mô hình đang kích hoạt, danh sách thiết bị đang giám sát và đọc log của cửa sổ từ MongoDB, gom thành chuỗi mã khái niệm theo thiết bị. \newline 4. Hệ thống gọi AI server tại endpoint POST /forward để nhận logits, tính xác suất sự cố pArt bằng softmax và áp dụng chính sách cảnh báo theo Ngưỡng hoặc Top N. \newline 5. Với các thiết bị bị cảnh báo, hệ thống ước lượng các mẫu log nguyên nhân và xếp hạng theo điểm ảnh hưởng $\widehat{\text{ATE}}$. \newline 6. Hệ thống đánh giá chất lượng dữ liệu từng thiết bị gồm Ok, MissingLog hoặc HighUnk và toàn chu kỳ, lưu kết quả vào PostgreSQL, chuyển chu kỳ sang Done. \newline 7. Hệ thống công bố sự kiện hoàn thành lên kênh Redis monitor:run để App chuyển tiếp tới giao diện qua SignalR. \\ \hline
+\textbf{Luồng chính} & 1. Đến mốc 5 phút, Bộ lập lịch gửi tác vụ suy luận tới RabbitMQ, JobRunner nhận tác vụ và gọi InferenceService.RunCycleAsync. \newline 2. Hệ thống xác định mốc $\tau$ theo chu kỳ 5 phút, lấy advisory lock của PostgreSQL theo $\tau$ và tạo bản ghi chu kỳ ở trạng thái Running với cửa sổ ($\tau -$ 15 phút, $\tau$]. \newline 3. Hệ thống lấy phiên bản mô hình đang kích hoạt, danh sách thiết bị đang giám sát và đọc log của cửa sổ từ MongoDB, gom thành chuỗi mã khái niệm theo thiết bị. \newline 4. Hệ thống gọi AI server tại endpoint POST /forward để nhận logits, tính xác suất sự cố pArt bằng softmax và áp dụng chính sách cảnh báo theo Ngưỡng hoặc Top N. \newline 5. Với thiết bị bị cảnh báo được chọn để gợi ý, hệ thống xếp các mã khái niệm xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện và lấy tối đa $K$ mã đứng đầu. \newline 6. Hệ thống đánh giá chất lượng dữ liệu từng thiết bị gồm Ok, MissingLog hoặc HighUnk và toàn chu kỳ, lưu kết quả vào PostgreSQL, chuyển chu kỳ sang Done. \newline 7. Hệ thống công bố sự kiện hoàn thành lên kênh Redis monitor:run để App chuyển tiếp tới giao diện qua SignalR. \\ \hline
 \textbf{Luồng thay thế} & 2.1. Một tiến trình khác đang xử lý cùng mốc $\tau$ do không lấy được khóa: \newline 2.1.1. Hệ thống ghi nhận ``đang được tiến trình khác xử lý'' và bỏ qua, không báo lỗi. \newline 2.2. Chu kỳ của mốc $\tau$ đã ở trạng thái Done: \newline 2.2.1. Hệ thống bỏ qua, không tạo bản ghi trùng, nếu Failed hoặc Running thì xử lý lại. \newline 3.1. Không có phiên bản mô hình nào đang kích hoạt: \newline 3.1.1. Hệ thống đánh dấu chu kỳ Failed kèm thông tin lỗi. \newline 4.1. AI server lỗi hoặc quá thời gian chờ timeout: \newline 4.1.1. Hệ thống đánh dấu chu kỳ Failed, ghi lỗi vào trường Error, công bố sự kiện RunFailed, còn kết quả các chu kỳ trước được giữ nguyên. \\ \hline
 \end{longtable}
 }
 
 \subsubsection{Biểu đồ hoạt động}
 
-Hình~\ref{fig:hinh-3-11} trình bày biểu đồ hoạt động của một chu kỳ suy luận, Hình~\ref{fig:hinh-3-12} trình bày hoạt động của Kỹ sư NOC khi xử lý một cảnh báo.
+Hình~\ref{fig:hoat-dong-chu-ky-suy-luan} trình bày biểu đồ hoạt động của một chu kỳ suy luận, Hình~\ref{fig:hoat-dong-xu-ly-canh-bao} trình bày hoạt động của Kỹ sư NOC khi xử lý một cảnh báo.
 
-Chu kỳ suy luận tại Hình~\ref{fig:hinh-3-11} bắt đầu khi Scheduler kích hoạt theo lịch cron, sử dụng khóa Redis để chỉ một bản App phát lệnh và gửi tác vụ tới RabbitMQ. JobRunner nhận tác vụ và gọi RunCycleAsync. Nút quyết định ``Lấy được khóa?'' kiểm tra advisory lock của PostgreSQL của mốc $\tau$: nếu tiến trình khác đang xử lý thì kết thúc chu kỳ này. Nếu lấy được khóa, hệ thống xác định mốc $\tau$ và cửa sổ 15 phút, đọc log từ MongoDB và gom token theo thiết bị, gọi AI server lấy logits, tính pArt bằng softmax và áp dụng chính sách cảnh báo. Nút quyết định ``pArt vượt ngưỡng?'' rẽ nhánh: thiết bị bị cảnh báo được ước lượng nguyên nhân từ ConceptIncidentStatistics, các thiết bị khác chuyển thẳng sang đánh giá chất lượng dữ liệu với ngưỡng \texttt{[UNK]} là 20\%. Cuối cùng kết quả được lưu vào PostgreSQL, sự kiện monitor:run được đẩy lên Redis, App chuyển tiếp qua SignalR và Dashboard cập nhật danh sách cảnh báo.
+Chu kỳ suy luận tại Hình~\ref{fig:hoat-dong-chu-ky-suy-luan} bắt đầu khi Scheduler kích hoạt theo lịch cron, sử dụng khóa Redis để chỉ một bản App phát lệnh và gửi tác vụ tới RabbitMQ. JobRunner nhận tác vụ và gọi RunCycleAsync. Nút quyết định ``Lấy được khóa?'' kiểm tra advisory lock của PostgreSQL của mốc $\tau$: nếu tiến trình khác đang xử lý thì kết thúc chu kỳ này. Nếu lấy được khóa, hệ thống xác định mốc $\tau$ và cửa sổ 15 phút, đọc log từ MongoDB và gom token theo thiết bị, gọi AI server lấy logits, tính pArt bằng softmax và áp dụng chính sách cảnh báo. Nhánh có cảnh báo tạo danh sách mẫu log gợi ý từ \texttt{ConceptIncidentStatistics}. Hệ thống đánh giá chất lượng dữ liệu với ngưỡng \texttt{[UNK]} là 20\%, lưu kết quả vào PostgreSQL và chuyển tiếp sự kiện qua Redis và SignalR để Dashboard cập nhật cảnh báo.
+
+Để gợi ý mẫu log cho một cảnh báo, hệ thống gom các lần xuất hiện của cùng một mã khái niệm trong cửa sổ quan sát của thiết bị và bỏ qua \texttt{[UNK]}. Với mỗi mã $t$, hệ thống tra xác suất sự cố có điều kiện từ dữ liệu lịch sử. Xác suất này được ước lượng bằng tỉ lệ cửa sổ có nhãn sự cố trong số các cửa sổ lịch sử chứa $t$. Khi thiếu thống kê cho một mã, bản cài đặt dùng điểm mặc định của mã đó để xếp hạng. Hệ thống sắp xếp các mã theo điểm giảm dần, dùng số lần xuất hiện trong cửa sổ hiện tại để phân thứ hạng khi điểm bằng nhau, rồi trả tối đa $K$ mẫu log đứng đầu theo cấu hình. Kỹ sư dùng danh sách này để ưu tiên tra cứu log.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_AD_ChuKySuyLuan.png}
 \caption{Biểu đồ hoạt động của chu kỳ suy luận}
-\label{fig:hinh-3-11}
+\label{fig:hoat-dong-chu-ky-suy-luan}
 \end{figure}
 
-Hoạt động xử lý cảnh báo của Kỹ sư NOC tại Hình~\ref{fig:hinh-3-12} diễn ra như sau: sau khi đăng nhập Dashboard, kỹ sư xem danh sách cảnh báo mới nhất, nếu không có cảnh báo thì kết thúc. Nếu có, kỹ sư chọn cảnh báo cần xem, xem nguyên nhân dự báo qua các khái niệm log đóng góp, tra cứu log của thiết bị trong cửa sổ dự báo, rồi kiểm tra chất lượng dữ liệu của thiết bị. Nếu dữ liệu đủ tin cậy, kỹ sư xác nhận nguy cơ và xử lý thiết bị. Ngược lại, nếu thiếu log hoặc có nhiều \texttt{[UNK]}, kỹ sư kiểm tra nguồn gửi log trước khi kết luận.
+Sau khi đăng nhập Dashboard, kỹ sư NOC xem danh sách cảnh báo mới nhất theo quy trình ở Hình~\ref{fig:hoat-dong-xu-ly-canh-bao}. Khi có cảnh báo, kỹ sư xem các mẫu log gợi ý theo thứ hạng, tra cứu log của thiết bị trong cửa sổ dự báo rồi kiểm tra chất lượng dữ liệu. Nếu dữ liệu đủ tin cậy, kỹ sư xác nhận nguy cơ và xử lý thiết bị. Nếu thiếu log hoặc có nhiều \texttt{[UNK]}, kỹ sư kiểm tra nguồn gửi log trước khi kết luận.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_AD_NOCXuLyCanhBao.png}
 \caption{Biểu đồ hoạt động xử lý cảnh báo của kỹ sư NOC}
-\label{fig:hinh-3-12}
+\label{fig:hoat-dong-xu-ly-canh-bao}
 \end{figure}
 
 \subsection{Thiết kế hệ thống}
 
-\subsubsection{Thiết kế kiến trúc}
+\subsubsection{Kiến trúc hệ thống}
 
-Hệ thống được thiết kế theo bốn tầng, như minh họa trong Hình~\ref{fig:hinh-3-13}:
+Hình~\ref{fig:kien-truc-he-thong} minh họa kiến trúc bốn tầng của hệ thống. Các thành phần chính gồm máy chủ ứng dụng ART.BE trên .NET 8, giao diện Vue 3 và dịch vụ suy luận FastAPI chạy mô hình ART v2.
 
 \begin{itemize}
     \item Tầng giao diện: ứng dụng web SPA viết bằng Vue 3 đóng vai trò Dashboard cho Kỹ sư NOC và Quản trị viên, gọi REST API/JSON tới App và nhận sự kiện thời gian thực bằng SignalR client.
     \item Tầng ứng dụng: ART.BE.App cung cấp REST API, trang quản trị, SignalR hub /hubs/monitor và bộ lập lịch tác vụ. ART.BE.JobRunner là tiến trình chạy tác vụ như InferenceWorker nhận việc qua RabbitMQ, còn ART.Simulator giả lập thiết bị gửi log tới API ingest.
     \item Tầng nghiệp vụ và hạ tầng: ART.BE.BL chứa thực thể, DTO và interface dịch vụ. ART.BE.DL gồm AppDbContext, cấu hình EF và repository. ART.BE.IL cài đặt các dịch vụ hạ tầng như InferenceService, AiInferenceClient, MongoLogEventStore, Redis, RabbitMQ, MinIO\dots{}, còn ART.BE.Shared chứa các tiện ích dùng chung. Phụ thuộc theo chiều Shared $\leftarrow$ BL $\leftarrow$ DL $\leftarrow$ IL $\leftarrow$ App/JobRunner.
-    \item Tầng dữ liệu và AI: PostgreSQL lưu cấu hình và kết quả dự báo, MongoDB lưu log thô ngắn hạn, Redis lưu khóa, thống kê và kênh sự kiện, RabbitMQ làm hàng đợi tác vụ, MinIO lưu tệp và log tác vụ, còn AI Server chạy LogBERT cung cấp endpoint POST /forward.
+    \item Tầng dữ liệu và AI: PostgreSQL lưu cấu hình và kết quả dự báo, MongoDB lưu log thô ngắn hạn, Redis lưu khóa, thống kê và kênh sự kiện, RabbitMQ làm hàng đợi tác vụ, MinIO lưu tệp và log tác vụ. Dịch vụ suy luận chạy ART v2 và nhận yêu cầu qua \texttt{POST /forward}.
 \end{itemize}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_KienTruc4Tang.png}
+\definecolor{architectureblue}{RGB}{122,207,245}
+\begin{tikzpicture}
+    \node[anchor=south west, inner sep=0, outer sep=0] (architecture) at (0,0) {%
+        \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_KienTruc4Tang.png}};
+    % Set the deployed model label in the lower-right component.
+    \begin{scope}[x={(architecture.south east)}, y={(architecture.north west)}]
+        \fill[architectureblue] (0.809,0.035) rectangle (0.911,0.058);
+        \node[anchor=west, inner sep=0, font=\sffamily\bfseries\fontsize{4.5}{4.5}\selectfont] at (0.811,0.0465) {AI Server (ART v2)};
+    \end{scope}
+\end{tikzpicture}
 \caption{Kiến trúc tổng thể của hệ thống}
-\label{fig:hinh-3-13}
+\label{fig:kien-truc-he-thong}
 \end{figure}
 
-Dịch vụ suy luận được tách thành thành phần riêng với giao tiếp xác định như mô tả tại Bảng~\ref{tab:tbl-17-giao-tiep-vao-ra-cua-dich-vu-suy-luan-ai}, để có thể thay phiên bản mô hình mà không ảnh hưởng tới các thành phần khác.
+Dịch vụ suy luận giao tiếp với ứng dụng theo Bảng~\ref{tab:giao-tiep-dich-vu-suy-luan}. Quản trị viên đăng ký và kích hoạt bản ghi phiên bản trong PostgreSQL. Khi khởi động, FastAPI nạp tệp trọng số và từ điển theo cấu hình triển khai. Mỗi yêu cầu \texttt{POST /forward} thực hiện suy luận với mô hình đã nạp. Bản triển khai hiện tại dùng xác suất của ART v2 làm xác suất kết hợp. Trường xác suất LightGBM để trống và các trường liên quan đến SNMP được giữ trong cơ sở dữ liệu để mở rộng sau này.
+
+Để đáp ứng FR02, khi chu kỳ hoàn thành, JobRunner gửi sự kiện qua Redis. Máy chủ ứng dụng chuyển tiếp sự kiện qua SignalR để dashboard tải kết quả mới.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Giao tiếp vào/ra của dịch vụ suy luận (AI server)}
-\label{tab:tbl-17-giao-tiep-vao-ra-cua-dich-vu-suy-luan-ai}
+\label{tab:giao-tiep-dich-vu-suy-luan}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.47cm}|>{\raggedright\arraybackslash}p{11.29cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
@@ -462,70 +404,70 @@ Ràng buộc & Mã khái niệm phải thuộc từ điển của phiên bản m
 \end{tabular}
 \end{table}
 
-Mô hình triển khai vật lý được thể hiện ở Hình~\ref{fig:hinh-3-14}. Hệ thống đóng gói thành ba image (App, Runner, Simulator) được GitHub Actions xây dựng và triển khai qua ssh, còn AI server chạy trong container logbert-api.
+Mô hình triển khai vật lý được thể hiện ở Hình~\ref{fig:so-do-trien-khai}. Hệ thống đóng gói thành ba image (App, Runner, Simulator) được GitHub Actions xây dựng và triển khai qua ssh, còn AI server chạy trong container logbert-api.
 
 \begin{itemize}
     \item Máy người dùng: trình duyệt chạy ứng dụng Vue 3 SPA, truy cập hệ thống qua HTTPS.
     \item VPS chính: nginx lắng nghe cổng 443 và chuyển tiếp HTTP tới container art-be-app (API, SignalR, bộ lập lịch).
     \item VPS worker: container art-be-runner (JobRunner chạy InferenceWorker) và art-be-sim (bộ giả lập, cổng 5200) gửi log tới API ingest qua HTTPS.
     \item Dịch vụ dữ liệu dùng chung: PostgreSQL, MongoDB, Redis, RabbitMQ, MinIO, trong đó App và Runner kết nối tới từng dịch vụ qua TCP/AMQP (PostgreSQL, MongoDB, Redis, RabbitMQ, MinIO).
-    \item Máy chủ AI: container logbert-api chạy ở cổng 8000 để Runner và App gọi POST /forward qua HTTP.
+    \item Máy chủ AI: container \texttt{logbert-api} chạy dịch vụ FastAPI với mô hình ART v2. Runner và App gọi \texttt{POST /forward} qua HTTP trên cổng 8000.
 \end{itemize}
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_Deployment.png}
 \caption{Biểu đồ triển khai của hệ thống}
-\label{fig:hinh-3-14}
+\label{fig:so-do-trien-khai}
 \end{figure}
 
 \subsubsection{Biểu đồ tuần tự}
 
-Hình~\ref{fig:hinh-3-15} mô tả trình tự xử lý một chu kỳ suy luận. Hình~\ref{fig:hinh-3-16} mô tả trình tự khi Kỹ sư NOC xem chi tiết nguyên nhân của một cảnh báo. Hình~\ref{fig:hinh-3-17} mô tả trình tự kích hoạt phiên bản mô hình.
+Hình~\ref{fig:tuan-tu-chu-ky-suy-luan} mô tả trình tự xử lý một chu kỳ suy luận. Hình~\ref{fig:tuan-tu-tra-cuu-canh-bao} mô tả trình tự khi Kỹ sư NOC xem chi tiết nguyên nhân của một cảnh báo. Hình~\ref{fig:tuan-tu-kich-hoat-mo-hinh} mô tả trình tự kích hoạt phiên bản mô hình.
 
-Trong chu kỳ suy luận tại Hình~\ref{fig:hinh-3-15}, Scheduler gửi tác vụ qua RabbitMQ tới InferenceWorker. InferenceWorker gọi InferenceService, dịch vụ này lấy advisory lock trên PostgreSQL, đọc log theo cửa sổ từ MongoDB, gọi AI server tại endpoint POST /forward nhận logits, tự tính softmax, áp dụng chính sách cảnh báo và ước lượng nguyên nhân, ghi dự báo, nguyên nhân và chất lượng dữ liệu vào PostgreSQL rồi trả kết quả cho Worker, sau đó Worker công bố sự kiện monitor:run lên Redis.
+Trong chu kỳ suy luận tại Hình~\ref{fig:tuan-tu-chu-ky-suy-luan}, Scheduler gửi tác vụ qua RabbitMQ tới InferenceWorker. InferenceWorker gọi InferenceService, dịch vụ này lấy advisory lock trên PostgreSQL, đọc log theo cửa sổ từ MongoDB, gọi AI server tại endpoint POST /forward nhận logits, tự tính softmax, áp dụng chính sách cảnh báo và ước lượng nguyên nhân, ghi dự báo, nguyên nhân và chất lượng dữ liệu vào PostgreSQL rồi trả kết quả cho Worker, sau đó Worker công bố sự kiện monitor:run lên Redis.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_SD_ChuKySuyLuan.png}
 \caption{Biểu đồ tuần tự chu kỳ suy luận}
-\label{fig:hinh-3-15}
+\label{fig:tuan-tu-chu-ky-suy-luan}
 \end{figure}
 
-Khi xem nguyên nhân cảnh báo tại Hình~\ref{fig:hinh-3-16}, Kỹ sư NOC chọn một cảnh báo trên Dashboard. Dashboard gọi GET \path{/api/predictions/{id}} tới PredictionsController, controller gọi PredictionQueryService.GetPredictionAsync để truy vấn PostgreSQL và trả về chi tiết dự báo kèm danh sách nguyên nhân, Dashboard hiển thị cho kỹ sư.
+Khi xem nguyên nhân cảnh báo tại Hình~\ref{fig:tuan-tu-tra-cuu-canh-bao}, Kỹ sư NOC chọn một cảnh báo trên Dashboard. Dashboard gọi GET \path{/api/predictions/{id}} tới PredictionsController, controller gọi PredictionQueryService.GetPredictionAsync để truy vấn PostgreSQL và trả về chi tiết dự báo kèm danh sách nguyên nhân, Dashboard hiển thị cho kỹ sư.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_SD_XemNguyenNhanCanhBao.png}
 \caption{Biểu đồ tuần tự xem chi tiết nguyên nhân cảnh báo}
-\label{fig:hinh-3-16}
+\label{fig:tuan-tu-tra-cuu-canh-bao}
 \end{figure}
 
-Khi kích hoạt phiên bản mô hình tại Hình~\ref{fig:hinh-3-17}, Quản trị viên chọn phiên bản trên Dashboard. Dashboard gọi POST \path{/api/models/{id}/activate} tới ModelsController, controller gọi ModelVersionService.ActivateAsync để tắt các phiên bản đang kích hoạt và bật phiên bản được chọn trong PostgreSQL, sau đó trả kết quả cho giao diện.
+Khi kích hoạt phiên bản mô hình tại Hình~\ref{fig:tuan-tu-kich-hoat-mo-hinh}, quản trị viên chọn phiên bản trên Dashboard. Dashboard gọi POST \path{/api/models/{id}/activate} tới ModelsController, controller gọi ModelVersionService.ActivateAsync để tắt các bản ghi đang kích hoạt và bật bản ghi được chọn trong PostgreSQL, sau đó trả kết quả cho giao diện. Quy trình nạp tệp trọng số tương ứng vào FastAPI được trình bày ở mục~\ref{sec:trien-khai-he-thong}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_SD_KichHoatPhienBanMoHinh.png}
 \caption{Biểu đồ tuần tự kích hoạt phiên bản mô hình}
-\label{fig:hinh-3-17}
+\label{fig:tuan-tu-kich-hoat-mo-hinh}
 \end{figure}
 
 \subsubsection{Biểu đồ lớp}
 
 \paragraph{a) Thiết kế lớp thực thể}
-Các lớp thực thể được xác định theo phương pháp trích xuất và đánh giá danh từ từ phần mô tả chức năng ở mục 3.2.
+Các lớp thực thể được xác định từ các đối tượng nghiệp vụ trong bảng yêu cầu chức năng ở mục~\ref{sec:yeu-cau-chuc-nang}.
 
 Bước 1 -- Trích xuất danh từ:
 
 \begin{itemize}
     \item Danh từ chỉ người: người dùng, kỹ sư NOC, quản trị viên, vai trò.
     \item Danh từ chỉ vật: thiết bị, khóa API, màn hình, nút, AI server.
-    \item Danh từ chỉ thông tin: log, mã khái niệm, mẫu log, từ điển, cửa sổ log, phiên bản mô hình, chu kỳ suy luận, dự báo, xác suất, nguyên nhân, điểm ảnh hưởng $\widehat{\text{ATE}}$, chất lượng dữ liệu, tỉ lệ \texttt{[UNK]}, chính sách cảnh báo, ngưỡng, chế độ cảnh báo, tên đăng nhập, mật khẩu.
+    \item Danh từ chỉ thông tin: log, mã khái niệm, mẫu log, từ điển, cửa sổ log, phiên bản mô hình, chu kỳ suy luận, dự báo, xác suất dự báo, mẫu log gợi ý, xác suất sự cố có điều kiện, chất lượng dữ liệu, tỉ lệ \texttt{[UNK]}, chính sách cảnh báo, ngưỡng, chế độ cảnh báo, tên đăng nhập, mật khẩu.
 \end{itemize}
 Bước 2 -- Đánh giá danh từ:
 
 \begin{itemize}
     \item Danh từ trừu tượng hoặc thuộc giao diện như hệ thống, màn hình, nút và AI server: không đề xuất lớp thực thể.
-    \item Danh từ là thuộc tính của lớp khác như xác suất, ngưỡng, điểm ảnh hưởng $\widehat{\text{ATE}}$, tỉ lệ \texttt{[UNK]}, tên đăng nhập và mật khẩu: chuyển thành thuộc tính.
+    \item Danh từ chỉ đặc trưng như xác suất dự báo, ngưỡng cảnh báo, xác suất sự cố có điều kiện, tỉ lệ \texttt{[UNK]}, tên đăng nhập và mật khẩu được biểu diễn bằng thuộc tính của lớp tương ứng.
     \item Người dùng $\rightarrow$ lớp User, kỹ sư NOC và quản trị viên không tách lớp riêng mà là các vai trò $\rightarrow$ lớp Role.
     \item Thiết bị $\rightarrow$ lớp Device, khóa API $\rightarrow$ lớp DeviceApiKey, cửa sổ log $\rightarrow$ lớp LogWindow. Từng dòng log không tạo lớp trong PostgreSQL vì được lưu trong MongoDB thuộc collection log\_events.
     \item Từ điển $\rightarrow$ lớp LogDictionary, mẫu log $\rightarrow$ lớp LogTemplate, phiên bản mô hình $\rightarrow$ lớp ModelVersion.
@@ -546,25 +488,25 @@ Bước 3 -- Xác định quan hệ số lượng giữa các thực thể:
 \end{itemize}
 Bước 4 -- Xác định quan hệ đối tượng: các quan hệ kết hợp chặt dạng composition gồm InferenceRun -- Prediction, InferenceRun -- RunQuality, InferenceRun -- DeviceQuality, Prediction -- PredictionCause và LogDictionary -- LogTemplate: xóa đối tượng cha thì xóa theo các đối tượng con. Các quan hệ còn lại là kết hợp dạng association: Device và ModelVersion không cho xóa khi còn dữ liệu tham chiếu.
 
-Bước 5 -- Bổ sung thuộc tính định danh và kiểu dữ liệu: mọi lớp thực thể kế thừa lớp BaseEntity gồm Id kiểu long làm khóa chính, GuidId kiểu Guid duy nhất dùng làm mã trả về trong API, CreatedAt, CreatedBy, LastModifiedAt, LastModifiedBy. Các thuộc tính và kiểu dữ liệu riêng của từng lớp được thể hiện trong biểu đồ và mô tả ở mục 3.3.4.
+Bước 5 -- Bổ sung thuộc tính định danh và kiểu dữ liệu: mọi lớp thực thể kế thừa lớp BaseEntity gồm Id kiểu long làm khóa chính, GuidId kiểu Guid duy nhất dùng làm mã trả về trong API, CreatedAt, CreatedBy, LastModifiedAt, LastModifiedBy. Biểu đồ và mục~\ref{sec:thiet-ke-co-so-du-lieu} trình bày các thuộc tính và kiểu dữ liệu riêng của từng lớp.
 
-Hình~\ref{fig:hinh-3-18} trình bày biểu đồ lớp thực thể sau khi hoàn thiện các bước trên, tương ứng với các bảng ở mục 3.3.4.
+Hình~\ref{fig:lop-thuc-the} trình bày biểu đồ lớp thực thể sau khi hoàn thiện các bước trên, tương ứng với các bảng ở mục~\ref{sec:thiet-ke-co-so-du-lieu}.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_ClassDiagram_ThucThe.png}
 \caption{Biểu đồ lớp thực thể của hệ thống}
-\label{fig:hinh-3-18}
+\label{fig:lop-thuc-the}
 \end{figure}
 
 \paragraph{b) Thiết kế lớp xử lý}
-Hình~\ref{fig:hinh-3-19} trình bày các lớp xử lý của tầng ứng dụng và hạ tầng. Các thành phần chính:
+Hình~\ref{fig:lop-xu-ly} trình bày các lớp xử lý của tầng ứng dụng và hạ tầng. Các thành phần chính:
 
 \begin{itemize}
     \item InferenceWorker: tác vụ chạy trong JobRunner, phương thức RunAsync(\allowbreak context, ct) gọi InferenceService.
-    \item InferenceService: điều phối một chu kỳ suy luận qua phương thức RunCycleAsync --- đọc log qua ILogEventStore, gọi AiInferenceClient, ghi kết quả qua AppDbContext, dùng ConceptIncidentStatistics để ước lượng nguyên nhân.
+    \item InferenceService điều phối chu kỳ qua RunCycleAsync, đọc log qua ILogEventStore, gọi AiInferenceClient, chọn mẫu log gợi ý từ thống kê của ConceptIncidentStatistics và ghi kết quả qua AppDbContext.
     \item AiInferenceClient: gọi AI server, phương thức ForwardAsync trả về logits.
-    \item ConceptIncidentStatistics: cung cấp xác suất có điều kiện của mã khái niệm qua phương thức GetConditionalProbability phục vụ ước lượng nguyên nhân.
+    \item ConceptIncidentStatistics cung cấp xác suất sự cố có điều kiện khi mã khái niệm xuất hiện. InferenceService tra giá trị này qua GetConditionalProbability để xếp hạng mẫu log trong cửa sổ.
     \item ILogEventStore và MongoLogEventStore: giao diện và cài đặt lưu/đọc log thô trong MongoDB gồm AppendAsync, ReadWindowsAsync và ReadDeviceEventsAsync.
     \item MonitorEventPublisher: công bố sự kiện kết quả qua PublishRunAsync hoặc báo lỗi qua PublishFailedAsync lên Redis.
     \item PredictionQueryService: phục vụ các API đọc gồm GetAlertsAsync, GetPredictionAsync và GetRunsAsync\dots{}.
@@ -574,25 +516,26 @@ Hình~\ref{fig:hinh-3-19} trình bày các lớp xử lý của tầng ứng d�
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_ClassDiagram_XuLy.png}
 \caption{Biểu đồ lớp xử lý của hệ thống}
-\label{fig:hinh-3-19}
+\label{fig:lop-xu-ly}
 \end{figure}
 
 \subsubsection{Thiết kế cơ sở dữ liệu}
+\label{sec:thiet-ke-co-so-du-lieu}
 
-Hệ thống dùng ba nơi lưu dữ liệu: PostgreSQL lưu toàn bộ cấu hình, kết quả dự báo và bản sao cửa sổ log, MongoDB với collection log\_events lưu log thô theo thời gian thực, giữ ngắn hạn, còn Redis lưu khóa, thống kê lưu lượng, trạng thái tác vụ và kênh sự kiện monitor:run. Hình~\ref{fig:hinh-3-20} trình bày biểu đồ thực thể liên kết của PostgreSQL. Mọi bảng kế thừa các cột chung: Id kiểu bigint làm khóa chính, GuidId duy nhất dùng làm mã trả về trong API, CreatedAt, CreatedBy, LastModifiedAt, LastModifiedBy. Thời gian lưu theo UTC, kiểu liệt kê lưu dạng số nguyên, tên bảng ở số nhiều. Các bảng được mô tả dưới đây, không nhắc lại các cột chung.
+Hệ thống dùng ba nơi lưu dữ liệu: PostgreSQL lưu toàn bộ cấu hình, kết quả dự báo và bản sao cửa sổ log, MongoDB với collection log\_events lưu log thô theo thời gian thực, giữ ngắn hạn, còn Redis lưu khóa, thống kê lưu lượng, trạng thái tác vụ và kênh sự kiện monitor:run. Hình~\ref{fig:so-do-quan-he-thuc-the} trình bày biểu đồ thực thể liên kết của PostgreSQL. Mọi bảng kế thừa các cột chung: Id kiểu bigint làm khóa chính, GuidId duy nhất dùng làm mã trả về trong API, CreatedAt, CreatedBy, LastModifiedAt, LastModifiedBy. Thời gian lưu theo UTC, kiểu liệt kê lưu dạng số nguyên, tên bảng ở số nhiều. Các bảng được mô tả dưới đây, không nhắc lại các cột chung.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_ERD.png}
 \caption{Biểu đồ thực thể liên kết của cơ sở dữ liệu}
-\label{fig:hinh-3-20}
+\label{fig:so-do-quan-he-thuc-the}
 \end{figure}
 
 \begin{table}[H]
 \centering
 \small
 \caption{Bảng Devices}
-\label{tab:tbl-18-bang-devices}
+\label{tab:csdl-devices}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{2.95cm}|>{\raggedright\arraybackslash}p{3.91cm}|>{\raggedright\arraybackslash}p{7.48cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -607,7 +550,7 @@ IsMonitored & boolean & Thiết bị có thuộc danh sách giám sát hay khôn
 \centering
 \small
 \caption{Bảng LogWindows}
-\label{tab:tbl-19-}
+\label{tab:csdl-log-windows}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.21cm}|>{\raggedright\arraybackslash}p{2.56cm}|>{\raggedright\arraybackslash}p{7.57cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -623,7 +566,7 @@ Label & integer, null & Nhãn sự cố , chỉ có ở dữ liệu lịch sử 
 \centering
 \small
 \caption{Bảng DeviceApiKeys}
-\label{tab:tbl-20-}
+\label{tab:csdl-device-api-keys}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{5.18cm}|>{\raggedright\arraybackslash}p{3.35cm}|>{\raggedright\arraybackslash}p{5.81cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -639,7 +582,7 @@ ExpiresAtUtc, RevokedAtUtc, LastUsedAtUtc & timestamp, null & Thời điểm h�
 \centering
 \small
 \caption{Bảng LogDictionaries và LogTemplates}
-\label{tab:tbl-21-}
+\label{tab:csdl-log-dictionaries-templates}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.46cm}|>{\raggedright\arraybackslash}p{3.22cm}|>{\raggedright\arraybackslash}p{6.66cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -655,15 +598,15 @@ LogTemplates.Content & text & Nội dung mẫu log \\ \hline
 \centering
 \small
 \caption{Bảng ModelVersions}
-\label{tab:tbl-22-}
+\label{tab:csdl-model-versions}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.42cm}|>{\raggedright\arraybackslash}p{3.23cm}|>{\raggedright\arraybackslash}p{7.69cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
 Name & varchar, duy nhất & Tên phiên bản \\ \hline
-ArtPath & varchar & Đường dẫn trọng số ART v2 \\ \hline
+ArtPath & varchar & Đường dẫn tệp trọng số ART v2 ghi trong bản đăng ký phiên bản \\ \hline
 LgbmPath, CombineWeight & varchar, double, null & Đường dẫn mô hình LightGBM và trọng số kết hợp , dùng cho mục đích dự phòng và bản hiện tại chưa dùng \\ \hline
 DictionaryId & bigint, FK & Từ điển tương ứng \\ \hline
-IsActive & boolean & Đang được dùng cho suy luận, chỉ một dòng có giá trị true nhờ ràng buộc duy nhất có điều kiện \\ \hline
+IsActive & boolean & Trạng thái kích hoạt của bản ghi. Ràng buộc duy nhất có điều kiện cho phép tối đa một dòng có giá trị \texttt{true} \\ \hline
 \end{tabular}
 \end{table}
 
@@ -671,7 +614,7 @@ IsActive & boolean & Đang được dùng cho suy luận, chỉ một dòng có 
 \centering
 \small
 \caption{Bảng AlertPolicies}
-\label{tab:tbl-23-}
+\label{tab:csdl-alert-policies}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.44cm}|>{\raggedright\arraybackslash}p{3.87cm}|>{\raggedright\arraybackslash}p{7.03cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -684,7 +627,7 @@ Value & double & Ngưỡng xác suất hoặc giá trị N \\ \hline
 \centering
 \small
 \caption{Bảng InferenceRuns}
-\label{tab:tbl-24-}
+\label{tab:csdl-inference-runs}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.85cm}|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{7.42cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -693,7 +636,7 @@ WindowEndUtc & timestamp, duy nhất & Mốc $\tau$ kết thúc cửa sổ, ràn
 StartedAtUtc, FinishedAtUtc & timestamp & Thời điểm bắt đầu, kết thúc chạy \\ \hline
 Status & integer & Running, Done hoặc Failed \\ \hline
 Error & text, null & Thông tin lỗi nếu có \\ \hline
-ModelVersionId & bigint, FK & Phiên bản mô hình đã dùng \\ \hline
+ModelVersionId & bigint, FK & Mã bản ghi phiên bản đang kích hoạt tại thời điểm bắt đầu chu kỳ \\ \hline
 \end{tabular}
 \end{table}
 
@@ -701,7 +644,7 @@ ModelVersionId & bigint, FK & Phiên bản mô hình đã dùng \\ \hline
 \centering
 \small
 \caption{Bảng Predictions}
-\label{tab:tbl-25-}
+\label{tab:csdl-predictions}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.07cm}|>{\raggedright\arraybackslash}p{3.46cm}|>{\raggedright\arraybackslash}p{7.81cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -718,14 +661,14 @@ IsAlert & boolean & Có được cảnh báo theo chính sách hay không \\ \hl
 \centering
 \small
 \caption{Bảng PredictionCauses}
-\label{tab:tbl-26-}
+\label{tab:csdl-prediction-causes}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.12cm}|>{\raggedright\arraybackslash}p{3.12cm}|>{\raggedright\arraybackslash}p{8.1cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
 PredictionId & bigint, FK & Dự báo tương ứng \\ \hline
 Rank & smallint & Thứ hạng trong cửa sổ, cặp (PredictionId, Rank) duy nhất \\ \hline
 ConceptId & integer & Mã khái niệm , nội dung tra qua bảng LogTemplates \\ \hline
-Ct & double & Điểm ảnh hưởng $\widehat{\text{ATE}}$ của mã khái niệm \\ \hline
+Ct & double & Điểm xếp hạng của mã khái niệm, lấy từ xác suất sự cố có điều kiện hoặc điểm mặc định khi thiếu thống kê \\ \hline
 Occurrences & integer & Số lần xuất hiện trong cửa sổ \\ \hline
 \end{tabular}
 \end{table}
@@ -734,7 +677,7 @@ Occurrences & integer & Số lần xuất hiện trong cửa sổ \\ \hline
 \centering
 \small
 \caption{Bảng RunQualities và DeviceQualities}
-\label{tab:tbl-27-}
+\label{tab:csdl-run-device-qualities}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.98cm}|>{\raggedright\arraybackslash}p{2.99cm}|>{\raggedright\arraybackslash}p{7.37cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -753,7 +696,7 @@ DeviceQualities.Status & integer & Ok, MissingLog hoặc HighUnk khi tỉ lệ \
 \centering
 \small
 \caption{Bảng Users và Roles (miền Identity)}
-\label{tab:tbl-28-}
+\label{tab:csdl-users-roles}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.27cm}|>{\raggedright\arraybackslash}p{4.12cm}|>{\raggedright\arraybackslash}p{5.95cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
@@ -765,13 +708,13 @@ Users.IsLocked & boolean & Tài khoản có bị khóa hay không \\ \hline
 \end{tabular}
 \end{table}
 
-Log thô được lưu trong collection log\_events của MongoDB, mỗi sự kiện là một tài liệu như mô tả tại Bảng~\ref{tab:tbl-29-}. Chỉ mục (d, t) phục vụ truy vấn theo thiết bị, chỉ mục TTL trên trường t tự động xóa dữ liệu sau MONGO\_EVENT\_TTL\_HOURS giờ, mặc định là 24 giờ.
+Log thô được lưu trong collection log\_events của MongoDB, mỗi sự kiện là một tài liệu như mô tả tại Bảng~\ref{tab:mongodb-log-events}. Chỉ mục (d, t) phục vụ truy vấn theo thiết bị, chỉ mục TTL trên trường t tự động xóa dữ liệu sau MONGO\_EVENT\_TTL\_HOURS giờ, mặc định là 24 giờ.
 
 \begin{table}[H]
 \centering
 \small
 \caption{Cấu trúc tài liệu log\_events trong MongoDB}
-\label{tab:tbl-29-}
+\label{tab:mongodb-log-events}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{2.12cm}|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{8.72cm}|}
 \hline
 \textbf{Trường} & \textbf{Kiểu} & \textbf{Ý nghĩa} \\ \hline
@@ -790,7 +733,7 @@ Máy chủ API cung cấp các REST API, trao đổi dữ liệu dạng JSON the
 \small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{1.83cm}|>{\raggedright\arraybackslash}p{3.96cm}|>{\raggedright\arraybackslash}p{1.49cm}|>{\raggedright\arraybackslash}p{6.65cm}|}
 \caption{Danh sách API chính của hệ thống}
-\label{tab:tbl-30-} \\
+\label{tab:api-he-thong} \\
 \hline
 \textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Quyền} & \textbf{Mô tả} \\ \hline
 \endfirsthead
@@ -821,7 +764,7 @@ PATCH & \path{/api/devices/{id}} & Admin & Bật/tắt giám sát thiết bị \
 GET / POST & \path{/api/devices/{deviceId}/keys} & Admin & Danh sách / tạo khóa API của thiết bị \\ \hline
 DELETE & \path{/api/devices/{deviceId}/keys/{keyId}} & Admin & Thu hồi khóa API \\ \hline
 GET / POST & \path{/api/models} & Admin & Danh sách / đăng ký phiên bản mô hình \\ \hline
-POST & \path{/api/models/{id}/activate} & Admin & Kích hoạt phiên bản mô hình \\ \hline
+POST & \path{/api/models/{id}/activate} & Admin & Cập nhật trạng thái kích hoạt của bản ghi phiên bản trong PostgreSQL \\ \hline
 GET / PUT & \path{/api/alert-policy} & Admin & Xem / cập nhật chính sách cảnh báo \\ \hline
 POST & \path{/api/ingest/logs} & Khóa API & Thiết bị gửi sự kiện log xác thực qua header X-Api-Key \\ \hline
 \end{longtable}
@@ -829,83 +772,83 @@ POST & \path{/api/ingest/logs} & Khóa API & Thiết bị gửi sự kiện log 
 
 Ngoài ra, hub SignalR /hubs/monitor đẩy sự kiện RunCompleted và RunFailed tới giao diện khi một chu kỳ kết thúc. Còn GET /health và GET \path{/api/health} kiểm tra tình trạng PostgreSQL, Redis, AI server và MongoDB. Ví dụ cấu trúc phản hồi của API chi tiết dự báo được trình bày trong Phụ lục A.
 
-\subsubsection{Thiết kế giao diện}
+\subsubsection{Thiết kế giao diện người dùng}
 
-Giao diện web xây dựng bằng Vue 3 gồm màn hình đăng nhập và sáu màn hình chức năng chọn từ thanh điều hướng bên trái, thanh trên cùng luôn hiển thị chu kỳ gần nhất, đồng hồ đếm ngược tới chu kỳ kế tiếp và thông tin người đăng nhập. Ảnh chụp các màn hình được trình bày từ Hình~\ref{fig:hinh-3-21} đến Hình~\ref{fig:hinh-3-28}.
+Giao diện web xây dựng bằng Vue 3 gồm màn hình đăng nhập và sáu màn hình chức năng chọn từ thanh điều hướng bên trái, thanh trên cùng luôn hiển thị chu kỳ gần nhất, đồng hồ đếm ngược tới chu kỳ kế tiếp và thông tin người đăng nhập. Ảnh chụp các màn hình được trình bày từ Hình~\ref{fig:thiet-ke-giao-dien-dang-nhap} đến Hình~\ref{fig:thiet-ke-giao-dien-chi-tiet-canh-bao}.
 
-Màn hình Đăng nhập tại Hình~\ref{fig:hinh-3-21} gồm biểu mẫu nhập tài khoản hoặc email và mật khẩu, nút ``Đăng nhập hệ thống''.
+Màn hình Đăng nhập tại Hình~\ref{fig:thiet-ke-giao-dien-dang-nhap} gồm biểu mẫu nhập tài khoản hoặc email và mật khẩu, nút ``Đăng nhập hệ thống''.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_01_login.png}
 \caption{Màn hình Đăng nhập}
-\label{fig:hinh-3-21}
+\label{fig:thiet-ke-giao-dien-dang-nhap}
 \end{figure}
 
-Màn hình Trạng thái \& cảnh báo tại Hình~\ref{fig:hinh-3-22} gồm chọn chu kỳ suy luận ở đầu trang, các thẻ chỉ số gồm số thiết bị có nguy cơ sự cố, chu kỳ hoàn thành mới nhất kèm mô hình đang dùng, chính sách cảnh báo hiện hành và tổng số thiết bị đã dự báo, bảng thiết bị cảnh báo có các cột thiết bị và địa chỉ IP, xác suất dự báo sự cố, trạng thái, thao tác, kèm ô tìm kiếm theo hostname hoặc IP, cùng hai nút ``Làm mới'' và ``Chạy chu kỳ'' (kích hoạt thủ công một chu kỳ).
+Màn hình Trạng thái \& cảnh báo tại Hình~\ref{fig:thiet-ke-giao-dien-dashboard} gồm chọn chu kỳ suy luận ở đầu trang, các thẻ chỉ số gồm số thiết bị có nguy cơ sự cố, chu kỳ hoàn thành mới nhất kèm mô hình đang dùng, chính sách cảnh báo hiện hành và tổng số thiết bị đã dự báo, bảng thiết bị cảnh báo có các cột thiết bị và địa chỉ IP, xác suất dự báo sự cố, trạng thái, thao tác, kèm ô tìm kiếm theo hostname hoặc IP, cùng hai nút ``Làm mới'' và ``Chạy chu kỳ'' (kích hoạt thủ công một chu kỳ).
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_02_dashboard.png}
 \caption{Màn hình Trạng thái và cảnh báo}
-\label{fig:hinh-3-22}
+\label{fig:thiet-ke-giao-dien-dashboard}
 \end{figure}
 
-Màn hình Tra cứu lịch sử dự báo tại Hình~\ref{fig:hinh-3-23} gồm bộ lọc chọn thiết bị và khoảng thời gian, thẻ tóm tắt thiết bị gồm hostname, IP, trạng thái giám sát, số cảnh báo 24 giờ và chất lượng log gần nhất và biểu đồ diễn biến xác suất sự cố. Khi nhấn vào một điểm cảnh báo để xem nguyên nhân thuộc use case Xem nguyên nhân của cảnh báo.	
+Màn hình Tra cứu lịch sử dự báo tại Hình~\ref{fig:thiet-ke-giao-dien-lich-su} gồm bộ lọc chọn thiết bị và khoảng thời gian, thẻ tóm tắt thiết bị gồm hostname, IP, trạng thái giám sát, số cảnh báo 24 giờ và chất lượng log gần nhất và biểu đồ diễn biến xác suất sự cố. Khi nhấn vào một điểm cảnh báo để xem nguyên nhân thuộc use case Xem nguyên nhân của cảnh báo.	
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_03_history.png}
 \caption{Màn hình Tra cứu lịch sử dự báo}
-\label{fig:hinh-3-23}
+\label{fig:thiet-ke-giao-dien-lich-su}
 \end{figure}
 
-Màn hình Chất lượng dữ liệu tại Hình~\ref{fig:hinh-3-24} gồm các thẻ tổng log thu thập, tỉ lệ token chưa biết \texttt{[UNK]}, trạng thái giám sát dữ liệu, biểu đồ diễn biến tỉ lệ \texttt{[UNK]} qua các chu kỳ kèm đường ngưỡng cảnh báo và bảng thiết bị bất thường.
+Màn hình Chất lượng dữ liệu tại Hình~\ref{fig:thiet-ke-giao-dien-chat-luong} gồm các thẻ tổng log thu thập, tỉ lệ token chưa biết \texttt{[UNK]}, trạng thái giám sát dữ liệu, biểu đồ diễn biến tỉ lệ \texttt{[UNK]} qua các chu kỳ kèm đường ngưỡng cảnh báo và bảng thiết bị bất thường.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_04_quality.png}
 \caption{Màn hình Chất lượng dữ liệu}
-\label{fig:hinh-3-24}
+\label{fig:thiet-ke-giao-dien-chat-luong}
 \end{figure}
 
-Màn hình Quản lý thiết bị tại Hình~\ref{fig:hinh-3-25} gồm danh sách thiết bị với mã, hostname, địa chỉ IP, công tắc bật/tắt giám sát và các nút ``Khóa API'', ``Lịch sử'', cùng nút ``Thêm thiết bị mới''.
+Màn hình Quản lý thiết bị tại Hình~\ref{fig:thiet-ke-giao-dien-thiet-bi} gồm danh sách thiết bị với mã, hostname, địa chỉ IP, công tắc bật/tắt giám sát và các nút ``Khóa API'', ``Lịch sử'', cùng nút ``Thêm thiết bị mới''.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_05_devices.png}
 \caption{Màn hình Quản lý thiết bị}
-\label{fig:hinh-3-25}
+\label{fig:thiet-ke-giao-dien-thiet-bi}
 \end{figure}
 
-Màn hình Phiên bản mô hình tại Hình~\ref{fig:hinh-3-26} gồm thông tin phiên bản đang kích hoạt kèm phiên bản từ điển tương ứng, bảng các phiên bản với đường dẫn trọng số, phiên bản từ điển, ngày tạo, trạng thái và nút ``Kích hoạt'', cùng nút ``Đăng ký phiên bản mới''.
+Màn hình Phiên bản mô hình tại Hình~\ref{fig:thiet-ke-giao-dien-phien-ban-mo-hinh} gồm thông tin phiên bản đang kích hoạt kèm phiên bản từ điển tương ứng, bảng các phiên bản với đường dẫn trọng số, phiên bản từ điển, ngày tạo, trạng thái và nút ``Kích hoạt'', cùng nút ``Đăng ký phiên bản mới''.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_06_models.png}
 \caption{Màn hình Phiên bản mô hình}
-\label{fig:hinh-3-26}
+\label{fig:thiet-ke-giao-dien-phien-ban-mo-hinh}
 \end{figure}
 
-Màn hình Chính sách cảnh báo tại Hình~\ref{fig:hinh-3-27} gồm hiển thị chính sách hiện hành gồm chế độ, giá trị, người cập nhật và thời điểm cập nhật và biểu mẫu chọn chế độ Ngưỡng hoặc Top N, nhập giá trị rồi lưu.
+Màn hình Chính sách cảnh báo tại Hình~\ref{fig:thiet-ke-giao-dien-chinh-sach} gồm hiển thị chính sách hiện hành gồm chế độ, giá trị, người cập nhật và thời điểm cập nhật và biểu mẫu chọn chế độ Ngưỡng hoặc Top N, nhập giá trị rồi lưu.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_07_policy.png}
 \caption{Màn hình Chính sách cảnh báo}
-\label{fig:hinh-3-27}
+\label{fig:thiet-ke-giao-dien-chinh-sach}
 \end{figure}
 
-Màn hình Chi tiết cảnh báo tại Hình~\ref{fig:hinh-3-28} gồm mở từ một dòng cảnh báo ở màn hình Trạng thái \& cảnh báo hoặc từ biểu đồ lịch sử, gồm thông tin tổng quan gồm thiết bị, cửa sổ thời gian, phiên bản mô hình và xác suất dự báo sự cố, chất lượng dữ liệu của thiết bị trong chu kỳ và bảng xếp hạng mẫu log nguyên nhân theo điểm ảnh hưởng $\widehat{\text{ATE}}$ kèm mẫu log chuẩn hóa và tần suất.
+Kỹ sư mở màn hình Chi tiết cảnh báo ở Hình~\ref{fig:thiet-ke-giao-dien-chi-tiet-canh-bao} từ danh sách cảnh báo hoặc biểu đồ lịch sử. Màn hình hiển thị thiết bị, cửa sổ thời gian, phiên bản mô hình, xác suất dự báo và chất lượng dữ liệu. Bảng gợi ý hiển thị các mẫu log theo thứ hạng, kèm xác suất sự cố có điều kiện và số lần xuất hiện trong cửa sổ.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_08_rca.png}
 \caption{Màn hình Chi tiết cảnh báo}
-\label{fig:hinh-3-28}
+\label{fig:thiet-ke-giao-dien-chi-tiet-canh-bao}
 \end{figure}
 
 \subsection{Kết luận chương}
 
-Chương 3 đã phân tích yêu cầu chức năng, phi chức năng, xác định tác nhân và đặc tả các use case của hệ thống, đồng thời thiết kế kiến trúc bốn tầng, mô hình triển khai, biểu đồ hoạt động, biểu đồ tuần tự, biểu đồ lớp, cơ sở dữ liệu, API và giao diện, bám sát mã nguồn hiện có. Dịch vụ suy luận được thiết kế như một thành phần độc lập với giao tiếp vào/ra xác định. Chương~\ref{sec:chuong4} sẽ trình bày chi tiết các mô hình được nghiên cứu, trong đó ART v2 là mô hình được nạp vào dịch vụ suy luận.
+Các use case cụ thể hóa yêu cầu thành thao tác của kỹ sư NOC, quản trị viên và bộ lập lịch. Kiến trúc bốn tầng kết nối luồng thu nhận log, dịch vụ suy luận ART v2 và dashboard hiển thị cảnh báo. Chương~\ref{sec:cai-dat-kiem-thu} trình bày cách triển khai và đối chiếu kết quả kiểm thử với yêu cầu đã đặt ra.
 

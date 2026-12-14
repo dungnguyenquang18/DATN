@@ -1,36 +1,43 @@
-\section{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
-\label{sec:chuong7}
+\clearpage
+\reportsection{Phần Kết luận}
+\label{sec:phan-ket-luan}
 
-Đồ án đã giải quyết bài toán dự báo sớm sự cố trong tầm 5--20 phút và định vị nguyên nhân gốc trên thiết bị mạng lõi Juniper từ dữ liệu syslog tại FPT Telecom. Xuất phát từ yêu cầu vận hành thực tế của trung tâm điều hành mạng với chu kỳ cập nhật 5 phút trên cửa sổ quan sát 15 phút, đồ án kết hợp nghiên cứu cải tiến mô hình học sâu trên chuỗi concept token với việc phân tích, thiết kế và xây dựng hoàn chỉnh hệ thống giám sát phục vụ kỹ sư NOC.
+Đồ án dự báo sớm sự cố trong khoảng 5--20 phút trên thiết bị mạng lõi Juniper từ dữ liệu syslog tại FPT Telecom. Hệ thống cập nhật dự báo mỗi 5 phút từ cửa sổ quan sát 15 phút và gợi ý các mẫu log để kỹ sư NOC ưu tiên kiểm tra.
 
-\subsection{Kết quả đạt được}
+\subsection*{Kết quả đạt được}
+\phantomsection
+\addcontentsline{toc}{subsection}{Kết quả đạt được}
 
 Qua quá trình nghiên cứu lý thuyết, phân tích thiết kế và thực nghiệm, đồ án đã hoàn thành các mục tiêu đề ra với những kết quả chính sau:
 
 \begin{itemize}
     \item \textbf{Khảo sát bài toán và tổ chức dữ liệu thực tế:} làm rõ đặc thù vận hành mạng lõi và tổ chức dữ liệu syslog từ 58 thiết bị Juniper tại FPT Telecom thành chuỗi concept token theo cửa sổ 15 phút, phục vụ bài toán dự báo sớm sự cố trong tầm 5--20 phút.
     \item \textbf{Đề xuất kiến trúc ART v2:} thay thế cơ chế upsampling và lớp tổng hợp tuyến tính tĩnh của ART ban đầu bằng lớp gộp chú ý \texttt{AttentionPooling}, giúp mô hình xử lý trực tiếp chuỗi log có độ dài biến thiên, giảm đáng kể số tham số lớp tổng hợp và tinh gọn hàm mất mát đa nhiệm.
-    \item \textbf{Nâng cao chất lượng phân tích nguyên nhân gốc:} khai thác trực tiếp trọng số chú ý phụ thuộc nội dung để xếp hạng các mẫu log nghi vấn ngay trong cùng một lần suy luận. Trên tập kiểm thử thực tế, ART v2 duy trì hiệu năng dự báo ổn định với AUC-ROC đạt 0,96, F1 đạt 0,79 và tỉ lệ cảnh báo sai ở mức 0,26--0,28\%, đồng thời nâng tương quan hạng Spearman $\rho$ của bài toán phân tích nguyên nhân từ 0,52 lên 0,86.
-    \item \textbf{Phân tích, thiết kế và xây dựng hoàn chỉnh hệ thống giám sát:} đưa mô hình vào vận hành trong một ứng dụng web tách biệt với dịch vụ suy luận, tự động chạy dự báo theo chu kỳ 5 phút, đẩy cảnh báo thời gian thực tới kỹ sư NOC kèm gợi ý mẫu log nguyên nhân và theo dõi chất lượng dữ liệu đầu vào qua tỉ lệ \texttt{[UNK]}.
-    \item \textbf{Triển khai và kiểm thử:} đóng gói và triển khai hệ thống tự động trên môi trường Docker, toàn bộ 18 kịch bản kiểm thử chức năng đều đạt và thời gian xử lý mỗi chu kỳ đáp ứng tốt yêu cầu dưới 5 phút.
+    \item \textbf{Đánh giá mô hình và điểm liên đới:} trên tập kiểm thử, ART v2 đạt AUC-ROC 0,96, F1 0,78 và tỉ lệ dương tính giả 0,28\%. Trên 20 nhóm mẫu log, hệ số tương quan hạng Spearman giữa điểm liên đới và tỉ lệ sự cố quan sát được tăng từ 0,52 lên 0,86.
+    \item \textbf{Triển khai hệ thống giám sát:} ứng dụng web tách biệt với dịch vụ suy luận và đẩy cảnh báo theo thời gian thực tới kỹ sư NOC. Khi phát cảnh báo, ứng dụng gợi ý các mẫu log có xác suất sự cố có điều kiện cao nhất trong cửa sổ. Hệ thống theo dõi chất lượng dữ liệu đầu vào qua tỉ lệ \texttt{[UNK]}.
+    \item \textbf{Triển khai và kiểm thử:} hệ thống được triển khai tự động bằng Docker và đạt cả 18 kịch bản kiểm thử chức năng. Trong kịch bản phát lại log với ART v2 chạy trên CPU, thời gian xử lý trung bình là 32,60 giây và cận trên tính từ các bước là 93,64 giây. Kết quả đáp ứng các ngưỡng 35 giây trung bình và 100 giây mỗi chu kỳ của NFR01 trong kịch bản kiểm thử.
 \end{itemize}
 
-\subsection{Hạn chế của đồ án}
+\subsection*{Hạn chế của đồ án}
+\phantomsection
+\addcontentsline{toc}{subsection}{Hạn chế của đồ án}
 
 Bên cạnh các kết quả đạt được, đồ án vẫn còn một số hạn chế cần khắc phục:
 
 \begin{itemize}
     \item \textbf{Phạm vi dữ liệu và độ nhạy với hiện tượng drift:} mô hình hiện mới được huấn luyện và đánh giá trên 58 thiết bị Juniper có sự cố trong 40 ngày với từ điển cố định 8.120 concept token. Khi áp dụng sang các dòng thiết bị của hãng khác hoặc khi phần mềm hệ thống và cấu hình thay đổi mạnh, tỉ lệ token chưa biết \texttt{[UNK]} có thể tăng lên, đòi hỏi cập nhật từ điển và huấn luyện lại mô hình.
-    \item \textbf{Giới hạn về diễn giải nhân quả:} chỉ số $\widehat{\text{ATE}}(t)$ phản ánh mức độ liên đới thống kê học được từ phân phối dữ liệu quan sát, chưa được kiểm chứng nhân quả bằng can thiệp. Do đó, các thông điệp triệu chứng xuất hiện sát trước thời điểm sự cố vẫn có thể nhận điểm cao tương đương nguyên nhân gốc thực sự.
+    \item \textbf{Giới hạn về diễn giải nhân quả.} Điểm $\widehat{\text{ATE}}(t)$ phản ánh mức độ liên đới thống kê trên dữ liệu quan sát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi thực nghiệm. Một thông điệp ghi nhận triệu chứng ngay trước sự cố có thể nhận điểm cao tương đương mẫu log ghi nhận sự kiện khởi phát.
     \item \textbf{Dữ liệu đầu vào đơn kênh và điều kiện kiểm thử vận hành:} hệ thống hiện mới khai thác luồng syslog và chạy đơn lẻ mô hình ART v2, chưa tích hợp chỉ số đo đạc SNMP hay nhánh kết hợp LightGBM dù cấu trúc cơ sở dữ liệu đã dự phòng sẵn. Bên cạnh đó, đánh giá thời gian xử lý chu kỳ được đo trên luồng phát lại từ bộ giả lập trong hạ tầng không có GPU, chưa đo trực tiếp trên lưu lượng sản xuất quy mô hàng nghìn thiết bị.
 \end{itemize}
 
-\subsection{Hướng phát triển}
+\subsection*{Hướng phát triển}
+\phantomsection
+\addcontentsline{toc}{subsection}{Hướng phát triển}
 
 Từ những hạn chế nêu trên và thiết kế mở sẵn có của hệ thống, đồ án có thể được mở rộng theo ba hướng sau:
 
 \begin{itemize}
     \item \textbf{Tích hợp đa nguồn dữ liệu và dự báo tổ hợp:} bổ sung dữ liệu SNMP và telemetry như mức tải CPU, bộ nhớ, trạng thái cổng vật lý và lưu lượng truyền dẫn song song với syslog, đồng thời hoàn thiện cơ chế kết hợp xác suất giữa ART v2 và LightGBM trên các trường đã dự phòng trong cơ sở dữ liệu để nâng cao độ ổn định dự báo.
     \item \textbf{Giám sát drift nâng cao và tự động hóa vòng đời mô hình:} cài đặt hoàn chỉnh việc tính chỉ số ổn định phân phối Population Stability Index đã dự phòng ở bảng chất lượng chu kỳ nhằm phát hiện sớm sự dịch chuyển phân phối dữ liệu, kết hợp quy trình cập nhật từ điển Drain3 và huấn luyện lại định kỳ.
-    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng:} triển khai dịch vụ suy luận trên phần cứng có GPU kèm kỹ thuật gom batch động để mở rộng quy mô giám sát tới toàn bộ hạ tầng hàng nghìn thiết bị, đồng thời kết hợp thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC để phân tách chính xác hơn giữa nguyên nhân gốc và sự cố lan truyền dây chuyền.
+    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng.} Triển khai dịch vụ suy luận trên phần cứng có GPU và gom batch động để mở rộng phạm vi giám sát tới hàng nghìn thiết bị. Thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC có thể giúp phân biệt sự kiện khởi phát với các sự cố phát sinh do lan truyền trong mạng.
 \end{itemize}

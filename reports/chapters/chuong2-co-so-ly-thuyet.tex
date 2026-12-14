@@ -1,7 +1,7 @@
 \section{CƠ SỞ LÝ THUYẾT}
-\label{sec:chuong2}
+\label{sec:co-so-ly-thuyet}
 
-\subsection{Log thiết bị mạng và bài toán phân tích log}
+\subsection{Syslog và các bài toán phân tích log}
 
 \subsubsection{Cấu trúc log thiết bị mạng}
 
@@ -20,7 +20,7 @@ Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} l
 \centering
 \small
 \caption{Các mức nghiêm trọng của syslog theo RFC 5424}
-\label{tab:tbl-3-cac-muc-nghiem-trong-cua-syslog-theo-rfc}
+\label{tab:muc-nghiem-trong-syslog}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{1.79cm}|>{\raggedright\arraybackslash}p{4.74cm}|>{\raggedright\arraybackslash}p{7.81cm}|}
 \hline
 \textbf{Mã} & \textbf{Mức} & \textbf{Ý nghĩa} \\ \hline
@@ -45,12 +45,13 @@ Các nghiên cứu về log hệ thống thường xoay quanh bốn bài toán c
     \item \textbf{Log parsing:} tách phần hằng là log template khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
     \item \textbf{Anomaly detection:} học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
     \item \textbf{Failure prediction:} ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
-    \item \textbf{Phân tích nguyên nhân gốc:} xác định những sự kiện hoặc trạng thái có khả năng gây ra sự cố, thường gọi tắt là RCA.
+    \item \textbf{Phân tích nguyên nhân sự cố.} Dựa trên bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát dẫn đến sự cố. Thuật ngữ tiếng Anh là \textit{root cause analysis}, viết tắt là RCA.
 \end{itemize}
 
-Đồ án tập trung vào bài toán dự báo sự cố có giám sát kết hợp với RCA tại thời điểm dự báo. Khác với phát hiện bất thường, dự báo sự cố cần mô hình hóa hướng thời gian giữa các sự kiện log và sự cố xảy ra sau đó.
+Đồ án tập trung vào dự báo sự cố có giám sát từ các sự kiện log xuất hiện trước thời điểm dự báo. Thực nghiệm RCA khảo sát mức độ liên đới giữa các mẫu log và sự cố xảy ra sau cửa sổ quan sát.
 
-\subsection{Phân tích cú pháp log với Drain}
+\subsection{Phân tích cú pháp log bằng Drain và Drain3}
+\label{sec:drain-drain3}
 
 \subsubsection{Thuật toán Drain}
 
@@ -82,7 +83,7 @@ trong đó $\operatorname{equ}(a, b) = 1$ nếu hai token giống nhau và bằn
 
 \subsubsection{Drain3}
 
-Drain3 là phiên bản mở rộng của Drain, hỗ trợ xử lý luồng, lưu trạng thái cây phân tích và cấu hình danh sách luật masking linh hoạt. Đồ án sử dụng Drain3 làm bộ trích xuất log template, kết hợp các luật masking chuyên biệt cho log thiết bị mạng như đã trình bày tại mục 1.4.2.
+Drain3 là phiên bản mở rộng của Drain, hỗ trợ xử lý luồng, lưu trạng thái cây phân tích và cấu hình quy tắc che trường biến. Đồ án dùng Drain3 để trích xuất mẫu log thiết bị mạng theo cách biểu diễn tại mục~\ref{sec:bieu-dien-log}.
 
 \subsection{Gradient Boosting và LightGBM}
 
@@ -115,7 +116,7 @@ LightGBM \cite{ref20} là một cài đặt hiệu năng cao của GBDT với c�
     \item \textbf{EFB:} viết tắt của Exclusive Feature Bundling, gộp các đặc trưng thưa hiếm khi đồng thời khác 0, rất hiệu quả với đặc trưng văn bản thưa như TF-IDF.
 \end{itemize}
 
-\subsection{Transformer và cơ chế chú ý nhân quả}
+\subsection{Transformer và mặt nạ nhân quả}
 
 \subsubsection{Cơ chế self-attention}
 
@@ -128,7 +129,7 @@ Transformer \cite{ref18} xử lý chuỗi dựa hoàn toàn trên cơ chế atte
 
 trong đó $d_k$ là số chiều của vector khóa và $M$ là ma trận mask. Cơ chế multi-head attention thực hiện song song nhiều phép attention trên các không gian con rồi ghép kết quả. Mỗi khối Transformer gồm một lớp multi-head attention và một mạng truyền thẳng FFN, trong đó mỗi lớp con đều có residual connection và LayerNorm.
 
-\subsubsection{Causal mask}
+\subsubsection{Mặt nạ nhân quả}
 
 Để mô hình hóa chuỗi theo hướng thời gian, causal mask đặt $M_{ij} = -\infty$ khi $j > i$ và $M_{ij} = 0$ khi $j \leq i$. Khi đó trạng thái ẩn tại vị trí $i$ chỉ phụ thuộc vào các vị trí từ $1$ tới $i$. Đây là cơ chế được dùng trong các mô hình ngôn ngữ tự hồi quy như GPT \cite{ref17}, phù hợp với bản chất của log: một sự kiện chỉ có thể bị ảnh hưởng bởi các sự kiện xảy ra trước nó.
 
@@ -145,13 +146,13 @@ Kiến trúc Transformer gốc đặt LayerNorm sau residual connection theo thi
 
 \subsubsection{Độ phức tạp tính toán}
 
-Chi phí của cơ chế self-attention chuẩn tăng theo bình phương độ dài chuỗi. Một số biến thể giảm chi phí này bằng attention thưa hoặc xấp xỉ, được tóm tắt trong Bảng~\ref{tab:tbl-4-so-sanh-do-phuc-tap-cua-co-che-tu-chu-y}.
+Chi phí của cơ chế self-attention chuẩn tăng theo bình phương độ dài chuỗi. Một số biến thể giảm chi phí này bằng attention thưa hoặc xấp xỉ, được tóm tắt trong Bảng~\ref{tab:do-phuc-tap-tu-chu-y}.
 
 \begin{table}[H]
 \centering
 \small
 \caption{So sánh độ phức tạp của cơ chế self-attention}
-\label{tab:tbl-4-so-sanh-do-phuc-tap-cua-co-che-tu-chu-y}
+\label{tab:do-phuc-tap-tu-chu-y}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{5.09cm}|>{\raggedright\arraybackslash}p{4.63cm}|>{\raggedright\arraybackslash}p{4.63cm}|}
 \hline
 \textbf{Kiến trúc} & \textbf{Độ phức tạp mỗi lớp} & \textbf{Số thao tác tuần tự} \\ \hline
@@ -162,9 +163,10 @@ Linformer \cite{ref19} & $O(n)$ & $O(1)$ \\ \hline
 \end{tabular}
 \end{table}
 
-Với chuỗi log có thể dài hàng chục nghìn sự kiện, việc rút ngắn độ dài chuỗi hiệu dụng là yếu tố quyết định tính khả thi của mô hình. Đây là động lực của việc biểu diễn log ở mức khái niệm như trình bày ở mục 2.5.
+Với chuỗi log có thể dài hàng chục nghìn sự kiện, biểu diễn ở mức khái niệm giúp rút ngắn chuỗi đầu vào của mô hình. Mục~\ref{sec:logbert-khai-niem} trình bày cơ sở của cách biểu diễn này.
 
-\subsection{LogBERT và mô hình khái niệm}
+\subsection{LogBERT và biểu diễn khái niệm}
+\label{sec:logbert-khai-niem}
 
 \subsubsection{BERT và LogBERT}
 
@@ -193,4 +195,4 @@ Trong đồ án, nhiệm vụ chính là phân loại sự cố, còn nhiệm v�
 
 \subsection{Kết luận chương}
 
-Chương 2 đã trình bày các kiến thức nền tảng của đồ án: cấu trúc log syslog và các bài toán phân tích log, thuật toán Drain và Drain3, phương pháp GBDT với LightGBM và TF-IDF, cơ chế self-attention nhân quả của Transformer, mô hình LogBERT cùng quan điểm mô hình khái niệm và học đa nhiệm. Chương 3 sẽ trình bày chi tiết quá trình phân tích và thiết kế hệ thống giám sát, dự báo sự cố.
+Chương này trình bày cách biểu diễn syslog bằng mã khái niệm và các kiến thức về Gradient Boosting, Transformer, LogBERT và học đa nhiệm. Chương~\ref{sec:nghien-cuu-art} vận dụng các kiến thức này để trình bày kiến trúc và kết quả thực nghiệm của ART và ART v2.

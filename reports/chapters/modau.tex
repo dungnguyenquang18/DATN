@@ -1,0 +1,21 @@
+\reportsection{Phần Mở đầu}
+
+Hạ tầng mạng lõi IP/MPLS phục vụ các dịch vụ truy nhập băng rộng, truyền dẫn di động và kết nối doanh nghiệp. Khi thiết bị lõi gặp sự cố, chất lượng của nhiều dịch vụ có thể suy giảm cùng lúc. Kỹ sư vận hành thường phải lọc nhật ký hệ thống theo thiết bị và thời điểm, sau đó rà soát từng thông điệp để khoanh vùng sự cố.
+
+Nhật ký hệ thống ghi lại trình tự các sự kiện trên thiết bị. Khai thác trình tự này trong các cửa sổ thời gian giúp phát hiện những dấu hiệu có thể xuất hiện trước sự cố. Khi cảnh báo kèm theo các mẫu log liên quan, kỹ sư có thể ưu tiên kiểm tra thiết bị được cảnh báo và thu hẹp phạm vi tra cứu.
+
+Xuất phát từ nhu cầu đó, nhóm thực hiện đề tài \textbf{``Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng Internet''}. Nhóm phát triển ART v2 để dự báo nguy cơ sự cố trong khoảng 5--20 phút sau cửa sổ quan sát 15 phút, sử dụng syslog từ các thiết bị core mạng tại FPT Telecom. Hệ thống web cập nhật dự báo mỗi 5 phút và gợi ý nguyên nhân từ các mẫu log dựa trên xác suất sự cố có điều kiện từ dữ liệu lịch sử.
+
+Đồ án bao gồm phần mở đầu, năm chương chính và phần kết luận.
+
+\textit{Chương~\ref{sec:tong-quan-dat-van-de}. Tổng quan và đặt vấn đề.} Chương này giới thiệu bài toán dự báo, dữ liệu nghiên cứu và yêu cầu hệ thống.
+
+\textit{Chương~\ref{sec:co-so-ly-thuyet}. Cơ sở lý thuyết.} Nội dung gồm các phương pháp xử lý log và cơ sở lý thuyết của các mô hình dự báo.
+
+\textit{Chương~\ref{sec:nghien-cuu-art}. Mô hình cảnh báo sự cố và kiến trúc ART.} Chương này mô tả các mô hình và trình bày kết quả thực nghiệm.
+
+\textit{Chương~\ref{sec:phan-tich-thiet-ke}. Phân tích và thiết kế hệ thống.} Từ các ca sử dụng, nhóm xây dựng thiết kế kiến trúc, cơ sở dữ liệu và giao diện.
+
+\textit{Chương~\ref{sec:cai-dat-kiem-thu}. Cài đặt và kiểm thử hệ thống.} Chương này mô tả môi trường triển khai và kết quả kiểm thử.
+
+\textit{\hyperref[sec:phan-ket-luan]{Phần Kết luận}.} Phần này tổng hợp kết quả, nêu hạn chế và đề xuất hướng phát triển.
