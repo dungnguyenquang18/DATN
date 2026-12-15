@@ -14,7 +14,12 @@
         \item \textbf{Kiến trúc ART v2.} Phát triển kiến trúc từ ART v1, thay bước tăng kích thước chuỗi và lớp tổng hợp tuyến tính bằng cơ chế gộp chú ý \texttt{AttentionPooling}. Cơ chế này tổng hợp trực tiếp trạng thái ẩn của chuỗi log có độ dài thay đổi để phục vụ dự báo sự cố.
     \end{itemize} \\
     \hline
-    \textbf{Hoàng Cao Nguyên} & \rule{0pt}{2.2em} \\
+    \textbf{Hoàng Cao Nguyên} &
+    \begin{itemize}[leftmargin=1.2em, topsep=0pt, itemsep=4pt]
+        \item \textbf{Thiết kế và phát triển hệ thống.} Khởi tạo nền mã nguồn phía server, xây dựng các dịch vụ hạ tầng dùng chung và phát triển kiến trúc phân tầng theo hướng service-based. Mục tiêu là giảm sự phụ thuộc của lớp nghiệp vụ vào công nghệ cụ thể, giữ được tính đơn giản nhưng vẫn cho phép mở rộng hoặc tách thành các dịch vụ riêng khi cần.
+        \item \textbf{Thiết kế và cấu hình luồng dữ liệu phía server.} Xây dựng luồng truyền tải dữ liệu giữa các thành phần, phát triển ứng dụng giả lập thiết bị mạng và cấu hình các tiến trình nền xử lý dữ liệu theo thời gian thực.
+        \item \textbf{Cấu hình hạ tầng triển khai và CI/CD.} Cấu hình tên miền và các máy chủ ảo (VPS) cho từng thành phần, đồng thời thiết lập quy trình CI/CD cho nhánh demo để triển khai lên môi trường kiểm thử.
+    \end{itemize} \\
     \hline
 \end{tabularx}
 
