@@ -83,14 +83,14 @@
       </BaseCard>
 
       <!-- Chất lượng dữ liệu thiết bị (Khớp UC03) -->
-      <BaseCard title="Chất lượng dữ liệu thiết bị trong chu kỳ" subtitle="Đánh giá số lượng log và tỷ lệ mã chưa biết [UNK] của thiết bị">
+      <BaseCard title="Chất lượng dữ liệu thiết bị trong chu kỳ" subtitle="Đánh giá số lượng log và tỉ lệ concept token chưa biết [UNK] của thiết bị">
         <div class="overview-grid">
           <div class="meta-item">
             <span class="meta-label">Tổng số log thu thập</span>
             <span class="meta-val font-mono font-bold">{{ deviceQuality?.logCount !== undefined ? `${deviceQuality.logCount.toLocaleString()} dòng` : 'Đang cập nhật' }}</span>
           </div>
           <div class="meta-item">
-            <span class="meta-label">Tỉ lệ mã chưa biết [UNK]</span>
+            <span class="meta-label">Tỉ lệ concept token chưa biết [UNK]</span>
             <span class="meta-val font-mono font-bold" :class="(deviceQuality?.unkRate || 0) > 0.05 ? 'text-warning' : 'text-success'">
               {{ deviceQuality?.unkRate !== undefined ? `${(deviceQuality.unkRate * 100).toFixed(2)}%` : '0%' }}
             </span>
@@ -114,7 +114,7 @@
         <template #actions>
           <BaseInput
             v-model="patternFilter"
-            placeholder="Lọc theo mẫu log hoặc mã khái niệm..."
+            placeholder="Lọc theo mẫu log hoặc concept token..."
             style="width: 340px;"
           >
             <template #prefix>
@@ -175,7 +175,7 @@
 
           <template #template="{ row }">
             <div class="template-content font-mono">
-              {{ row.template || 'Chưa có từ điển cho mã khái niệm này' }}
+              {{ row.template || 'Chưa có từ điển cho concept token này' }}
             </div>
           </template>
 
@@ -220,12 +220,12 @@
     >
       <div class="log-modal-body" v-if="selectedCause">
         <div class="modal-field">
-          <label>Mã khái niệm (Concept ID):</label>
+          <label>Concept token (Concept ID):</label>
           <p class="font-mono font-bold">{{ selectedCause.conceptId }}</p>
         </div>
 
         <div class="modal-field">
-          <label>Mẫu log chuẩn hóa (Drain3 Template):</label>
+          <label>Mẫu log chuẩn hóa (Template):</label>
           <pre class="code-box">{{ selectedCause.template || 'Chưa có template trong từ điển của mô hình' }}</pre>
         </div>
 
@@ -277,7 +277,7 @@ const loadingLogs = ref(false)
 
 const patternColumns = [
   { key: 'rank', label: 'Thứ hạng', width: '90px', align: 'center' },
-  { key: 'conceptId', label: 'Mã khái niệm', width: '130px' },
+  { key: 'conceptId', label: 'Concept token', width: '130px' },
   { key: 'ct', label: 'Xác suất sự cố P(Sự cố | Log)', width: '240px' },
   { key: 'occurrences', label: 'Tần suất', width: '120px' },
   { key: 'template', label: 'Mẫu log chuẩn hóa (Template)' },

@@ -3,6 +3,8 @@
 
 \subsection{Môi trường và công cụ}
 
+Bảng~\ref{tab:cong-cu-va-cong-nghe} tóm tắt các công cụ và công nghệ sử dụng trong hệ thống.
+
 {
 \small
 \begin{longtable}{|>{\raggedright\arraybackslash}p{2.87cm}|>{\raggedright\arraybackslash}p{4.64cm}|>{\raggedright\arraybackslash}p{6.84cm}|}
@@ -26,7 +28,7 @@
 \textbf{Lưu log ngắn hạn} & MongoDB, collection \texttt{log\_events}, TTL 24 giờ & Lưu sự kiện concept token của thiết bị để dựng cửa sổ 15 phút \\ \hline
 \textbf{Bộ nhớ đệm và sự kiện} & Redis, SignalR & Lưu khóa, thống kê, kênh \texttt{monitor:run} đẩy sự kiện thời gian thực tới giao diện \\ \hline
 \textbf{Lưu tệp} & MinIO & Lưu tệp và log tác vụ \\ \hline
-\textbf{AI server} & Python, FastAPI, PyTorch & Chạy mô hình ART v2 và trả logits cho từng chuỗi mã khái niệm qua \texttt{POST /forward} \\ \hline
+\textbf{AI server} & Python, FastAPI, PyTorch & Chạy mô hình ART v2 và trả logits cho từng chuỗi concept token qua \texttt{POST /forward} \\ \hline
 \textbf{Giao diện web} & Vue 3, Pinia, Vue Router, Vite & Ứng dụng web đơn trang SPA cho kỹ sư NOC \\ \hline
 \textbf{Giả lập thiết bị} & \texttt{art-be-sim} trên .NET 8 & Sinh và gửi log thử tới API ingest \\ \hline
 \textbf{Triển khai} & Docker, nginx, GitHub Actions & Đóng gói các container image, reverse proxy HTTPS, triển khai qua SSH \\ \hline
@@ -35,7 +37,9 @@
 
 Cấu hình máy chủ triển khai: VPS chính chạy nginx và ứng dụng web API \texttt{art-be-app} trong Docker, sử dụng hệ điều hành Debian GNU/Linux 12 bookworm, nhân Linux 6.1, 1 vCPU Intel Xeon Platinum 8171M xung nhịp 2,6 GHz, 960 MiB RAM, ổ đĩa 20 GB, Docker 29.9.3 và không có GPU.
 
-Dịch vụ suy luận (AI server) không chạy trên VPS mà chạy trong container \texttt{logbert-api} trên một máy tính xách tay, được VPS chuyển tiếp (proxy) tới để App và Runner gọi \texttt{POST /forward}. Máy tính xách tay là HP Pavilion 15-eg2xxx, sử dụng hệ điều hành Windows 11 Home, bộ xử lý Intel Core i5-1240P (12 nhân, 16 luồng, xung nhịp cơ bản 1,7 GHz), 16 GB RAM, Docker 29.6.2 và chỉ có GPU tích hợp Intel Iris Xe nên suy luận chạy hoàn toàn trên CPU. Cấu hình này ảnh hưởng trực tiếp tới thời gian suy luận ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky}.
+Dịch vụ suy luận (AI server) không chạy trên VPS mà chạy trong container \texttt{logbert-api} trên một máy tính xách tay, được proxy trên VPS chính chuyển tiếp tới để Runner gọi \texttt{POST /forward}. Máy tính xách tay là HP Pavilion 15-eg2xxx, sử dụng hệ điều hành Windows 11 Home, bộ xử lý Intel Core i5-1240P (12 nhân, 16 luồng, xung nhịp cơ bản 1,7 GHz), 16 GB RAM, Docker 29.6.2 và chỉ có GPU tích hợp Intel Iris Xe nên suy luận chạy hoàn toàn trên CPU. Cấu hình này ảnh hưởng trực tiếp tới thời gian suy luận ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky}.
+
+Quy mô của hệ thống triển khai tại ngày 16/12/2026 như sau: cơ sở dữ liệu có 46 thiết bị được đăng ký, tất cả đều ở trạng thái giám sát, và mỗi chu kỳ suy luận chỉ xử lý các thiết bị có log trong cửa sổ 15 phút, từ 0 đến 26 thiết bị trong các chu kỳ đã thống kê. Con số này nhỏ hơn nhiều so với 1.213 thiết bị của dữ liệu nghiên cứu ở mục~\ref{sec:du-lieu-bai-toan} và 58 thiết bị dùng để huấn luyện, đánh giá mô hình. Bản ghi phiên bản đang kích hoạt có tên \texttt{art-ensemble-v2.5}. Đây chỉ là tên của bản ghi, mô hình suy luận thực tế là ART v2 và xác suất cảnh báo bằng xác suất của ART v2, các trường liên quan đến LightGBM chỉ được giữ để dự phòng.
 
 Trong kiểm thử hiệu năng, dịch vụ ART v2 thực hiện toàn bộ suy luận trên CPU. Hệ thống nhận log do Simulator phát lại từ bộ dữ liệu và dựng cửa sổ quan sát 15 phút theo chu kỳ 5 phút.
 
@@ -57,7 +61,7 @@ Khi đổi phiên bản trên hệ thống đang chạy, người vận hành c�
 
 \subsection{Giao diện hệ thống}
 
-Các màn hình dưới đây được chụp từ bản hệ thống đang triển khai thực tế.
+Các màn hình dưới đây được chụp từ bản hệ thống đang triển khai thực tế, gồm màn hình đăng nhập (Hình~\ref{fig:giao-dien-dang-nhap}), Trạng thái và cảnh báo (Hình~\ref{fig:giao-dien-dashboard}), Chi tiết cảnh báo (Hình~\ref{fig:giao-dien-chi-tiet-canh-bao}), Lịch sử dự báo (Hình~\ref{fig:giao-dien-lich-su}), Chất lượng dữ liệu (Hình~\ref{fig:giao-dien-chat-luong}) và Phiên bản mô hình (Hình~\ref{fig:giao-dien-phien-ban-mo-hinh}).
 
 \begin{figure}[H]
 \centering
@@ -132,7 +136,7 @@ TC08 & UC04 & Thời điểm bắt đầu sau thời điểm kết thúc & Trả
 TC09 & UC05 & Thiết bị không có log trong cửa sổ & Đánh dấu \texttt{MissingLog} & Thiết bị được gán trạng thái \texttt{MissingLog}. \textbf{Đạt} \\ \hline
 TC10 & UC05 & Tỉ lệ \texttt{[UNK]} vượt 20\% & Đánh dấu \texttt{HighUnk} & Thiết bị được gán trạng thái \texttt{HighUnk}. \textbf{Đạt} \\ \hline
 TC11 & UC06 & Tắt giám sát một thiết bị & Không dự báo trong chu kỳ tiếp theo & Không phát sinh bản ghi dự báo mới cho thiết bị. \textbf{Đạt} \\ \hline
-TC12 & UC06 & Gửi log với khóa API sai hoặc thiếu & Trả mã 401, không lưu sự kiện & HTTP 401, không phát sinh bản ghi log. \textbf{Đạt} \\ \hline
+TC12 & FR09 & Gửi log với khóa API sai hoặc thiếu & Trả mã 401, không lưu sự kiện & HTTP 401, không phát sinh bản ghi log. \textbf{Đạt} \\ \hline
 TC13 & UC07 & Đăng ký phiên bản mô hình với từ điển không tồn tại & Trả mã 400, không lưu phiên bản & HTTP 400, thông báo lỗi, cơ sở dữ liệu không thay đổi. \textbf{Đạt} \\ \hline
 TC14 & UC07 & Kích hoạt bản ghi của phiên bản mới & Chỉ bản ghi được chọn có \texttt{IsActive = true} & Bản ghi được chọn chuyển sang trạng thái kích hoạt và bản ghi cũ bị vô hiệu hóa. \textbf{Đạt} \\ \hline
 TC15 & UC08 & Cấu hình ngưỡng xác suất ngoài miền hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, cấu hình trước đó được bảo toàn. \textbf{Đạt} \\ \hline
@@ -173,7 +177,7 @@ Tại thời điểm thống kê, cơ sở dữ liệu ghi nhận tổng cộng 
 
 Con số này bị kéo xuống bởi các giai đoạn hệ thống không ở trạng thái vận hành. Dịch vụ suy luận chạy trên máy tính xách tay được VPS chuyển tiếp tới, nên có những ngày máy này không hoạt động và mọi chu kỳ đều thất bại với lỗi 504. Ngoài ra, những ngày đầu hệ thống còn dùng bản ghi mô hình thử nghiệm \texttt{art-demo} trong quá trình phát triển. Do đó nhóm thống kê riêng \textbf{giai đoạn vận hành} theo quy tắc xác định trước như sau: chỉ xét các ngày dùng bản ghi mô hình \texttt{art-ensemble-v2.5} và có ít nhất một chu kỳ hoàn thành, tức là dịch vụ suy luận đang hoạt động. Quy tắc này loại 14 ngày không có chu kỳ hoàn thành nào (25--27/11, 4--11/12, 13--15/12) và các ngày dùng bản ghi \texttt{art-demo}. Quy tắc này áp dụng đồng đều, không loại bỏ riêng ngày có tỉ lệ thấp.
 
-Trong 12 ngày vận hành thỏa quy tắc (từ 21/11 đến 16/12), hệ thống chạy 3.160 chu kỳ, trong đó 1.836 chu kỳ hoàn thành và 1.324 chu kỳ thất bại, toàn bộ do lỗi 504. Tỉ lệ hoàn thành trong giai đoạn vận hành là \textbf{58,1\%}. Tỉ lệ theo từng ngày dao động từ 4\% đến 100\%, nên dịch vụ suy luận vẫn chưa ổn định. Trong số chu kỳ hoàn thành, có 406 chu kỳ không có thiết bị nào gửi log trong cửa sổ nên không sinh dự báo.
+Trong 12 ngày vận hành thỏa quy tắc (từ 21/11/2026 đến 16/12/2026, tính theo thời điểm chu kỳ chạy; log được phát lại từ dữ liệu nghiên cứu ghi nhận năm 2025), hệ thống chạy 3.160 chu kỳ, trong đó 1.836 chu kỳ hoàn thành và 1.324 chu kỳ thất bại, toàn bộ do lỗi 504. Tỉ lệ hoàn thành trong giai đoạn vận hành là \textbf{58,1\%}. Tỉ lệ theo từng ngày dao động từ 4\% đến 100\%, nên dịch vụ suy luận vẫn chưa ổn định. Trong số chu kỳ hoàn thành, có 406 chu kỳ không có thiết bị nào gửi log trong cửa sổ nên không sinh dự báo.
 
 \subsection{Kết luận chương}
 

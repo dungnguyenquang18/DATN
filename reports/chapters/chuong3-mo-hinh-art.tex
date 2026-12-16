@@ -5,14 +5,14 @@ Chương này trình bày kiến trúc ART và phần mở rộng ART v2 do nhó
 
 \subsection{Phát biểu bài toán}
 
-Xét thiết bị $d$ và cửa sổ quan sát dài 15 phút kết thúc tại thời điểm $\tau$. Đầu vào là chuỗi mã khái niệm theo thứ tự thời gian
+Xét thiết bị $d$ và cửa sổ quan sát dài 15 phút kết thúc tại thời điểm $\tau$. Đầu vào là chuỗi concept token theo thứ tự thời gian như ở công thức~\eqref{eq:window-seq}
 
 \begin{equation}
     W = (x_1, x_2, \dots, x_T), \qquad x_i \in \mathcal{V},
     \label{eq:window-seq}
 \end{equation}
 
-trong đó $\mathcal{V}$ là từ điển mã khái niệm có mã \texttt{[UNK]} và $T$ là độ dài chuỗi của cửa sổ. Nhãn $Y$ bằng 1 nếu thiết bị có sự cố trong khoảng thời gian xác định ở công thức~\eqref{eq:nhan-su-co}, và bằng 0 trong các trường hợp còn lại. Mô hình ước lượng xác suất sự cố $p=P(Y=1\mid W,d)$. Trong thực nghiệm phân tích nguyên nhân sự cố, nhóm khai thác trọng số của lớp tổng hợp để tính điểm liên đới cho các mã khái niệm xuất hiện trong $W$.
+trong đó $\mathcal{V}$ là từ điển concept token có mã \texttt{[UNK]} và $T$ là độ dài chuỗi của cửa sổ. Nhãn $Y$ bằng 1 nếu thiết bị có sự cố trong khoảng thời gian xác định ở công thức~\eqref{eq:nhan-su-co}, và bằng 0 trong các trường hợp còn lại. Mô hình ước lượng xác suất sự cố $p=P(Y=1\mid W,d)$. Trong thực nghiệm phân tích nguyên nhân sự cố, nhóm khai thác trọng số của lớp tổng hợp để tính điểm liên đới cho các concept token xuất hiện trong $W$.
 
 \subsection{Mô hình cơ sở LightGBM}
 
@@ -46,7 +46,7 @@ Mô hình Abstract Reasoning LogTransformer, gọi tắt là ART, được đề
     \item Thêm lớp tổng hợp tuyến tính học được, gán trọng số liên đới với sự cố cho từng vị trí concept token.
 \end{itemize}
 
-Kiến trúc ban đầu được trình bày trong Hình~\ref{fig:kien-truc-art-v1}. Bộ mã hóa là một khối Transformer nhân quả nhỏ gọn với kích thước ẩn 256, tổng cộng 4,73 triệu tham số.
+ART ban đầu được trình bày trong Hình~\ref{fig:kien-truc-art-v1}. Bộ mã hóa là một khối Transformer nhân quả nhỏ gọn với kích thước ẩn 256, tổng cộng 4,73 triệu tham số.
 
 \begin{figure}[H]
 \centering
@@ -71,7 +71,7 @@ Trong thực nghiệm RCA, nhóm dùng trọng số theo vị trí để tính �
 
 \subsubsection{Hàm mất mát đa nhiệm}
 
-ART được huấn luyện với hàm mất mát đa nhiệm \cite{ref6}:
+ART được huấn luyện với hàm mất mát đa nhiệm \cite{ref6} theo công thức~\eqref{eq:art1-loss}:
 
 \begin{equation}
     \mathcal{L}_{\text{total}} = \lambda_1 \mathcal{L}_{\mathrm{incident}} + \lambda_2 \mathcal{L}_{\text{nhân quả}} + \lambda_3 \mathcal{L}_{\ell_1}
@@ -82,7 +82,7 @@ trong đó $\mathcal{L}_{\mathrm{incident}}$ là mất mát phân loại sự c�
 
 \subsubsection{Giới hạn của cơ chế tổng hợp}
 
-Kiến trúc ban đầu tồn tại ba hạn chế chính:
+ART ban đầu tồn tại ba hạn chế chính:
 
 \begin{itemize}
     \item \textbf{Trọng số gắn với vị trí, không gắn với nội dung.} Trọng số $w_i$ thuộc về vị trí $i$ trong chuỗi đã upsampling, không phụ thuộc vào concept token nằm ở vị trí đó. Cùng một mẫu log xuất hiện ở các vị trí khác nhau sẽ nhận trọng số khác nhau, làm tín hiệu liên đới bị pha loãng.
@@ -108,23 +108,25 @@ Kiến trúc đề xuất ART v2, trình bày trong Hình~\ref{fig:kien-truc-art
 
 Gọi $h_{s, i} \in \mathbb{R}^{256}$ là vector trạng thái ẩn tại vị trí $i$ của chuỗi $s$. Trước khi gộp, hệ thống tạo mặt nạ $m_{s, i} \in \{0, 1\}$ để loại bỏ vị trí padding và vị trí mở đầu \texttt{[SOS]} tại $i = 0$: đặt $m_{s, i} = 0$ tại padding và \texttt{[SOS]}, còn $m_{s, i} = 1$ tại mọi vị trí token hợp lệ với $i \ge 1$ và không phải padding.
 
-Trong quá trình huấn luyện, lớp dropout đặc trưng với tỉ lệ 0,1 được áp dụng lên biểu diễn ẩn $h_{s, i}$ \textbf{trước} khi đi qua lớp chiếu tuyến tính \texttt{Linear(256 $\rightarrow$ 1)}, trong khi không áp dụng dropout trực tiếp lên hệ số $\alpha_{s, i}$:
+Trong quá trình huấn luyện, lớp dropout đặc trưng với tỉ lệ 0,1 được áp dụng lên biểu diễn ẩn $h_{s, i}$ \textbf{trước} khi đi qua lớp chiếu tuyến tính \texttt{Linear(256 $\rightarrow$ 1)}, trong khi không áp dụng dropout trực tiếp lên hệ số $\alpha_{s, i}$, theo công thức~\eqref{eq:attpool-score}:
 
 \begin{equation}
     s_{s, i} = w^\top \operatorname{Dropout}(h_{s, i}) + b, \qquad \alpha_{s, i} = m_{s, i} \cdot s_{s, i}
     \label{eq:attpool-score}
 \end{equation}
 
-Vector đại diện toàn chuỗi được tính bằng tổng có trọng số giữa $\alpha_{s, i}$ và trạng thái ẩn \textbf{gốc} $h_{s, i}$ chưa qua dropout:
+Vector đại diện toàn chuỗi được tính bằng tổng có trọng số giữa $\alpha_{s, i}$ và trạng thái ẩn \textbf{gốc} $h_{s, i}$ chưa qua dropout, theo công thức~\eqref{eq:attpool-pooled}:
 
 \begin{equation}
     \text{pooled}_s = \sum_{i} \alpha_{s, i} h_{s, i}
     \label{eq:attpool-pooled}
 \end{equation}
 
+Lưu ý $\alpha_{s, i}$ là tích của điểm tuyến tính $s_{s, i}$ với mặt nạ, không qua softmax nên có thể âm và tổng theo $i$ không bằng 1. Vì vậy trong báo cáo, ``trọng số chú ý'' được hiểu là hệ số đóng góp của từng vị trí vào vector đại diện chuỗi, không phải phân phối xác suất.
+
 Khi suy luận, dropout được tắt nên $s_{s, i} = w^\top h_{s, i} + b$ và $\text{pooled}_s = \sum_{i} m_{s, i}(w^\top h_{s, i} + b) h_{s, i}$. Đầu phân loại \texttt{Linear(256 $\rightarrow$ 2)} nhận vector $\text{pooled}_s$ và tạo ra $\text{logits}_s \in \mathbb{R}^2$. Hệ thống vận hành áp dụng softmax lên logits để lấy xác suất dự báo sự cố. Trong thực nghiệm, nhóm lấy dãy trọng số $\alpha_{s, i}$ từ cùng một lần suy luận để tính điểm liên đới theo phương pháp ở mục~\ref{sec:phuong-phap-diem-lien-doi}.
 
-\textbf{Xử lý trực tiếp chuỗi có độ dài thay đổi.} Do điểm $s_{s, i}$ được tính từ chính vector ẩn tại vị trí $i$ với tham số dùng chung $(w, b)$, cơ chế này áp dụng cho chuỗi có độ dài bất kỳ mà không cần upsampling về độ dài danh định. Lớp chấm điểm chỉ có 257 tham số, thay cho 35.999 tham số của lớp tổng hợp ban đầu.
+\textbf{Xử lý trực tiếp chuỗi có độ dài thay đổi.} Do điểm $s_{s, i}$ được tính từ chính vector ẩn tại vị trí $i$ với tham số dùng chung $(w, b)$, cơ chế này áp dụng cho chuỗi có độ dài bất kỳ mà không cần upsampling về độ dài danh định. Lớp chấm điểm chỉ có 256 trọng số và 1 hệ số chệch (257 tham số), thay cho 35.999 trọng số và 1 hệ số chệch của lớp tổng hợp ban đầu.
 
 \subsubsection{Hàm mất mát và chiến lược huấn luyện}
 
@@ -135,14 +137,14 @@ Kiến trúc đề xuất ART v2 được huấn luyện với hàm mất mát h
     \label{eq:art2-loss}
 \end{equation}
 
-Trong công thức~\eqref{eq:art2-loss}, $\mathcal{L}_{\mathrm{incident}}$ là mất mát phân loại sự cố, được tính bằng cross-entropy. Thành phần $\mathcal{L}_{\text{nhân quả}}$ là mất mát dự đoán concept token kế tiếp và được tính theo công thức sau.
+Trong công thức~\eqref{eq:art2-loss}, $\mathcal{L}_{\mathrm{incident}}$ là mất mát phân loại sự cố, được tính bằng cross-entropy. Thành phần $\mathcal{L}_{\text{nhân quả}}$ là mất mát dự đoán concept token kế tiếp và được tính theo công thức~\eqref{eq:art2-causal}.
 
 \begin{equation}
-    \mathcal{L}_{\text{nhân quả}} = -\frac{1}{T-1} \sum_{t=1}^{T-1} \log P(x_{t+1} \mid x_1, \dots, x_t)
+    \mathcal{L}_{\text{nhân quả}} = -\frac{1}{N} \sum_{s=1}^{B} \sum_{t=1}^{T_s} \log P(x_{s,t+1} \mid x_{s,1}, \dots, x_{s,t})
     \label{eq:art2-causal}
 \end{equation}
 
-Mất mát này được tính từ đầu dự đoán \texttt{Linear(256 $\rightarrow$ 8120)}. Thành phần điều chuẩn $\ell_1$ của kiến trúc ban đầu được loại bỏ do không còn vector trọng số theo vị trí cần làm thưa.
+Trong đó $B$ là số chuỗi trong một batch, $T_s$ là số concept token thật (không tính padding, tính cả \texttt{[SOS]} ở vị trí đầu) của chuỗi $s$ và $x_{s,T_s+1}=\texttt{[EOS]}$. Giá trị $N=\sum_{s=1}^{B} T_s$ là tổng số vị trí dự đoán thật trong batch. Như vậy mất mát là trung bình của $-\log P$ trên mọi vị trí thật của cả batch, nhãn của token cuối mỗi chuỗi là \texttt{[EOS]} và các vị trí padding bị bỏ qua. Mất mát này được tính từ đầu dự đoán \texttt{Linear(256 $\rightarrow$ 8120)}. Thành phần điều chuẩn $\ell_1$ của kiến trúc ban đầu được loại bỏ do không còn vector trọng số theo vị trí cần làm thưa.
 
 Chiến lược bucket sampling tiếp tục được sử dụng để giảm lượng padding trong mỗi batch. Mặt nạ $m_{s, i}$ loại bỏ vị trí padding và vị trí \texttt{[SOS]} khỏi phép gộp, nên padding không ảnh hưởng tới biểu diễn chuỗi cũng như xác suất dự báo.
 
@@ -155,10 +157,10 @@ Bảng~\ref{tab:so-sanh-kien-truc-art} tóm tắt sự khác biệt về cơ ch�
 \label{tab:so-sanh-kien-truc-art}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.81cm}|>{\raggedright\arraybackslash}p{5.57cm}|>{\raggedright\arraybackslash}p{4.96cm}|}
 \hline
-\textbf{Phương diện} & \textbf{Kiến trúc ban đầu ART} & \textbf{Kiến trúc đề xuất ART v2} \\ \hline
+\textbf{Phương diện} & \textbf{ART ban đầu} & \textbf{Kiến trúc đề xuất ART v2} \\ \hline
 Cơ chế nén trục độ dài & Nội suy tăng mẫu về 35.999 + lớp tuyến tính & \texttt{AttentionPooling} \\ \hline
 Trọng số tại vị trí $i$ & Trọng số tĩnh $w_i$ của lớp tổng hợp tuyến tính & Trọng số phụ thuộc nội dung $\alpha_{s, i}$ của lớp \texttt{AttentionPooling} \\ \hline
-Số tham số lớp tổng hợp & 35.999 & 257 \\ \hline
+Số tham số lớp tổng hợp & 35.999 trọng số và 1 hệ số chệch & 256 trọng số và 1 hệ số chệch (257 tham số) \\ \hline
 Hàm mất mát & $\lambda_1 \mathcal{L}_{\mathrm{incident}} + \lambda_2 \mathcal{L}_{\text{nhân quả}} + \lambda_3 \mathcal{L}_{\ell_1}$ & $\mathcal{L}_{\mathrm{incident}} + 0{,}1 \cdot \mathcal{L}_{\text{nhân quả}}$ \\ \hline
 \end{tabular}
 \end{table}

@@ -23,7 +23,7 @@
 
     <!-- Active Model Notice -->
     <BaseAlert variant="info" :show-default-icon="true" v-if="activeModel">
-      Phiên bản đang kích hoạt: <strong>{{ activeModel.name }}</strong> (Từ điển log Drain3: <code>{{ activeModel.dictionaryVersion }}</code>).
+      Phiên bản đang kích hoạt: <strong>{{ activeModel.name }}</strong> (Từ điển concept token: <code>{{ activeModel.dictionaryVersion }}</code>).
       Tại một thời điểm, duy nhất một phiên bản được phục vụ cho các chu kỳ suy luận.
     </BaseAlert>
 
@@ -83,7 +83,7 @@
     <BaseModal
       v-model="registerModalOpen"
       title="Đăng ký phiên bản mô hình mới"
-      subtitle="Khai báo đường dẫn tệp mô hình và phiên bản từ điển Drain3"
+      subtitle="Khai báo đường dẫn tệp mô hình và phiên bản từ điển concept token"
       width="600px"
     >
       <form @submit.prevent="handleRegister" class="modal-form" novalidate>
@@ -95,7 +95,7 @@
         <BaseInput
           v-model="newModel.name"
           label="Tên phiên bản mô hình"
-          placeholder="Ví dụ: art-v1 hoặc v2.5.0-ensemble"
+          placeholder="Ví dụ: art-v2"
           required
           :error="nameError"
           @update:model-value="nameError = ''"
