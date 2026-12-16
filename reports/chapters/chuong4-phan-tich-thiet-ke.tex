@@ -411,7 +411,7 @@ Mô hình triển khai vật lý được thể hiện ở Hình~\ref{fig:so-do-
     \item VPS chính: nginx lắng nghe cổng 443 và chuyển tiếp HTTP tới container art-be-app (API, SignalR, bộ lập lịch).
     \item VPS worker: container art-be-runner (JobRunner chạy InferenceWorker) và art-be-sim (bộ giả lập, cổng 5200) gửi log tới API ingest qua HTTPS.
     \item Dịch vụ dữ liệu dùng chung: PostgreSQL, MongoDB, Redis, RabbitMQ, MinIO. App và Runner kết nối tới các dịch vụ này qua TCP/AMQP.
-    \item Máy chủ AI: container \texttt{logbert-api} chạy dịch vụ FastAPI với mô hình ART v2. Runner và App gọi \texttt{POST /forward} qua HTTP trên cổng 8000.
+    \item Máy chủ AI: container \texttt{logbert-api} chạy dịch vụ FastAPI với mô hình ART v2. Container chạy trên máy tính xách tay và được VPS chuyển tiếp (proxy) tới. Runner và App gọi \texttt{POST /forward} qua HTTP trên cổng 8000.
 \end{itemize}
 \begin{figure}[H]
 \centering

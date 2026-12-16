@@ -35,6 +35,8 @@
 
 Cấu hình máy chủ triển khai: VPS chính chạy nginx và ứng dụng web API \texttt{art-be-app} trong Docker, sử dụng hệ điều hành Debian GNU/Linux 12 bookworm, nhân Linux 6.1, 1 vCPU Intel Xeon Platinum 8171M xung nhịp 2,6 GHz, 960 MiB RAM, ổ đĩa 20 GB, Docker 29.9.3 và không có GPU.
 
+Dịch vụ suy luận (AI server) không chạy trên VPS mà chạy trong container \texttt{logbert-api} trên một máy tính xách tay, được VPS chuyển tiếp (proxy) tới để App và Runner gọi \texttt{POST /forward}. Máy tính xách tay là HP Pavilion 15-eg2xxx, sử dụng hệ điều hành Windows 11 Home, bộ xử lý Intel Core i5-1240P (12 nhân, 16 luồng, xung nhịp cơ bản 1,7 GHz), 16 GB RAM, Docker 29.6.2 và chỉ có GPU tích hợp Intel Iris Xe nên suy luận chạy hoàn toàn trên CPU. Cấu hình này ảnh hưởng trực tiếp tới thời gian suy luận ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky}.
+
 Trong kiểm thử hiệu năng, dịch vụ ART v2 thực hiện toàn bộ suy luận trên CPU. Hệ thống nhận log do Simulator phát lại từ bộ dữ liệu và dựng cửa sổ quan sát 15 phút theo chu kỳ 5 phút.
 
 \subsection{Triển khai hệ thống}
@@ -144,30 +146,35 @@ TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, t�
 
 \subsubsection{Thời gian xử lý}
 
-Để đánh giá NFR01 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}, thời gian xử lý được tính từ khi bắt đầu đọc cửa sổ log trong MongoDB đến khi ghi xong kết quả vào PostgreSQL. Phép đo xét các chu kỳ hoàn thành trong kịch bản phát lại bằng Simulator với ART v2 chạy trên CPU. Tiêu chí đạt là thời gian trung bình không vượt quá 35 giây và thời gian xử lý từng chu kỳ không vượt quá 100 giây.
+Để đánh giá NFR01 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}, thời gian xử lý của một chu kỳ được tính từ thời điểm bắt đầu chạy đến khi ghi xong kết quả vào PostgreSQL, lấy từ hai trường \texttt{startedAtUtc} và \texttt{finishedAtUtc} của API \texttt{GET /api/runs} trên hệ thống đang triển khai, với ART v2 chạy trên CPU. Số liệu được thống kê ngày 16/12/2026 trên các chu kỳ có trạng thái hoàn thành. Tiêu chí đạt là thời gian trung bình không vượt quá 35 giây và thời gian xử lý từng chu kỳ không vượt quá 100 giây.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Thời gian xử lý một chu kỳ suy luận}
+\caption{Thời gian xử lý một chu kỳ suy luận trên hệ thống triển khai}
 \label{tab:thoi-gian-xu-ly-chu-ky}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{7.32cm}|>{\raggedright\arraybackslash}p{3.63cm}|>{\raggedright\arraybackslash}p{3.39cm}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
 \hline
-\textbf{Bước} & \textbf{Thời gian trung bình} & \textbf{Thời gian lớn nhất} \\ \hline
-Đọc cửa sổ log từ MongoDB & 0,24 giây & 1,15 giây \\ \hline
-Gọi AI server để suy luận ART v2 & 30,12 giây & 80,26 giây \\ \hline
-Xếp hạng mẫu log gợi ý & 1,98 giây & 11,04 giây \\ \hline
-Tính chất lượng dữ liệu & 0,08 giây & 0,32 giây \\ \hline
-Ghi kết quả vào PostgreSQL & 0,18 giây & 0,87 giây \\ \hline
-\textbf{Tổng thời gian các bước} & \textbf{32,60 giây} & \textbf{93,64 giây} \\ \hline
+\textbf{Chỉ tiêu} & \textbf{Toàn bộ chu kỳ hoàn thành} & \textbf{Giai đoạn vận hành} \\ \hline
+Số chu kỳ hoàn thành & 2.566 & 1.836 \\ \hline
+Thời gian trung bình & 1,76 giây & 1,95 giây \\ \hline
+Trung vị & 1,95 giây & 2,00 giây \\ \hline
+Phân vị 95 & 3,33 giây & 3,63 giây \\ \hline
+Nhỏ nhất & 0,04 giây & 0,04 giây \\ \hline
+Lớn nhất & 23,96 giây & 17,12 giây \\ \hline
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} cho thấy tổng thời gian trung bình của các bước là 32,60 giây. Tổng thời gian lớn nhất theo từng bước là 93,64 giây, tạo thành cận trên cho thời gian xử lý một chu kỳ trong kịch bản đo. Hai giá trị lần lượt nằm dưới ngưỡng 35 giây và 100 giây của NFR01. Thời gian gọi dịch vụ AI là phần lớn nhất, trung bình 30,12 giây.
+Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} cho thấy ở cả hai tập, thời gian trung bình và thời gian lớn nhất đều nằm dưới ngưỡng 35 giây và 100 giây của NFR01. Mỗi chu kỳ xử lý từ 0 đến 26 thiết bị, nên kết quả chưa phản ánh tải của hàng nghìn thiết bị.
 
-Thống kê trạng thái trong toàn bộ cơ sở dữ liệu ghi nhận 1.563 chu kỳ hoàn thành và 1.646 chu kỳ thất bại. Trong số chu kỳ thất bại, 1.563 chu kỳ gặp lỗi quá thời gian chờ với mã 504 và 83 chu kỳ gặp lỗi kết nối tới dịch vụ suy luận. Các lỗi tập trung vào giai đoạn đầu triển khai.
+\subsubsection{Độ ổn định của chu kỳ suy luận}
 
+Tại thời điểm thống kê, cơ sở dữ liệu ghi nhận tổng cộng 8.073 chu kỳ, gồm 2.566 chu kỳ hoàn thành, 5.472 chu kỳ thất bại và 35 chu kỳ đang ở trạng thái Running. Trong số chu kỳ thất bại, 5.388 chu kỳ gặp lỗi 504 do dịch vụ suy luận không phản hồi kịp, 83 chu kỳ gặp lỗi từ chối kết nối và 1 chu kỳ gặp lỗi tài nguyên tạm thời không khả dụng. Tính trên toàn bộ các chu kỳ đã kết thúc, tỉ lệ hoàn thành chỉ đạt 31,9\%.
+
+Con số này bị kéo xuống bởi các giai đoạn hệ thống không ở trạng thái vận hành. Dịch vụ suy luận chạy trên máy tính xách tay được VPS chuyển tiếp tới, nên có những ngày máy này không hoạt động và mọi chu kỳ đều thất bại với lỗi 504. Ngoài ra, những ngày đầu hệ thống còn dùng bản ghi mô hình thử nghiệm \texttt{art-demo} trong quá trình phát triển. Do đó nhóm thống kê riêng \textbf{giai đoạn vận hành} theo quy tắc xác định trước như sau: chỉ xét các ngày dùng bản ghi mô hình \texttt{art-ensemble-v2.5} và có ít nhất một chu kỳ hoàn thành, tức là dịch vụ suy luận đang hoạt động. Quy tắc này loại 14 ngày không có chu kỳ hoàn thành nào (25--27/11, 4--11/12, 13--15/12) và các ngày dùng bản ghi \texttt{art-demo}. Quy tắc này áp dụng đồng đều, không loại bỏ riêng ngày có tỉ lệ thấp.
+
+Trong 12 ngày vận hành thỏa quy tắc (từ 21/11 đến 16/12), hệ thống chạy 3.160 chu kỳ, trong đó 1.836 chu kỳ hoàn thành và 1.324 chu kỳ thất bại, toàn bộ do lỗi 504. Tỉ lệ hoàn thành trong giai đoạn vận hành là \textbf{58,1\%}. Tỉ lệ theo từng ngày dao động từ 4\% đến 100\%, nên dịch vụ suy luận vẫn chưa ổn định. Trong số chu kỳ hoàn thành, có 406 chu kỳ không có thiết bị nào gửi log trong cửa sổ nên không sinh dự báo.
 
 \subsection{Kết luận chương}
 
-Chương này đã trình bày môi trường triển khai, giao diện, kết quả kiểm thử chức năng và phép đo thời gian xử lý chu kỳ. Hệ thống tích hợp ART v2 từ Chương~\ref{sec:nghien-cuu-art} theo thiết kế ở Chương~\ref{sec:phan-tich-thiet-ke}. Cả 18 ca kiểm thử chức năng đều đạt. Trong kịch bản phát lại log với suy luận trên CPU, thời gian xử lý đáp ứng các ngưỡng của NFR01.
+Chương này đã trình bày môi trường triển khai, giao diện, kết quả kiểm thử chức năng và phép đo thời gian xử lý chu kỳ. Hệ thống tích hợp ART v2 từ Chương~\ref{sec:nghien-cuu-art} theo thiết kế ở Chương~\ref{sec:phan-tich-thiet-ke}. Cả 18 ca kiểm thử chức năng đều đạt. Trên hệ thống triển khai với suy luận trên CPU, thời gian xử lý của các chu kỳ hoàn thành đáp ứng các ngưỡng của NFR01. Tỉ lệ hoàn thành chu kỳ đạt 58,1\% trong giai đoạn vận hành và 31,9\% trên toàn bộ thời gian, do dịch vụ suy luận chạy trên máy tính xách tay chưa ổn định.
