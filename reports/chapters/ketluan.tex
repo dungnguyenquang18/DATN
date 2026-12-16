@@ -1,0 +1,43 @@
+\clearpage
+\reportsection{Phần Kết luận}
+\label{sec:phan-ket-luan}
+
+Đồ án dự báo sớm sự cố trong khoảng 5--20 phút trên thiết bị mạng lõi Juniper từ dữ liệu syslog tại FPT Telecom. Hệ thống cập nhật dự báo mỗi 5 phút từ cửa sổ quan sát 15 phút và gợi ý các mẫu log để kỹ sư NOC ưu tiên kiểm tra.
+
+\subsection*{Kết quả đạt được}
+\phantomsection
+\addcontentsline{toc}{subsection}{Kết quả đạt được}
+
+Qua quá trình nghiên cứu lý thuyết, phân tích thiết kế và thực nghiệm, đồ án đã hoàn thành các mục tiêu đề ra với những kết quả chính sau:
+
+\begin{itemize}
+    \item \textbf{Khảo sát bài toán và tổ chức dữ liệu thực tế:} làm rõ đặc thù vận hành mạng lõi và tổ chức dữ liệu syslog từ 58 thiết bị Juniper tại FPT Telecom thành chuỗi concept token theo cửa sổ 15 phút, phục vụ bài toán dự báo sớm sự cố trong tầm 5--20 phút.
+    \item \textbf{Đề xuất kiến trúc ART v2:} thay thế cơ chế upsampling và lớp tổng hợp tuyến tính tĩnh của ART ban đầu bằng lớp gộp chú ý \texttt{AttentionPooling}, giúp mô hình xử lý trực tiếp chuỗi log có độ dài biến thiên, giảm đáng kể số tham số lớp tổng hợp và tinh gọn hàm mất mát đa nhiệm.
+    \item \textbf{Đánh giá mô hình và điểm liên đới:} trên tập kiểm thử, ART v2 đạt AUC-ROC 0,96, F1 0,78 và tỉ lệ dương tính giả 0,28\%. Trên 20 nhóm mẫu log, hệ số tương quan hạng Spearman giữa điểm liên đới và tỉ lệ sự cố quan sát được tăng từ 0,52 lên 0,86.
+    \item \textbf{Triển khai hệ thống giám sát:} ứng dụng web tách biệt với dịch vụ suy luận và đẩy cảnh báo theo thời gian thực tới kỹ sư NOC. Khi phát cảnh báo, ứng dụng gợi ý các mẫu log có xác suất sự cố có điều kiện cao nhất trong cửa sổ. Hệ thống theo dõi chất lượng dữ liệu đầu vào qua tỉ lệ \texttt{[UNK]}.
+    \item \textbf{Triển khai và kiểm thử:} hệ thống được triển khai tự động bằng Docker và đạt cả 18 kịch bản kiểm thử chức năng. Trên hệ thống triển khai với ART v2 chạy trên CPU, 2.566 chu kỳ hoàn thành có thời gian xử lý trung bình 1,76 giây và lớn nhất 23,96 giây, đáp ứng các ngưỡng 35 giây trung bình và 100 giây mỗi chu kỳ của NFR01. Trong 12 ngày vận hành, 58,1\% số chu kỳ hoàn thành (31,9\% trên toàn bộ thời gian), phần còn lại thất bại do dịch vụ suy luận trả về lỗi 504.
+\end{itemize}
+
+\subsection*{Hạn chế của đồ án}
+\phantomsection
+\addcontentsline{toc}{subsection}{Hạn chế của đồ án}
+
+Bên cạnh các kết quả đạt được, đồ án vẫn còn một số hạn chế cần khắc phục:
+
+\begin{itemize}
+    \item \textbf{Phạm vi dữ liệu và độ nhạy với hiện tượng drift:} mô hình hiện mới được huấn luyện và đánh giá trên 58 thiết bị Juniper có sự cố trong 40 ngày với từ điển cố định 8.120 concept token. Khi áp dụng sang các dòng thiết bị của hãng khác hoặc khi phần mềm hệ thống và cấu hình thay đổi mạnh, tỉ lệ token chưa biết \texttt{[UNK]} có thể tăng lên, đòi hỏi cập nhật từ điển và huấn luyện lại mô hình.
+    \item \textbf{Giới hạn về diễn giải nhân quả:} Điểm $\widehat{\text{ATE}}(t)$ phản ánh mức độ liên đới thống kê trên dữ liệu quan sát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi thực nghiệm. Một thông điệp ghi nhận triệu chứng ngay trước sự cố có thể nhận điểm cao tương đương mẫu log ghi nhận sự kiện khởi phát.
+    \item \textbf{Dữ liệu đầu vào đơn kênh và điều kiện kiểm thử vận hành:} hệ thống hiện mới khai thác luồng syslog và chạy đơn lẻ mô hình ART v2, chưa tích hợp chỉ số đo đạc SNMP hay nhánh kết hợp LightGBM dù cấu trúc cơ sở dữ liệu đã dự phòng sẵn. Bên cạnh đó, thời gian xử lý chu kỳ được đo trên hệ thống triển khai không có GPU với mỗi chu kỳ chỉ xử lý tối đa 26 thiết bị, chưa đo trên lưu lượng sản xuất quy mô hàng nghìn thiết bị, và dịch vụ suy luận chạy trên máy tính xách tay nên chưa đủ ổn định (tỉ lệ chu kỳ hoàn thành 58,1\% trong giai đoạn vận hành và 31,9\% trên toàn bộ thời gian).
+\end{itemize}
+
+\subsection*{Hướng phát triển}
+\phantomsection
+\addcontentsline{toc}{subsection}{Hướng phát triển}
+
+Từ những hạn chế nêu trên và thiết kế mở sẵn có của hệ thống, đồ án có thể được mở rộng theo ba hướng sau:
+
+\begin{itemize}
+    \item \textbf{Tích hợp đa nguồn dữ liệu và dự báo tổ hợp:} bổ sung dữ liệu SNMP và telemetry như mức tải CPU, bộ nhớ, trạng thái cổng vật lý và lưu lượng truyền dẫn song song với syslog, đồng thời hoàn thiện cơ chế kết hợp xác suất giữa ART v2 và LightGBM trên các trường đã dự phòng trong cơ sở dữ liệu để nâng cao độ ổn định dự báo.
+    \item \textbf{Giám sát drift nâng cao và tự động hóa vòng đời mô hình:} cài đặt hoàn chỉnh việc tính chỉ số ổn định phân phối Population Stability Index đã dự phòng ở bảng chất lượng chu kỳ nhằm phát hiện sớm sự dịch chuyển phân phối dữ liệu, kết hợp quy trình cập nhật từ điển Drain3 và huấn luyện lại định kỳ.
+    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng:} Triển khai dịch vụ suy luận trên phần cứng có GPU và gom batch động để mở rộng phạm vi giám sát tới hàng nghìn thiết bị. Thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC có thể giúp phân biệt sự kiện khởi phát với các sự cố phát sinh do lan truyền trong mạng.
+\end{itemize}

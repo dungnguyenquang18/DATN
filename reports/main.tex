@@ -7,7 +7,18 @@
 
 % --- CĂN LỀ & ĐỊNH DẠNG ---
 \usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2cm,headheight=16pt,headsep=10pt,footskip=24pt]{geometry}
+\usepackage{etoolbox}
+% Giảm cỡ chữ 1 pt và giữ khoảng cách dòng của từng cấp.
+\makeatletter
+\patchcmd{\normalsize}{\@xivpt}{{13.4}}{}{}
+\patchcmd{\small}{\@xiipt}{{11}}{}{}
+\patchcmd{\footnotesize}{\@xpt}{{9}}{}{}
+\renewcommand{\large}{\@setfontsize\large{16.28}{22}}
+\renewcommand{\Large}{\@setfontsize\Large{19.74}{25}}
+\makeatother
+\DeclareMathSizes{13.4}{13.4}{10}{7}
 \setlength{\parindent}{0pt}
+\emergencystretch=3em
 \setlength{\parskip}{6pt}
 \linespread{1.3}
 
@@ -15,9 +26,10 @@
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\textit{Đồ án tốt nghiệp}}
-\fancyfoot[L]{\footnotesize\textit{Bùi Công Bắc -- Nguyễn Quang Dũng -- Hoàng Cao Nguyên}}
-\fancyfoot[R]{\footnotesize\thepage}
+\newcommand{\headerfooterfont}{\fontsize{10pt}{12pt}\selectfont}
+\fancyhead[L]{\headerfooterfont\textit{Đồ án tốt nghiệp}}
+\fancyfoot[L]{\headerfooterfont\textit{Bùi Công Bắc -- Nguyễn Quang Dũng -- Hoàng Cao Nguyên}}
+\fancyfoot[R]{\headerfooterfont\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
 
@@ -49,7 +61,8 @@
 \usepackage{seqsplit}
 \usepackage{xurl}
 \usepackage{caption}
-\captionsetup{font=small,labelfont=bf}
+\DeclareCaptionFont{reportcaption}{\fontsize{12pt}{14pt}\selectfont}
+\captionsetup{font=reportcaption,labelfont=bf}
 
 % --- ĐÁNH SỐ THEO CHƯƠNG ---
 \numberwithin{figure}{section}
@@ -63,7 +76,7 @@
     \renewcommand{\tablename}{Bảng}%
     \renewcommand{\listfigurename}{Danh mục hình ảnh}%
     \renewcommand{\listtablename}{Danh mục bảng biểu}%
-    \renewcommand{\contentsname}{Mục lục}%
+    \renewcommand{\contentsname}{MỤC LỤC}%
 }
 
 % --- TIÊU ĐỀ CHƯƠNG / MỤC ---
@@ -94,7 +107,7 @@
 
 % --- TÀI LIỆU THAM KHẢO ---
 \usepackage[style=american]{csquotes}
-\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99,minbibnames=99]{biblatex}
 \DeclareLanguageMapping{vietnamese}{english}
 \addbibresource{references.bib}
 
@@ -104,8 +117,24 @@
 % --- LIÊN KẾT (NẠP CUỐI PREAMBLE) ---
 \usepackage[hidelinks]{hyperref}
 
+\newcommand{\reportsection}[1]{%
+    \section*{\MakeUppercase{#1}}%
+    \phantomsection
+    \addcontentsline{toc}{section}{#1}%
+}
+
+\makeatletter
+\newcommand{\reportlist}[2]{%
+    \reportsection{#1}%
+    \@starttoc{#2}%
+}
+\makeatother
+
+\defbibheading{reportbibliography}{\reportsection{#1}}
+
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
         \draw[blue!70!black,line width=4pt]
@@ -135,8 +164,8 @@
 
     \begin{center}
         % \vspace*{pt}
-        {\fontsize{14pt}{18pt}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}}\\[4pt]
-        {\fontsize{13pt}{17pt}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN 1}}\\[6pt]
+        {\fontsize{13pt}{18pt}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}}\\[4pt]
+        {\fontsize{12pt}{17pt}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN 1}}\\[6pt]
         \hdashrule[0.5ex]{6cm}{1pt}{2mm 0.5mm}
     \end{center}
 
@@ -149,14 +178,14 @@
         }
 
         \vspace{12pt}
-        {\fontsize{20pt}{24pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
+        {\fontsize{19pt}{24pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
 
 
         % \vspace{0pt}
         % {\fontsize{15pt}{21pt}\selectfont \textbf{Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng internet}}
         % {\fontsize{15pt}{21pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
-        \makebox[\linewidth][l]{\hspace*{0.4cm}{\fontsize{13pt}{17pt}\selectfont Đề tài:}}\\[4pt]
-        {\fontsize{15pt}{19pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
+        \makebox[\linewidth][l]{\hspace*{0.4cm}{\fontsize{12pt}{17pt}\selectfont Đề tài:}}\\[4pt]
+        {\fontsize{14pt}{19pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
     \end{center}
 
     \vspace{10pt}
@@ -178,30 +207,44 @@
     \vspace{4pt}
 \end{titlepage}
 
-\input{chapters/loinoidau}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{chapters/nhanxet}
+\input{chapters/loicamon}
+\input{chapters/phancong}
+
+\pagenumbering{arabic}
+\input{chapters/modau}
 
 \clearpage
-\tableofcontents
+\makeatletter
+\begingroup
+    \setlength{\parskip}{0pt}
+    \linespread{1.1}\selectfont
+    \patchcmd{\l@section}{1.0em \@plus\p@}{4pt}{}{}
+    \tableofcontents
+    \clearpage
+\endgroup
+\makeatother
 
-\clearpage
-\listoffigures
-\addcontentsline{toc}{section}{Danh mục hình ảnh}
+\input{chapters/danhmuctuviettat}
 
-\clearpage
-\listoftables
-\addcontentsline{toc}{section}{Danh mục bảng biểu}
+\reportlist{\listfigurename}{lof}
+
+\reportlist{\listtablename}{lot}
 
 % --- CÁC CHƯƠNG NỘI DUNG ---
-\input{chapters/chuong1}
-\input{chapters/chuong2}
-\input{chapters/chuong3}
-\input{chapters/chuong4}
-\input{chapters/chuong5}
-\input{chapters/chuong6}
-\input{chapters/chuong7}
+\input{chapters/chuong1-tong-quan}
+\input{chapters/chuong2-co-so-ly-thuyet}
+\input{chapters/chuong3-mo-hinh-art}
+\input{chapters/chuong4-phan-tich-thiet-ke}
+\input{chapters/chuong5-cai-dat-kiem-thu}
+
+% --- PHẦN KẾT LUẬN ---
+\input{chapters/ketluan}
 
 % --- TÀI LIỆU THAM KHẢO ---
 \clearpage
-\printbibliography[heading=bibintoc,title={Tài liệu tham khảo}]
+\printbibliography[heading=reportbibliography,title={Tài liệu tham khảo}]
 
 \end{document}

@@ -4,7 +4,7 @@
       <div class="header-titles">
         <h2 class="view-title">Giám sát chất lượng dữ liệu đầu vào</h2>
         <p class="view-desc">
-          Theo dõi tổng lượng log và tỉ lệ mã chưa biết [UNK] theo từng chu kỳ suy luận
+          Theo dõi tổng lượng log và tỉ lệ concept token chưa biết [UNK] theo từng chu kỳ suy luận
         </p>
       </div>
 
@@ -24,9 +24,9 @@
     <BaseAlert
       v-if="latestQuality && latestQuality.unkRate > 0.05"
       variant="warning"
-      title="Cảnh báo tỉ lệ mã chưa biết [UNK] cao"
+      title="Cảnh báo tỉ lệ concept token chưa biết [UNK] cao"
     >
-      Tỉ lệ mã khái niệm chưa biết [UNK] đã vượt ngưỡng an toàn (5%), cần xem xét cập nhật từ điển mẫu log và huấn luyện lại mô hình (Tỉ lệ UNK hiện tại: {{ (latestQuality.unkRate * 100).toFixed(1) }}%).
+      Tỉ lệ concept token chưa biết [UNK] đã vượt ngưỡng an toàn (5%), cần xem xét cập nhật từ điển mẫu log và huấn luyện lại mô hình (Tỉ lệ UNK hiện tại: {{ (latestQuality.unkRate * 100).toFixed(1) }}%).
     </BaseAlert>
 
     <!-- KPI Summary Cards -->
@@ -48,9 +48,9 @@
         </template>
       </BaseStatCard>
 
-      <!-- 2. Tỉ lệ mã chưa biết [UNK] -->
+      <!-- 2. Tỉ lệ concept token chưa biết [UNK] -->
       <BaseStatCard
-        title="Tỉ lệ mã chưa biết [UNK]"
+        title="Tỉ lệ concept token chưa biết [UNK]"
         :value="latestQuality ? `${(latestQuality.unkRate * 100).toFixed(2)}%` : '-'"
         unit=""
         description="Mẫu log chưa xuất hiện trong từ điển"
@@ -83,7 +83,7 @@
 
     <!-- Biểu đồ Diễn Biến Tỷ Lệ [UNK] -->
     <BaseCard
-      title="Diễn biến tỉ lệ mã chưa biết [UNK]"
+      title="Diễn biến tỉ lệ concept token chưa biết [UNK]"
       subtitle="Theo dõi tỷ lệ mẫu log chưa biết trong từ điển qua các chu kỳ suy luận"
     >
       <LineChart
