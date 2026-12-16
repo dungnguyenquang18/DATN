@@ -5,21 +5,21 @@
 
 \subsubsection{Cấu trúc log thiết bị mạng}
 
-Thiết bị mạng ghi lại các sự kiện vận hành dưới dạng thông điệp syslog, được chuẩn hóa trong RFC 5424 \cite{ref10}. Mỗi thông điệp gồm phần đầu có cấu trúc và phần nội dung tự do. Phần đầu chứa giá trị ưu tiên \texttt{PRI} --- mã hóa đồng thời nhóm chức năng \texttt{facility} và mức độ nghiêm trọng \texttt{severity} theo công thức $\text{PRI} = \text{facility} \times 8 + \text{severity}$ --- cùng dấu thời gian, tên thiết bị, tên tiến trình phát sinh và mã tiến trình. Phần nội dung mô tả sự kiện bằng ngôn ngữ bán cấu trúc do hãng thiết bị quy định.
+Thiết bị mạng ghi lại các sự kiện vận hành dưới dạng thông điệp syslog. Mỗi thông điệp gồm phần đầu có cấu trúc và phần nội dung tự do. Phần đầu chứa giá trị ưu tiên \texttt{PRI} --- mã hóa đồng thời nhóm chức năng \texttt{facility} và mức độ nghiêm trọng \texttt{severity} theo công thức $\text{PRI} = \text{facility} \times 8 + \text{severity}$ --- cùng dấu thời gian, tên thiết bị, tên tiến trình phát sinh và mã tiến trình. Phần nội dung mô tả sự kiện bằng ngôn ngữ bán cấu trúc do hãng thiết bị quy định.
 
 Ví dụ một thông điệp log thực tế của thiết bị Juniper:
 
 \begin{quote}
-\small\ttfamily
+\footnotesize\ttfamily
 <13>Dec 1 12:27:22 VLG-AggPE-01-02 ppman[8452]: \%USER-5: ... Lacp pdu change, Send to RE iflIdx: 1052
 \end{quote}
 
-Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} là tên thiết bị, \texttt{ppman} là tiến trình quản lý gói tin định kỳ, \texttt{\%USER-5} là nhóm và mức nghiêm trọng, phần còn lại là nội dung sự kiện. RFC 5424 định nghĩa 8 mức nghiêm trọng từ 0 đến 7, trải từ Emergency tới Debug, cùng 24 nhóm chức năng.
+Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} là tên thiết bị, \texttt{ppman} là tiến trình quản lý gói tin định kỳ, \texttt{\%USER-5} là nhóm và mức nghiêm trọng, phần còn lại là nội dung sự kiện. Syslog quy ước 8 mức nghiêm trọng từ 0 đến 7, trải từ Emergency tới Debug, cùng 24 nhóm chức năng. Các mức này được liệt kê ở Bảng~\ref{tab:muc-nghiem-trong-syslog}.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Các mức nghiêm trọng của syslog theo RFC 5424}
+\caption{Các mức nghiêm trọng của syslog}
 \label{tab:muc-nghiem-trong-syslog}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{1.79cm}|>{\raggedright\arraybackslash}p{4.74cm}|>{\raggedright\arraybackslash}p{7.81cm}|}
 \hline
@@ -42,10 +42,10 @@ Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} l
 Các nghiên cứu về log hệ thống thường xoay quanh bốn bài toán chính:
 
 \begin{itemize}
-    \item \textbf{Log parsing:} tách phần hằng là log template khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
-    \item \textbf{Anomaly detection:} học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
-    \item \textbf{Failure prediction:} ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
-    \item \textbf{Phân tích nguyên nhân sự cố.} Dựa trên bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát dẫn đến sự cố. Thuật ngữ tiếng Anh là \textit{root cause analysis}, viết tắt là RCA.
+    \item \textbf{Phân tích cú pháp log} (\textit{log parsing}): tách phần cố định (mẫu log) khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
+    \item \textbf{Phát hiện bất thường} (\textit{anomaly detection}): học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
+    \item \textbf{Dự báo sự cố} (\textit{failure prediction}): ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
+    \item \textbf{Phân tích nguyên nhân sự cố} (\textit{root cause analysis}, viết tắt là RCA): dựa trên bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát dẫn đến sự cố.
 \end{itemize}
 
 Đồ án tập trung vào dự báo sự cố có giám sát từ các sự kiện log xuất hiện trước thời điểm dự báo. Thực nghiệm RCA khảo sát mức độ liên đới giữa các mẫu log và sự cố xảy ra sau cửa sổ quan sát.
@@ -55,7 +55,7 @@ Các nghiên cứu về log hệ thống thường xoay quanh bốn bài toán c
 
 \subsubsection{Thuật toán Drain}
 
-Drain \cite{ref13} là thuật toán log parsing trực tuyến dựa trên cây phân tích có độ sâu cố định. Ý tưởng chính là các thông điệp cùng mẫu thường có cùng số lượng token và cùng một vài token đầu tiên. Drain xử lý mỗi thông điệp mới qua năm bước:
+Drain \cite{ref13} là thuật toán log parsing trực tuyến dựa trên cây phân tích có độ sâu cố định. Ý tưởng chính là các thông điệp cùng mẫu thường có cùng số lượng token và cùng một vài token đầu tiên. Drain xử lý mỗi thông điệp mới trên cây ở Hình~\ref{fig:cay-drain} qua năm bước:
 
 \begin{itemize}
     \item \textbf{Tiền xử lý:} dùng biểu thức chính quy do người dùng định nghĩa để thay các trường biến phổ biến như IP, số và mã định danh bằng ký hiệu đại diện.
@@ -65,7 +65,7 @@ Drain \cite{ref13} là thuật toán log parsing trực tuyến dựa trên cây
     \item \textbf{Cập nhật:} nếu tìm được nhóm phù hợp, các vị trí khác nhau giữa thông điệp và mẫu của nhóm được thay bằng ký hiệu \texttt{<*>}, nếu không thì tạo nhóm mới với thông điệp hiện tại làm mẫu.
 \end{itemize}
 
-Độ tương đồng giữa thông điệp $\text{seq}_1$ và mẫu $\text{seq}_2$ có cùng độ dài $n$ được tính theo công thức:
+Độ tương đồng giữa thông điệp $\text{seq}_1$ và mẫu $\text{seq}_2$ có cùng độ dài $n$ được tính theo công thức~\eqref{eq:drain-simseq}:
 
 \begin{equation}
     \operatorname{simSeq}(\text{seq}_1, \text{seq}_2) = \frac{1}{n} \sum_{i=1}^{n} \operatorname{equ}\big(\text{seq}_1(i), \text{seq}_2(i)\big)
@@ -89,14 +89,14 @@ Drain3 là phiên bản mở rộng của Drain, hỗ trợ xử lý luồng, l�
 
 \subsubsection{Phương pháp Gradient Boosting}
 
-Gradient Boosting \cite{ref26} xây dựng mô hình dự báo dưới dạng tổng của nhiều mô hình yếu, thường là cây quyết định, được thêm dần qua từng vòng lặp:
+Gradient Boosting \cite{ref26} xây dựng mô hình dự báo dưới dạng tổng của nhiều mô hình yếu, thường là cây quyết định, được thêm dần qua từng vòng lặp theo công thức~\eqref{eq:gbdt-step}:
 
 \begin{equation}
     F_m(x) = F_{m-1}(x) + \eta \cdot h_m(x)
     \label{eq:gbdt-step}
 \end{equation}
 
-trong đó $\eta$ là learning rate và $h_m$ là cây thứ $m$. Tại mỗi vòng, $h_m$ được khớp với gradient âm của hàm mất mát $\mathcal{L}$ theo dự báo hiện tại:
+trong đó $\eta$ là learning rate và $h_m$ là cây thứ $m$. Tại mỗi vòng, $h_m$ được khớp với gradient âm của hàm mất mát $\mathcal{L}$ theo dự báo hiện tại, như công thức~\eqref{eq:gbdt-grad}:
 
 \begin{equation}
     r_{im} = -\left.\frac{\partial \mathcal{L}(y_i, F(x_i))}{\partial F(x_i)}\right|_{F = F_{m-1}}
@@ -120,7 +120,7 @@ LightGBM \cite{ref20} là một cài đặt hiệu năng cao của GBDT với c�
 
 \subsubsection{Cơ chế self-attention}
 
-Transformer \cite{ref18} xử lý chuỗi dựa hoàn toàn trên cơ chế attention. Với chuỗi biểu diễn đầu vào $X$, ba ma trận truy vấn $Q$, khóa $K$ và giá trị $V$ được tính bằng phép chiếu tuyến tính, sau đó:
+Transformer \cite{ref18} xử lý chuỗi dựa hoàn toàn trên cơ chế attention. Với chuỗi biểu diễn đầu vào $X$, ba ma trận truy vấn $Q$, khóa $K$ và giá trị $V$ được tính bằng phép chiếu tuyến tính, sau đó áp dụng công thức~\eqref{eq:attention}:
 
 \begin{equation}
     \operatorname{Attention}(Q, K, V) = \operatorname{softmax}\!\left(\frac{Q K^\top}{\sqrt{d_k}} + M\right) V
@@ -131,7 +131,7 @@ trong đó $d_k$ là số chiều của vector khóa và $M$ là ma trận mask.
 
 \subsubsection{Mặt nạ nhân quả}
 
-Để mô hình hóa chuỗi theo hướng thời gian, causal mask đặt $M_{ij} = -\infty$ khi $j > i$ và $M_{ij} = 0$ khi $j \leq i$. Khi đó trạng thái ẩn tại vị trí $i$ chỉ phụ thuộc vào các vị trí từ $1$ tới $i$. Đây là cơ chế được dùng trong các mô hình ngôn ngữ tự hồi quy như GPT \cite{ref17}, phù hợp với bản chất của log: một sự kiện chỉ có thể bị ảnh hưởng bởi các sự kiện xảy ra trước nó.
+Để mô hình hóa chuỗi theo hướng thời gian, causal mask đặt $M_{ij} = -\infty$ khi $j > i$ và $M_{ij} = 0$ khi $j \leq i$. Khi đó trạng thái ẩn tại vị trí $i$ chỉ phụ thuộc vào các vị trí từ $1$ tới $i$. Đây là cơ chế được dùng trong các mô hình ngôn ngữ tự hồi quy như GPT \cite{ref17}, phù hợp với bản chất của log: một sự kiện chỉ có thể bị ảnh hưởng bởi các sự kiện xảy ra trước nó. Ma trận mặt nạ được minh họa ở Hình~\ref{fig:mat-na-nhan-qua}.
 
 \begin{figure}[H]
 \centering
@@ -184,7 +184,7 @@ Trong bài toán log, mỗi log template có thể xem là một biến vĩ mô:
 
 \subsection{Học đa nhiệm}
 
-Học đa nhiệm \cite{ref6} huấn luyện đồng thời một mô hình cho nhiều nhiệm vụ liên quan thông qua việc chia sẻ phần biểu diễn chung. Các nhiệm vụ phụ đóng vai trò regularization, giúp biểu diễn chung tổng quát hơn, đặc biệt khi nhãn của nhiệm vụ chính thưa. Dạng phổ biến nhất là hard parameter sharing: các nhiệm vụ dùng chung bộ mã hóa và có đầu ra riêng, hàm mất mát tổng là tổng có trọng số:
+Học đa nhiệm \cite{ref6} huấn luyện đồng thời một mô hình cho nhiều nhiệm vụ liên quan thông qua việc chia sẻ phần biểu diễn chung. Các nhiệm vụ phụ đóng vai trò regularization, giúp biểu diễn chung tổng quát hơn, đặc biệt khi nhãn của nhiệm vụ chính thưa. Dạng phổ biến nhất là hard parameter sharing: các nhiệm vụ dùng chung bộ mã hóa và có đầu ra riêng, hàm mất mát tổng là tổng có trọng số theo công thức~\eqref{eq:multitask-loss}:
 
 \begin{equation}
     \mathcal{L}_{\text{total}} = \sum_{k} \lambda_k \mathcal{L}_k
@@ -195,4 +195,4 @@ Trong đồ án, nhiệm vụ chính là phân loại sự cố, còn nhiệm v�
 
 \subsection{Kết luận chương}
 
-Chương này trình bày cách biểu diễn syslog bằng mã khái niệm và các kiến thức về Gradient Boosting, Transformer, LogBERT và học đa nhiệm. Chương~\ref{sec:nghien-cuu-art} vận dụng các kiến thức này để trình bày kiến trúc và kết quả thực nghiệm của ART và ART v2.
+Chương này trình bày cách biểu diễn syslog bằng concept token và các kiến thức về Gradient Boosting, Transformer, LogBERT và học đa nhiệm. Chương~\ref{sec:nghien-cuu-art} vận dụng các kiến thức này để trình bày kiến trúc và kết quả thực nghiệm của ART và ART v2.

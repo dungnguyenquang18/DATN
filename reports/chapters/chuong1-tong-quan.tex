@@ -17,7 +17,7 @@ Cảnh báo sớm cho phép kỹ sư ưu tiên kiểm tra thiết bị, chuẩn 
 
 \textbf{Mô hình học sâu trên log.} DeepLog \cite{ref25} sử dụng mạng LSTM để học chuỗi sự kiện log bình thường. LogBERT \cite{ref12} áp dụng kiến trúc BERT \cite{ref9} trên chuỗi mẫu log thu được từ Drain \cite{ref13}. Hai mô hình tập trung vào phát hiện bất thường không giám sát. Đồ án đặt bài toán dự báo sự cố có giám sát trong một khoảng thời gian xác định.
 
-\textbf{Nghiên cứu ART.} ART được đề xuất trong công trình nghiên cứu thực hiện cùng FPT Telecom \cite{ref1}. Nguyễn Quang Dũng, thành viên nhóm thực hiện đồ án, là đồng tác giả của công trình này. ART sử dụng chuỗi mã khái niệm để dự báo sự cố và xếp hạng các mẫu log liên quan. Đồ án phát triển ART v2 từ kiến trúc ART và đánh giá hai phiên bản theo phương pháp trình bày ở Chương~\ref{sec:nghien-cuu-art}.
+\textbf{Nghiên cứu ART.} ART được đề xuất trong công trình nghiên cứu thực hiện cùng FPT Telecom \cite{ref1}. Nguyễn Quang Dũng, thành viên nhóm thực hiện đồ án, là đồng tác giả của công trình này. ART sử dụng chuỗi concept token để dự báo sự cố và xếp hạng các mẫu log liên quan. Đồ án phát triển ART v2 từ kiến trúc ART (gọi là ART ban đầu để phân biệt với ART v2) và đánh giá hai phiên bản theo phương pháp trình bày ở Chương~\ref{sec:nghien-cuu-art}.
 
 \subsection{Bài toán dự báo sự cố}
 
@@ -27,7 +27,7 @@ Cứ mỗi 5 phút, hệ thống sử dụng chuỗi log trong 15 phút gần nh
 
 \begin{itemize}
     \item \textbf{Dự báo sớm:} ước lượng xác suất thiết bị gặp sự cố trong khoảng 5--20 phút sau khi cửa sổ kết thúc. Nhãn $Y \in \{0, 1\}$ được xác định ở mục~\ref{sec:cua-so-va-gan-nhan}.
-    \item \textbf{Gợi ý mẫu log cho kỹ sư NOC:} khi phát cảnh báo, hệ thống xếp hạng các mã khái niệm xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện từ dữ liệu lịch sử, rồi chọn tối đa $K$ mẫu log để kỹ sư ưu tiên tra cứu.
+    \item \textbf{Gợi ý mẫu log cho kỹ sư NOC:} khi phát cảnh báo, hệ thống xếp hạng các concept token xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện từ dữ liệu lịch sử, rồi chọn tối đa $K$ mẫu log để kỹ sư ưu tiên tra cứu.
 \end{itemize}
 
 \begin{figure}[H]
@@ -37,7 +37,7 @@ Cứ mỗi 5 phút, hệ thống sử dụng chuỗi log trong 15 phút gần nh
     box/.style={draw=blue!50!black, fill=blue!5, rounded corners=3pt, align=center, minimum height=1.65cm, text width=3.5cm, font=\footnotesize},
     flow/.style={->, thick, draw=black!65}
 ]
-    \node[box] (logs) at (0,0) {Chuỗi mã khái niệm\\Cửa sổ 15 phút};
+    \node[box] (logs) at (0,0) {Chuỗi concept token\\Cửa sổ 15 phút};
     \node[box] (predict) at (4.4,0) {Dự báo bằng ART v2\\Áp dụng chính sách\\cảnh báo};
     \node[box] (rank) at (9.0,0) {Khi có cảnh báo\\Tra xác suất\\Chọn tối đa $K$ mẫu log};
     \node[box] (noc) at (13.3,0) {Kỹ sư NOC\\Xem cảnh báo\\và mẫu log gợi ý};
@@ -54,7 +54,7 @@ Luồng log có thể đạt hàng triệu thông điệp mỗi giờ. Mẫu log
 
 \subsubsection{Mục tiêu và phạm vi}
 
-Đồ án hướng đến hai mục tiêu. Về nghiên cứu, nhóm phát triển và đánh giá ART v2 trên chuỗi mã khái niệm của thiết bị mạng lõi Juniper tại FPT Telecom. Mô hình được huấn luyện và đánh giá trên 58 thiết bị có sự cố được ghi nhãn trong số 1.213 thiết bị thu thập log. Thực nghiệm phân tích nguyên nhân sự cố khảo sát mối liên hệ giữa trọng số mô hình và sự cố trên dữ liệu quan sát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi đồ án.
+Đồ án hướng đến hai mục tiêu. Về nghiên cứu, nhóm phát triển và đánh giá ART v2 trên chuỗi concept token của thiết bị mạng lõi Juniper tại FPT Telecom. Mô hình được huấn luyện và đánh giá trên 58 thiết bị có sự cố được ghi nhãn trong số 1.213 thiết bị thu thập log. Thực nghiệm phân tích nguyên nhân sự cố khảo sát mối liên hệ giữa trọng số mô hình và sự cố trên dữ liệu quan sát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi đồ án.
 
 Về ứng dụng, nhóm xây dựng hệ thống web và API nội bộ cho kỹ sư NOC và quản trị viên. Hệ thống thu nhận và lưu log ngắn hạn, chạy suy luận định kỳ, cung cấp cảnh báo, lịch sử dự báo, các mẫu log gợi ý và thông tin chất lượng dữ liệu. Quản trị viên quản lý thiết bị giám sát, khóa API, bản ghi phiên bản mô hình và chính sách cảnh báo. Mô hình được huấn luyện bên ngoài hệ thống vận hành. Đồ án sử dụng dữ liệu từ luồng thu thập và làm sạch sẵn có của đơn vị.
 
@@ -63,21 +63,21 @@ Về ứng dụng, nhóm xây dựng hệ thống web và API nội bộ cho k�
 
 \subsubsection{Nguồn dữ liệu}
 
-Dữ liệu được thu thập từ hạ tầng mạng lõi của FPT Telecom, gồm syslog của 1.213 thiết bị định tuyến và chuyển mạch Juniper trong 40 ngày liên tục từ 21/11/2025 đến 30/12/2025, cùng nhãn sự cố được ghi nhận trong quá trình vận hành. Các dạng sự cố được ghi nhận gồm lỗi line card, lỗi log, trap link down, suy giảm lưu lượng traffic down và lỗi thuê bao.
+Dữ liệu được thu thập từ hạ tầng mạng lõi của FPT Telecom, gồm syslog của 1.213 thiết bị định tuyến và chuyển mạch Juniper trong 40 ngày liên tục từ 21/11/2025 đến 30/12/2025, cùng nhãn sự cố được ghi nhận trong quá trình vận hành. Các dạng sự cố được ghi nhận gồm lỗi line card, lỗi log, trap link down và suy giảm lưu lượng traffic down.
 
-Đồ án sử dụng log đã qua luồng làm sạch của đơn vị, gồm chuẩn hóa thời gian, khử trùng lặp và che các trường có độ biến thiên cao như địa chỉ IP, MAC và mã tiến trình. Luồng làm sạch giữ các log lặp liên tiếp để bảo toàn khối lượng log trong cửa sổ. Mục~\ref{sec:dac-diem-du-lieu} trình bày mối liên hệ giữa khối lượng log và tỉ lệ mẫu dương.
+Đồ án sử dụng log đã qua luồng làm sạch của đơn vị, gồm chuẩn hóa thời gian và che các trường có độ biến thiên cao như địa chỉ IP, MAC và mã tiến trình. Luồng làm sạch giữ các log lặp liên tiếp để bảo toàn khối lượng log trong cửa sổ. Mục~\ref{sec:dac-diem-du-lieu} trình bày mối liên hệ giữa khối lượng log và tỉ lệ mẫu dương.
 
 Trong 1.213 thiết bị, chỉ có 58 thiết bị phát sinh ít nhất một sự cố có nhãn trong 40 ngày thu thập. Nếu đưa toàn bộ thiết bị vào huấn luyện, tỉ lệ mẫu dương giảm xuống dưới 0,4\%, khiến bài toán học có giám sát gần như không khả thi. Vì vậy, việc huấn luyện và đánh giá được giới hạn trên 58 thiết bị này, đưa tỉ lệ mẫu dương lên 6,73\%. Lựa chọn này phù hợp với thống kê vận hành: từ tháng 1 tới tháng 4/2026 chỉ có 67 thiết bị phát sinh sự cố, trung bình 27 thiết bị mỗi tháng. Sự cố trên các thiết bị còn lại hiếm một cách ổn định, nên nhu cầu dự báo cho nhóm này thấp. Trong vận hành, danh sách thiết bị có nguy cơ được cập nhật hằng ngày khi có sự cố mới.
 
-\subsubsection{Biểu diễn log bằng mã khái niệm}
+\subsubsection{Biểu diễn log bằng concept token}
 \label{sec:bieu-dien-log}
 
-Drain3 ánh xạ mỗi thông điệp vào một mẫu log theo quy trình ở mục~\ref{sec:drain-drain3}. Mỗi mẫu được biểu diễn bằng một mã khái niệm. Để tránh rò rỉ dữ liệu, từ điển mẫu log chỉ được khai phá trên tập huấn luyện, sau đó giữ cố định cho tập kiểm định, tập kiểm thử và giai đoạn vận hành. Từ điển cuối cùng gồm \textbf{8.120 concept token}. Các thông điệp trong tương lai không khớp mẫu nào được gán token chưa biết \texttt{[UNK]}. Tỉ lệ \texttt{[UNK]} theo thời gian vì thế là một chỉ báo trực tiếp về mức độ drift của log, được hệ thống theo dõi trong phần giám sát chất lượng dữ liệu tại Chương~\ref{sec:phan-tich-thiet-ke}. Ví dụ một thông điệp trước và sau tiền xử lý được trình bày ở Phụ lục B.
+Drain3 ánh xạ mỗi thông điệp vào một mẫu log theo quy trình ở mục~\ref{sec:drain-drain3}. Mỗi mẫu được biểu diễn bằng một mã định danh, gọi là concept token. Để tránh rò rỉ dữ liệu, từ điển mẫu log chỉ được khai phá trên tập huấn luyện, sau đó giữ cố định cho tập kiểm định, tập kiểm thử và giai đoạn vận hành. Từ điển cuối cùng gồm \textbf{8.120 concept token}. Các thông điệp trong tương lai không khớp mẫu nào được gán token chưa biết \texttt{[UNK]}. Tỉ lệ \texttt{[UNK]} theo thời gian vì thế là một chỉ báo trực tiếp về mức độ drift của log, được hệ thống theo dõi trong phần giám sát chất lượng dữ liệu tại Chương~\ref{sec:phan-tich-thiet-ke}.
 
 \subsubsection{Cửa sổ quan sát và gán nhãn}
 \label{sec:cua-so-va-gan-nhan}
 
-Log được gom thành chuỗi concept token tuần tự theo từng thiết bị trong các cửa sổ thời gian 15 phút. Với mỗi cửa sổ kết thúc tại thời điểm $\tau$, nhãn được gán như sau:
+Log được gom thành chuỗi concept token tuần tự theo từng thiết bị trong các cửa sổ thời gian 15 phút. Với mỗi cửa sổ kết thúc tại thời điểm $\tau$, nhãn được gán như sau và được minh họa ở Hình~\ref{fig:cua-so-quan-sat-du-bao}:
 
 \begin{equation}
     Y = 1 \iff \text{thiết bị có sự cố trong khoảng } (\tau + 5, \tau + 20] \text{ phút}
@@ -86,12 +86,12 @@ Log được gom thành chuỗi concept token tuần tự theo từng thiết b�
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/hinh_1_2.png}
+\input{figures/cua-so-du-bao}
 \caption{Cửa sổ quan sát 15 phút và tầm dự báo 5--20 phút}
 \label{fig:cua-so-quan-sat-du-bao}
 \end{figure}
 
-Khi huấn luyện, các cửa sổ không chồng lấn được ghép nhãn. Khi vận hành, cứ mỗi 5 phút, cửa sổ 15 phút mới nhất của mỗi thiết bị được đưa vào suy luận.
+Khi huấn luyện, cửa sổ 15 phút được trượt với bước 5 phút và ghép nhãn như khi vận hành, nên hai cửa sổ liên tiếp chồng lấn 10 phút. Khi vận hành, cứ mỗi 5 phút, cửa sổ 15 phút mới nhất của mỗi thiết bị được đưa vào suy luận. Với 58 thiết bị trong 40 ngày, số cửa sổ tối đa theo cách chia này là 668.160, trong khi số cửa sổ thực tế là 590.311 (khoảng 88,3\%). Phần chênh lệch do thiếu dữ liệu ở một số thời điểm nên các cửa sổ tương ứng không được tạo.
 
 \subsubsection{Đặc điểm dữ liệu}
 \label{sec:dac-diem-du-lieu}
@@ -106,7 +106,7 @@ Bảng~\ref{tab:phan-bo-nhan-su-co} trình bày phân bố nhãn trên 58 thiế
 \begin{tabular}{|>{\raggedright\arraybackslash}p{1.62cm}|>{\raggedright\arraybackslash}p{3.66cm}|>{\raggedright\arraybackslash}p{2.33cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{3.13cm}|}
 \hline
 \textbf{Nhãn} & \textbf{Loại sự cố} & \textbf{Số mẫu} & \textbf{Tỉ lệ (\%)} & \textbf{Số thiết bị} \\ \hline
-0 & Không sự cố & 550.311 & 93,27 & 58 \\ \hline
+0 & Không sự cố & 550.584 & 93,27 & 58 \\ \hline
 1 & Tất cả sự cố & 39.727 & 6,73 & -- \\ \hline
  & Line card down & -- & 5,15 & 22 \\ \hline
  & Traffic down & -- & 1,36 & 9 \\ \hline
@@ -148,7 +148,7 @@ $\geq$ 30.000 & 13 & 0,00 & 0,00 \\ \hline
 Từ hai bảng trên rút ra ba đặc điểm ảnh hưởng trực tiếp tới thiết kế mô hình:
 
 \begin{itemize}
-    \item \textbf{Mất cân bằng nhãn:} tỉ lệ mẫu dương chỉ 6,73\%, nên cần các độ đo phù hợp như F1, AUC-ROC và FPR thay vì độ chính xác tổng thể accuracy.
+    \item \textbf{Mất cân bằng nhãn:} tỉ lệ mẫu dương chỉ 6,73\%, nên cần các độ đo phù hợp như F1, AUC-ROC và FPR thay vì độ chính xác tổng thể (\textit{accuracy}).
     \item \textbf{Bùng nổ log trước sự cố:} 95,44\% cửa sổ có dưới 1.000 log với tỉ lệ dương khoảng 5\%. Ngược lại, ở dải 3.000--5.000 log, tỉ lệ dương lên tới 74,44\%--94,53\%. Khối lượng log trong cửa sổ là tín hiệu nghiệp vụ then chốt mà mô hình cần bảo toàn.
     \item \textbf{Độ dài chuỗi biến thiên lớn:} độ dài trải từ vài token tới hơn 30.000 token. Kiến trúc mô hình phải xử lý được chuỗi có độ dài thay đổi mà không lãng phí chi phí tính toán vào phần padding.
 \end{itemize}
@@ -161,6 +161,8 @@ Các yêu cầu dưới đây xác định chức năng của hệ thống và c
 
 \subsubsection{Yêu cầu chức năng}
 \label{sec:yeu-cau-chuc-nang}
+
+Bảng~\ref{tab:yeu-cau-chuc-nang} liệt kê các yêu cầu chức năng của hệ thống.
 
 {
 \small
@@ -178,7 +180,7 @@ Các yêu cầu dưới đây xác định chức năng của hệ thống và c
 \endfoot
 \hline
 \endlastfoot
-FR01 & Xác thực \& phân quyền & Đăng nhập, đăng xuất, phân quyền theo vai trò gồm Người dùng, Kỹ sư NOC và Quản trị viên. Quyền được kiểm tra theo từng action của API. \\ \hline
+FR01 & Xác thực \& phân quyền & Đăng nhập, đăng xuất, phân quyền theo vai trò gồm Người dùng, Kỹ sư NOC và Quản trị viên. Quyền được kiểm tra theo từng điểm truy cập của API. \\ \hline
 FR02 & Vận hành chu kỳ dự báo & Cứ mỗi 5 phút, hệ thống chạy suy luận trên cửa sổ log 15 phút gần nhất của các thiết bị đang giám sát, lưu xác suất sự cố và áp dụng chính sách cảnh báo. Với thiết bị được chọn để gợi ý, hệ thống trả về tối đa $K$ mẫu log theo xác suất sự cố có điều kiện. Hệ thống tính số log và tỉ lệ \texttt{[UNK]} theo thiết bị, đánh dấu thiết bị mất log hoặc nhiều \texttt{[UNK]} và cập nhật giao diện khi chu kỳ hoàn thành. \\ \hline
 FR03 & Xem trạng thái hệ thống & Hiển thị danh sách cảnh báo theo từng chu kỳ. Các chu kỳ hiển thị từ mới nhất đến cũ nhất, các cảnh báo trong một chu kỳ sắp xếp theo xác suất sự cố giảm dần. \\ \hline
 FR04 & Xem và tìm kiếm thông tin chi tiết & Hiển thị thiết bị, cửa sổ thời gian, xác suất dự báo và các mẫu log được xếp theo xác suất sự cố có điều kiện. Mỗi mẫu có nội dung và số lần xuất hiện. Cho phép tra cứu lịch sử dự báo và log gần đây của thiết bị theo khoảng thời gian. \\ \hline
@@ -186,13 +188,15 @@ FR05 & Xem chất lượng dữ liệu & Hiển thị chất lượng dữ liệ
 FR06 & Quản lý thiết bị & Quản trị viên quản lý danh sách thiết bị giám sát: thêm thiết bị, bật/tắt giám sát, cấp và thu hồi khóa API dùng để gửi log của từng thiết bị. \\ \hline
 FR07 & Quản lý phiên bản mô hình dự báo & Quản trị viên đăng ký bản ghi phiên bản cùng đường dẫn tệp trọng số và từ điển mẫu log tương ứng. Sau khi kích hoạt thành công, chỉ bản ghi được chọn có trạng thái đang kích hoạt. \\ \hline
 FR08 & Quản lý chính sách cảnh báo & Quản trị viên cấu hình chính sách cảnh báo: theo ngưỡng xác suất hoặc theo N thiết bị có xác suất cao nhất tùy năng lực trực. \\ \hline
-FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành mã khái niệm tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. \\ \hline
+FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành concept token tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. \\ \hline
 \end{longtable}
 }
 
 \clearpage
 \subsubsection{Yêu cầu phi chức năng}
 \label{sec:yeu-cau-phi-chuc-nang}
+
+Bảng~\ref{tab:yeu-cau-phi-chuc-nang} liệt kê các yêu cầu phi chức năng của hệ thống.
 
 {
 \small
@@ -215,7 +219,7 @@ NFR01 & Hiệu năng & Khi phát lại log bằng Simulator và suy luận ART v
 NFR02 & Độ tin cậy & Chu kỳ lỗi không làm hỏng kết quả của chu kỳ trước, trạng thái từng chu kỳ gồm Running, Done hoặc Failed được ghi lại. Việc chạy lại một chu kỳ cho cùng cửa sổ không tạo bản ghi trùng nhờ ràng buộc duy nhất theo mốc $\tau$ kết hợp advisory lock của PostgreSQL nhằm tránh hai tiến trình xử lý cùng một mốc. \\ \hline
 NFR03 & Khả năng truy vết & Mỗi chu kỳ lưu mã bản ghi phiên bản đang kích hoạt để truy vết mô hình và từ điển của kết quả dự báo. Trước khi chạy chu kỳ, tệp trọng số đã nạp và từ điển đang dùng phải khớp với bản ghi đó. \\ \hline
 NFR04 & Khối lượng cảnh báo & Số cảnh báo sai nằm trong khả năng xử lý của đội ngũ NOC gồm 21 người, chính sách cảnh báo cho phép giới hạn theo ngưỡng hoặc Top N. \\ \hline
-NFR05 & Bảo mật & Mọi API yêu cầu đăng nhập, trừ đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống health check và API nhận log vốn xác thực bằng khóa API và chỉ lưu giá trị băm SHA-256. Quyền truy cập kiểm tra theo vai trò, chức năng quản trị chỉ dành cho quản trị viên. \\ \hline
+NFR05 & Bảo mật & Mọi API yêu cầu đăng nhập, trừ đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống (health check) và API nhận log vốn xác thực bằng khóa API và chỉ lưu giá trị băm SHA-256. Quyền truy cập kiểm tra theo vai trò, chức năng quản trị chỉ dành cho quản trị viên. \\ \hline
 NFR06 & Khả năng bảo trì & Dịch vụ suy luận tách biệt với máy chủ ứng dụng và giao diện. Khi khởi động, dịch vụ nạp tệp trọng số và từ điển theo cấu hình triển khai. Người vận hành đổi phiên bản bằng cách cập nhật cấu hình rồi khởi động lại dịch vụ. \\ \hline
 NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. \\ \hline
 \end{longtable}
@@ -227,6 +231,6 @@ NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image D
 
 \begin{itemize}
     \item \textbf{Kiến trúc mô hình đề xuất ART v2:} thay thế cặp upsampling và lớp tổng hợp tuyến tính của ART bằng cơ chế gộp chú ý \texttt{AttentionPooling} trên trạng thái ẩn, xử lý trực tiếp chuỗi có độ dài thay đổi.
-    \item \textbf{Đánh giá điểm liên đới từ trọng số chú ý:} dùng trọng số phụ thuộc nội dung của ART v2 để tính điểm liên đới theo quy trình đánh giá của nghiên cứu ART \cite{ref1}. Trên 20 nhóm mẫu log ở mục~\ref{sec:thuc-nghiem-rca}, hệ số tương quan hạng Spearman tăng từ 0,52 lên 0,86. ART v2 đạt AUC-ROC 0,96 và F1 0,78 trên tập kiểm thử.
+    \item \textbf{Đánh giá điểm liên đới từ trọng số chú ý:} dùng trọng số phụ thuộc nội dung của ART v2 để tính điểm liên đới theo quy trình đánh giá của nghiên cứu ART \cite{ref1}. Trên 20 nhóm mẫu log ở mục~\ref{sec:thuc-nghiem-rca}, hệ số tương quan hạng Spearman tăng từ 0,52 lên 0,86. Đây là đánh giá khả năng diễn giải của mô hình; ứng dụng không dùng điểm này mà xếp hạng mẫu log bằng xác suất sự cố có điều kiện. ART v2 đạt AUC-ROC 0,96 và F1 0,78 trên tập kiểm thử.
     \item \textbf{Hệ thống ứng dụng:} xây dựng hệ thống web kèm API để cập nhật cảnh báo và chất lượng dữ liệu mỗi 5 phút. Với thiết bị bị cảnh báo, hệ thống gợi ý các mẫu log trong cửa sổ có xác suất sự cố có điều kiện cao nhất.
 \end{itemize}

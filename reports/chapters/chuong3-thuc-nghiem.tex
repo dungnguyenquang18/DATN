@@ -42,7 +42,7 @@ ART v2 đề xuất & 1 khối Pre-LN Transformer, kích thước ẩn 256, 4,70
 
 \subsubsection{Độ đo dự báo sự cố}
 
-Với $\text{TP}, \text{FP}, \text{TN}, \text{FN}$ lần lượt là số mẫu dương đúng, dương sai, âm đúng và âm sai, các độ đo được định nghĩa:
+Với $\text{TP}, \text{FP}, \text{TN}, \text{FN}$ lần lượt là số mẫu dương đúng, dương sai, âm đúng và âm sai, các độ đo được định nghĩa ở các công thức~\eqref{eq:prec-rec}, \eqref{eq:f1} và \eqref{eq:fpr}:
 
 \begin{equation}
     \text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}, \qquad \text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}
@@ -59,7 +59,7 @@ Với $\text{TP}, \text{FP}, \text{TN}, \text{FN}$ lần lượt là số mẫu 
     \label{eq:fpr}
 \end{equation}
 
-AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng, đo khả năng xếp hạng mẫu dương cao hơn mẫu âm và không phụ thuộc vào việc chọn ngưỡng. Do dữ liệu mất cân bằng mạnh, độ chính xác tổng thể accuracy không được dùng. FPR được quan tâm đặc biệt vì quyết định trực tiếp khối lượng cảnh báo sai mà đội NOC phải xử lý.
+AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng, đo khả năng xếp hạng mẫu dương cao hơn mẫu âm và không phụ thuộc vào việc chọn ngưỡng. Do dữ liệu mất cân bằng mạnh, độ chính xác tổng thể (\textit{accuracy}) không được dùng. FPR được quan tâm đặc biệt vì quyết định trực tiếp khối lượng cảnh báo sai mà đội NOC phải xử lý.
 
 Precision, Recall, F1 và FPR phụ thuộc vào ngưỡng phân loại. Đối với ART v2, các độ đo này được tính trên các nhãn dự báo dùng để lập ma trận nhầm lẫn ở Bảng~\ref{tab:ma-tran-nham-lan-art-v2}.
 
@@ -81,7 +81,7 @@ ART v2 trong đồ án & 0,96 & 0,78 \\ \hline
 \end{tabular}
 \end{table}
 
-Khi làm tròn đến hai chữ số thập phân, ART v2 đạt cùng AUC-ROC và F1 với ART. Mục~\ref{sec:thuc-nghiem-rca} trình bày đánh giá điểm liên đới của hai kiến trúc.
+Bảng~\ref{tab:ket-qua-du-bao-tap-kiem-thu} cho thấy khi làm tròn đến hai chữ số thập phân, ART v2 đạt cùng AUC-ROC và F1 với ART ban đầu. Mục~\ref{sec:thuc-nghiem-rca} trình bày đánh giá điểm liên đới của hai kiến trúc.
 
 \subsubsection{Ma trận nhầm lẫn của ART v2}
 
@@ -109,10 +109,12 @@ Trong phép đánh giá bổ sung trên 67 thiết bị ghi nhận sự cố t�
 \subsection{Thực nghiệm phân tích nguyên nhân sự cố}
 \label{sec:thuc-nghiem-rca}
 
+Mục này đánh giá khả năng diễn giải của mô hình: điểm liên đới tính từ trọng số của mô hình được so với tỉ lệ sự cố quan sát $\widehat{P}(Y=1\mid t)$. Hệ thống ứng dụng ở Chương~\ref{sec:phan-tich-thiet-ke} không dùng điểm liên đới này mà xếp hạng mẫu log trực tiếp bằng $\widehat{P}(Y=1\mid t)$ thống kê từ dữ liệu lịch sử. Vì vậy kết quả Spearman cho biết trọng số của mô hình có phản ánh đúng các mẫu log liên quan tới sự cố hay không, và không ảnh hưởng tới gợi ý mẫu log của ứng dụng.
+
 \subsubsection{Phương pháp tính điểm liên đới}
 \label{sec:phuong-phap-diem-lien-doi}
 
-Với mã khái niệm $t$ xuất hiện trong chuỗi log của cửa sổ $s$, cả hai kiến trúc tính điểm liên đới bằng cách cộng trọng số của các vị trí tương ứng với $t$. Đồ án giữ ký hiệu $\widehat{\text{ATE}}$ từ nghiên cứu ART \cite{ref1}. Trong ART, $w_i$ là trọng số tĩnh và $\mathcal{I}^{\mathrm{ART}}_{s,t}$ là tập chỉ số ứng với $t$ sau upsampling theo mục~\ref{sec:art-tong-hop-vi-tri}. Trong ART v2, $\alpha_{s,i}$ là trọng số phụ thuộc nội dung và $\mathcal{I}^{\mathrm{v2}}_{s,t}$ là tập vị trí hợp lệ chứa $t$ trong chuỗi gốc theo mục~\ref{sec:art-v2-gop-chu-y}. Phép tính loại năm token đặc biệt có mã từ 0 đến 4, trong đó có token mở đầu và token đệm.
+Với concept token $t$ xuất hiện trong chuỗi log của cửa sổ $s$, cả hai kiến trúc tính điểm liên đới bằng cách cộng trọng số của các vị trí tương ứng với $t$. Đồ án giữ ký hiệu $\widehat{\text{ATE}}$ từ nghiên cứu ART \cite{ref1}. Trong ART, $w_i$ là trọng số tĩnh và $\mathcal{I}^{\mathrm{ART}}_{s,t}$ là tập chỉ số ứng với $t$ sau upsampling theo mục~\ref{sec:art-tong-hop-vi-tri}. Trong ART v2, $\alpha_{s,i}$ là trọng số phụ thuộc nội dung và $\mathcal{I}^{\mathrm{v2}}_{s,t}$ là tập vị trí hợp lệ chứa $t$ trong chuỗi gốc theo mục~\ref{sec:art-v2-gop-chu-y}. Phép tính loại năm token đặc biệt có mã từ 0 đến 4, trong đó có token mở đầu và token đệm.
 
 \begin{align}
     \widehat{\text{ATE}}_{\mathrm{ART}}(s,t)
@@ -129,15 +131,15 @@ Cả hai kiến trúc dùng cùng quy tắc tổng hợp. Gọi $\mathcal S_t$ l
     \label{eq:ate-tong-hop}
 \end{equation}
 
-với điểm trên từng cửa sổ được tính theo công thức~\eqref{eq:art1-w} cho ART và công thức~\eqref{eq:ate-alpha} cho ART v2.
+với điểm trên từng cửa sổ được tính theo công thức~\eqref{eq:art1-w} cho ART và công thức~\eqref{eq:ate-alpha} cho ART v2. Công thức~\eqref{eq:ate-tong-hop} áp dụng cho cả hai kiến trúc.
 
 \subsubsection{Quy trình đánh giá thứ hạng}
 
-Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự cố. Tỉ lệ sự cố quan sát được của mã $t$ là $\hat f(t)=\hat P(Y=1\mid t)=N_{t,Y=1}/N_t$. Thực nghiệm xét 400 mã khái niệm có xuất hiện trước sự cố. Các mã được sắp xếp theo $\hat f(t)$ tăng dần rồi chia thành 20 nhóm có cùng số phần tử để giảm dao động của tỉ lệ quan sát ở từng mã. Với mỗi nhóm, dùng giá trị trung bình của $\hat f(t)$ và của $\widehat{\text{ATE}}(t)$ làm cặp giá trị đại diện. Hệ số tương quan hạng Spearman $\rho$ \cite{ref23} được tính trên 20 cặp này cho từng kiến trúc.
+Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự cố. Tỉ lệ sự cố quan sát được của mã $t$ là $\hat f(t)=\hat P(Y=1\mid t)=N_{t,Y=1}/N_t$. Thực nghiệm xét 400 concept token có xuất hiện trước sự cố. Các mã được sắp xếp theo $\hat f(t)$ tăng dần rồi chia thành 20 nhóm có cùng số phần tử để giảm dao động của tỉ lệ quan sát ở từng mã. Với mỗi nhóm, dùng giá trị trung bình của $\hat f(t)$ và của $\widehat{\text{ATE}}(t)$ làm cặp giá trị đại diện. Hệ số tương quan hạng Spearman $\rho$ \cite{ref23} được tính trên 20 cặp này cho từng kiến trúc.
 
 \subsubsection{Kết quả tương quan hạng}
 
-Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2} được vẽ lại từ các biểu đồ thứ hạng của ART và ART v2 với cùng ký hiệu trên hai trục. Spearman tăng từ 0,52 ở ART \cite{ref1} lên 0,86 ở ART v2. Trên 20 nhóm được đánh giá theo cùng quy trình tổng hợp và chia nhóm, thứ hạng theo điểm liên đới của ART v2 phù hợp hơn với thứ hạng theo tỉ lệ sự cố quan sát được.
+Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2} được vẽ lại từ các biểu đồ thứ hạng của ART và ART v2 với cùng ký hiệu trên hai trục. Spearman tăng từ 0,52 ở ART \cite{ref1} lên 0,86 ở ART v2 (Bảng~\ref{tab:so-sanh-tuong-quan-hang-art}). Trên 20 nhóm được đánh giá theo cùng quy trình tổng hợp và chia nhóm, thứ hạng theo điểm liên đới của ART v2 phù hợp hơn với thứ hạng theo tỉ lệ sự cố quan sát được.
 
 \begin{figure}[H]
     \centering
@@ -164,12 +166,10 @@ Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2
     }
     \begin{minipage}[t]{0.48\linewidth}
         \centering
-        % Original ranks include a tie at 19.5. The legend covers (13,20), which is
-        % the missing rank pair and reproduces the published line fit and Spearman rho.
         \rcarankplot{1/1,2/3,3/11,4/16,5/7,6/10,7/4,8/2,9/8,10/17,
             11/14,12/6,13/20,14/9,15/12,16/15,17/13,18/5,19.5/18,19.5/19}
             {(1,5.57487)}{(19.5,15.16591)}
-        \caption{Tương quan hạng của ART, $\rho=0{,}52$ \cite{ref1}}
+        \caption{Tương quan hạng của ART ban đầu, $\rho=0{,}52$ \cite{ref1}}
         \label{fig:tuong-quan-hang-art-v1}
     \end{minipage}\hfill
     \begin{minipage}[t]{0.48\linewidth}
@@ -189,7 +189,7 @@ Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2
 \label{tab:so-sanh-tuong-quan-hang-art}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{6.09cm}|>{\raggedright\arraybackslash}p{4.13cm}|>{\raggedright\arraybackslash}p{4.13cm}|}
 \hline
-\textbf{Tiêu chí} & \textbf{ART} \cite{ref1} & \textbf{ART v2} \\ \hline
+\textbf{Tiêu chí} & \textbf{ART ban đầu} \cite{ref1} & \textbf{ART v2} \\ \hline
 Spearman $\rho$ & 0,52 & 0,86 \\ \hline
 \end{tabular}
 \end{table}
@@ -212,4 +212,4 @@ Kết quả phù hợp với cách lớp \texttt{AttentionPooling} tính trọng
 \end{tabular}
 \end{table}
 
-Các mẫu log có tỉ lệ sự cố cao và chỉ số liên đới lớn trùng khớp với các tín hiệu cảnh báo sớm mà kỹ sư NOC thường theo dõi trên thiết bị Juniper, như áp lực trên data plane thông qua bộ đếm rớt gói trên fabric hay lỗi giao thức trên control plane qua lỗi gửi nhận của tiến trình định tuyến \texttt{rpd}.
+Các mẫu log ở Bảng~\ref{tab:mau-log-co-ti-le-su-co-cao} có tỉ lệ sự cố cao và chỉ số liên đới lớn trùng khớp với các tín hiệu cảnh báo sớm mà kỹ sư NOC thường theo dõi trên thiết bị Juniper, như áp lực trên data plane thông qua bộ đếm rớt gói trên fabric hay lỗi giao thức trên control plane qua lỗi gửi nhận của tiến trình định tuyến \texttt{rpd}.
