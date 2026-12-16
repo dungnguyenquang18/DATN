@@ -138,7 +138,7 @@ Kiến trúc đề xuất ART v2 được huấn luyện với hàm mất mát h
 Trong công thức~\eqref{eq:art2-loss}, $\mathcal{L}_{\mathrm{incident}}$ là mất mát phân loại sự cố, được tính bằng cross-entropy. Thành phần $\mathcal{L}_{\text{nhân quả}}$ là mất mát dự đoán concept token kế tiếp và được tính theo công thức sau.
 
 \begin{equation}
-    \mathcal{L}_{\text{nhân quả}} = -\frac{1}{T} \sum_{t=1}^{T-1} \log P(x_{t+1} \mid x_1, \dots, x_t)
+    \mathcal{L}_{\text{nhân quả}} = -\frac{1}{T-1} \sum_{t=1}^{T-1} \log P(x_{t+1} \mid x_1, \dots, x_t)
     \label{eq:art2-causal}
 \end{equation}
 

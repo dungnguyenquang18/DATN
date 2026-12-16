@@ -45,8 +45,8 @@ Hệ thống được triển khai theo kiến trúc tại Hình~\ref{fig:kien-t
 \begin{enumerate}
     \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{logbert-api}.
     \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục~\ref{sec:thiet-ke-co-so-du-lieu}, sau đó nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
-    \item \textbf{Đăng ký mô hình.} Quản trị viên tạo bản ghi phiên bản trong PostgreSQL, gồm đường dẫn tệp trọng số và phiên bản từ điển tương ứng. Bản ghi mới ở trạng thái chưa kích hoạt.
-    \item \textbf{Nạp trọng số và kích hoạt bản ghi.} Người vận hành cấu hình \texttt{MODEL\_PATH} và \texttt{VOCAB\_PATH} cho container \texttt{logbert-api}. FastAPI nạp trọng số và từ điển khi khởi động, sau đó phục vụ \texttt{POST /forward} tại cổng 8000. Người vận hành kiểm tra trạng thái sẵn sàng qua \texttt{GET /health} và đối chiếu các tệp trong cấu hình với bản ghi phiên bản. Quản trị viên kích hoạt bản ghi tương ứng trước khi chạy chu kỳ suy luận.
+    \item \textbf{Đăng ký mô hình:} Quản trị viên tạo bản ghi phiên bản trong PostgreSQL, gồm đường dẫn tệp trọng số và phiên bản từ điển tương ứng. Bản ghi mới ở trạng thái chưa kích hoạt.
+    \item \textbf{Nạp trọng số và kích hoạt bản ghi:} Người vận hành cấu hình \texttt{MODEL\_PATH} và \texttt{VOCAB\_PATH} cho container \texttt{logbert-api}. FastAPI nạp trọng số và từ điển khi khởi động, sau đó phục vụ \texttt{POST /forward} tại cổng 8000. Người vận hành kiểm tra trạng thái sẵn sàng qua \texttt{GET /health} và đối chiếu các tệp trong cấu hình với bản ghi phiên bản. Quản trị viên kích hoạt bản ghi tương ứng trước khi chạy chu kỳ suy luận.
     \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh. Mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}.
     \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính, còn \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker để bộ giả lập gửi log tới API ingest.
 \end{enumerate}
@@ -108,11 +108,11 @@ Kiểm thử chức năng được thực hiện theo các use case đã đặc 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{1.15cm}|>{\raggedright\arraybackslash}p{1.35cm}|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{3.25cm}|>{\raggedright\arraybackslash}p{4.10cm}|}
 \caption{Các trường hợp kiểm thử chức năng} \label{tab:kiem-thu-chuc-nang} \\
 \hline
-\textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả giả lập} \\ \hline
+\textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} \\ \hline
 \endfirsthead
 \multicolumn{5}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
-\textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả giả lập} \\ \hline
+\textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} \\ \hline
 \endhead
 \hline
 \multicolumn{5}{r}{\textit{(Xem tiếp trang sau)}} \\

@@ -59,7 +59,7 @@ Với $\text{TP}, \text{FP}, \text{TN}, \text{FN}$ lần lượt là số mẫu 
     \label{eq:fpr}
 \end{equation}
 
-AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng, đo khả năng xếp hạng mẫu dương cao hơn mẫu âm và không phụ thuộc vào việc chọn ngưỡng. Do dữ liệu mất cân bằng mạnh, độ chính xác tổng thể accuracy không được dùng. FPR được quan tâm đặc biệt vì quyết định trực tiếp khối lượng cảnh báo sai mà đội NOC phải xử lý.
+AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng, đo khả năng xếp hạng mẫu dương cao hơn mẫu âm và không phụ thuộc vào việc chọn ngưỡng. Do dữ liệu mất cân bằng mạnh, độ chính xác tổng thể (\textit{accuracy}) không được dùng. FPR được quan tâm đặc biệt vì quyết định trực tiếp khối lượng cảnh báo sai mà đội NOC phải xử lý.
 
 Precision, Recall, F1 và FPR phụ thuộc vào ngưỡng phân loại. Đối với ART v2, các độ đo này được tính trên các nhãn dự báo dùng để lập ma trận nhầm lẫn ở Bảng~\ref{tab:ma-tran-nham-lan-art-v2}.
 
@@ -164,8 +164,6 @@ Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2
     }
     \begin{minipage}[t]{0.48\linewidth}
         \centering
-        % Original ranks include a tie at 19.5. The legend covers (13,20), which is
-        % the missing rank pair and reproduces the published line fit and Spearman rho.
         \rcarankplot{1/1,2/3,3/11,4/16,5/7,6/10,7/4,8/2,9/8,10/17,
             11/14,12/6,13/20,14/9,15/12,16/15,17/13,18/5,19.5/18,19.5/19}
             {(1,5.57487)}{(19.5,15.16591)}

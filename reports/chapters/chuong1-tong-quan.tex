@@ -148,7 +148,7 @@ $\geq$ 30.000 & 13 & 0,00 & 0,00 \\ \hline
 Từ hai bảng trên rút ra ba đặc điểm ảnh hưởng trực tiếp tới thiết kế mô hình:
 
 \begin{itemize}
-    \item \textbf{Mất cân bằng nhãn:} tỉ lệ mẫu dương chỉ 6,73\%, nên cần các độ đo phù hợp như F1, AUC-ROC và FPR thay vì độ chính xác tổng thể accuracy.
+    \item \textbf{Mất cân bằng nhãn:} tỉ lệ mẫu dương chỉ 6,73\%, nên cần các độ đo phù hợp như F1, AUC-ROC và FPR thay vì độ chính xác tổng thể (\textit{accuracy}).
     \item \textbf{Bùng nổ log trước sự cố:} 95,44\% cửa sổ có dưới 1.000 log với tỉ lệ dương khoảng 5\%. Ngược lại, ở dải 3.000--5.000 log, tỉ lệ dương lên tới 74,44\%--94,53\%. Khối lượng log trong cửa sổ là tín hiệu nghiệp vụ then chốt mà mô hình cần bảo toàn.
     \item \textbf{Độ dài chuỗi biến thiên lớn:} độ dài trải từ vài token tới hơn 30.000 token. Kiến trúc mô hình phải xử lý được chuỗi có độ dài thay đổi mà không lãng phí chi phí tính toán vào phần padding.
 \end{itemize}
@@ -178,7 +178,7 @@ Các yêu cầu dưới đây xác định chức năng của hệ thống và c
 \endfoot
 \hline
 \endlastfoot
-FR01 & Xác thực \& phân quyền & Đăng nhập, đăng xuất, phân quyền theo vai trò gồm Người dùng, Kỹ sư NOC và Quản trị viên. Quyền được kiểm tra theo từng action của API. \\ \hline
+FR01 & Xác thực \& phân quyền & Đăng nhập, đăng xuất, phân quyền theo vai trò gồm Người dùng, Kỹ sư NOC và Quản trị viên. Quyền được kiểm tra theo từng điểm truy cập của API. \\ \hline
 FR02 & Vận hành chu kỳ dự báo & Cứ mỗi 5 phút, hệ thống chạy suy luận trên cửa sổ log 15 phút gần nhất của các thiết bị đang giám sát, lưu xác suất sự cố và áp dụng chính sách cảnh báo. Với thiết bị được chọn để gợi ý, hệ thống trả về tối đa $K$ mẫu log theo xác suất sự cố có điều kiện. Hệ thống tính số log và tỉ lệ \texttt{[UNK]} theo thiết bị, đánh dấu thiết bị mất log hoặc nhiều \texttt{[UNK]} và cập nhật giao diện khi chu kỳ hoàn thành. \\ \hline
 FR03 & Xem trạng thái hệ thống & Hiển thị danh sách cảnh báo theo từng chu kỳ. Các chu kỳ hiển thị từ mới nhất đến cũ nhất, các cảnh báo trong một chu kỳ sắp xếp theo xác suất sự cố giảm dần. \\ \hline
 FR04 & Xem và tìm kiếm thông tin chi tiết & Hiển thị thiết bị, cửa sổ thời gian, xác suất dự báo và các mẫu log được xếp theo xác suất sự cố có điều kiện. Mỗi mẫu có nội dung và số lần xuất hiện. Cho phép tra cứu lịch sử dự báo và log gần đây của thiết bị theo khoảng thời gian. \\ \hline
@@ -215,7 +215,7 @@ NFR01 & Hiệu năng & Khi phát lại log bằng Simulator và suy luận ART v
 NFR02 & Độ tin cậy & Chu kỳ lỗi không làm hỏng kết quả của chu kỳ trước, trạng thái từng chu kỳ gồm Running, Done hoặc Failed được ghi lại. Việc chạy lại một chu kỳ cho cùng cửa sổ không tạo bản ghi trùng nhờ ràng buộc duy nhất theo mốc $\tau$ kết hợp advisory lock của PostgreSQL nhằm tránh hai tiến trình xử lý cùng một mốc. \\ \hline
 NFR03 & Khả năng truy vết & Mỗi chu kỳ lưu mã bản ghi phiên bản đang kích hoạt để truy vết mô hình và từ điển của kết quả dự báo. Trước khi chạy chu kỳ, tệp trọng số đã nạp và từ điển đang dùng phải khớp với bản ghi đó. \\ \hline
 NFR04 & Khối lượng cảnh báo & Số cảnh báo sai nằm trong khả năng xử lý của đội ngũ NOC gồm 21 người, chính sách cảnh báo cho phép giới hạn theo ngưỡng hoặc Top N. \\ \hline
-NFR05 & Bảo mật & Mọi API yêu cầu đăng nhập, trừ đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống health check và API nhận log vốn xác thực bằng khóa API và chỉ lưu giá trị băm SHA-256. Quyền truy cập kiểm tra theo vai trò, chức năng quản trị chỉ dành cho quản trị viên. \\ \hline
+NFR05 & Bảo mật & Mọi API yêu cầu đăng nhập, trừ đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống (health check) và API nhận log vốn xác thực bằng khóa API và chỉ lưu giá trị băm SHA-256. Quyền truy cập kiểm tra theo vai trò, chức năng quản trị chỉ dành cho quản trị viên. \\ \hline
 NFR06 & Khả năng bảo trì & Dịch vụ suy luận tách biệt với máy chủ ứng dụng và giao diện. Khi khởi động, dịch vụ nạp tệp trọng số và từ điển theo cấu hình triển khai. Người vận hành đổi phiên bản bằng cách cập nhật cấu hình rồi khởi động lại dịch vụ. \\ \hline
 NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. \\ \hline
 \end{longtable}

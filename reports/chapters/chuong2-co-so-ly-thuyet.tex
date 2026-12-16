@@ -42,10 +42,10 @@ Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} l
 Các nghiên cứu về log hệ thống thường xoay quanh bốn bài toán chính:
 
 \begin{itemize}
-    \item \textbf{Log parsing:} tách phần hằng là log template khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
-    \item \textbf{Anomaly detection:} học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
-    \item \textbf{Failure prediction:} ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
-    \item \textbf{Phân tích nguyên nhân sự cố.} Dựa trên bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát dẫn đến sự cố. Thuật ngữ tiếng Anh là \textit{root cause analysis}, viết tắt là RCA.
+    \item \textbf{Phân tích cú pháp log} (\textit{log parsing}): tách phần cố định (mẫu log) khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
+    \item \textbf{Phát hiện bất thường} (\textit{anomaly detection}): học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
+    \item \textbf{Dự báo sự cố} (\textit{failure prediction}): ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
+    \item \textbf{Phân tích nguyên nhân sự cố} (\textit{root cause analysis}, viết tắt là RCA): dựa trên bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát dẫn đến sự cố.
 \end{itemize}
 
 Đồ án tập trung vào dự báo sự cố có giám sát từ các sự kiện log xuất hiện trước thời điểm dự báo. Thực nghiệm RCA khảo sát mức độ liên đới giữa các mẫu log và sự cố xảy ra sau cửa sổ quan sát.

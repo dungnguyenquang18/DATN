@@ -26,7 +26,7 @@ Bên cạnh các kết quả đạt được, đồ án vẫn còn một số h�
 
 \begin{itemize}
     \item \textbf{Phạm vi dữ liệu và độ nhạy với hiện tượng drift:} mô hình hiện mới được huấn luyện và đánh giá trên 58 thiết bị Juniper có sự cố trong 40 ngày với từ điển cố định 8.120 concept token. Khi áp dụng sang các dòng thiết bị của hãng khác hoặc khi phần mềm hệ thống và cấu hình thay đổi mạnh, tỉ lệ token chưa biết \texttt{[UNK]} có thể tăng lên, đòi hỏi cập nhật từ điển và huấn luyện lại mô hình.
-    \item \textbf{Giới hạn về diễn giải nhân quả.} Điểm $\widehat{\text{ATE}}(t)$ phản ánh mức độ liên đới thống kê trên dữ liệu quan sát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi thực nghiệm. Một thông điệp ghi nhận triệu chứng ngay trước sự cố có thể nhận điểm cao tương đương mẫu log ghi nhận sự kiện khởi phát.
+    \item \textbf{Giới hạn về diễn giải nhân quả:} Điểm $\widehat{\text{ATE}}(t)$ phản ánh mức độ liên đới thống kê trên dữ liệu quan sát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi thực nghiệm. Một thông điệp ghi nhận triệu chứng ngay trước sự cố có thể nhận điểm cao tương đương mẫu log ghi nhận sự kiện khởi phát.
     \item \textbf{Dữ liệu đầu vào đơn kênh và điều kiện kiểm thử vận hành:} hệ thống hiện mới khai thác luồng syslog và chạy đơn lẻ mô hình ART v2, chưa tích hợp chỉ số đo đạc SNMP hay nhánh kết hợp LightGBM dù cấu trúc cơ sở dữ liệu đã dự phòng sẵn. Bên cạnh đó, đánh giá thời gian xử lý chu kỳ được đo trên luồng phát lại từ bộ giả lập trong hạ tầng không có GPU, chưa đo trực tiếp trên lưu lượng sản xuất quy mô hàng nghìn thiết bị.
 \end{itemize}
 
@@ -39,5 +39,5 @@ Từ những hạn chế nêu trên và thiết kế mở sẵn có của hệ t
 \begin{itemize}
     \item \textbf{Tích hợp đa nguồn dữ liệu và dự báo tổ hợp:} bổ sung dữ liệu SNMP và telemetry như mức tải CPU, bộ nhớ, trạng thái cổng vật lý và lưu lượng truyền dẫn song song với syslog, đồng thời hoàn thiện cơ chế kết hợp xác suất giữa ART v2 và LightGBM trên các trường đã dự phòng trong cơ sở dữ liệu để nâng cao độ ổn định dự báo.
     \item \textbf{Giám sát drift nâng cao và tự động hóa vòng đời mô hình:} cài đặt hoàn chỉnh việc tính chỉ số ổn định phân phối Population Stability Index đã dự phòng ở bảng chất lượng chu kỳ nhằm phát hiện sớm sự dịch chuyển phân phối dữ liệu, kết hợp quy trình cập nhật từ điển Drain3 và huấn luyện lại định kỳ.
-    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng.} Triển khai dịch vụ suy luận trên phần cứng có GPU và gom batch động để mở rộng phạm vi giám sát tới hàng nghìn thiết bị. Thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC có thể giúp phân biệt sự kiện khởi phát với các sự cố phát sinh do lan truyền trong mạng.
+    \item \textbf{Tối ưu hiệu năng suy luận và kết hợp tô-pô mạng:} Triển khai dịch vụ suy luận trên phần cứng có GPU và gom batch động để mở rộng phạm vi giám sát tới hàng nghìn thiết bị. Thông tin tô-pô mạng lõi và phản hồi xác nhận cảnh báo từ kỹ sư NOC có thể giúp phân biệt sự kiện khởi phát với các sự cố phát sinh do lan truyền trong mạng.
 \end{itemize}
