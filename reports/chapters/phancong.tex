@@ -1,28 +1,33 @@
 \reportsection{Bảng phân công nhiệm vụ}
 
-\begingroup\small\linespread{1.1}\selectfont\noindent\begin{tabular}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{11.6cm}|}
+\begingroup
+\linespread{1}\selectfont
+\setlist[itemize]{leftmargin=1.2em, topsep=0pt, itemsep=1pt, parsep=0pt}
+\noindent\begin{tabular}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{12.2cm}|}
     \hline
     \textbf{Tên thành viên} & \textbf{Công việc đã thực hiện} \\
     \hline
     \textbf{Bùi Công Bắc} &
-    \begin{itemize}[leftmargin=1.2em, topsep=0pt, itemsep=2pt]
+    \begin{itemize}
         \item \textbf{Khảo sát và phân tích bài toán.} Khảo sát bài toán thực tế, phân tích yêu cầu và đề xuất các chức năng của hệ thống.
         \item \textbf{Kiểm thử hệ thống.} Kiểm thử các chức năng và luồng xử lý.
         \item \textbf{Phát triển ứng dụng giám sát.} Xây dựng dashboard và các API truy xuất dữ liệu giám sát cho kỹ sư NOC.
+        \item \textbf{Thực nghiệm Random Forest.} Huấn luyện và đánh giá mô hình dự báo sự cố trên dữ liệu dạng bảng.
     \end{itemize} \\
     \hline
     \textbf{Nguyễn Quang Dũng} &
-    \begin{itemize}[leftmargin=1.2em, topsep=0pt, itemsep=2pt]
+    \begin{itemize}
         \item \textbf{Đặt bài toán.} Xác định nhu cầu cảnh báo sớm sự cố thiết bị mạng lõi và gợi ý mẫu log, dựa trên kinh nghiệm kỹ sư tại FPT Telecom.
         \item \textbf{Kiến trúc ART ban đầu.} Đồng tác giả bài báo~\cite{ref1}, thiết kế kiến trúc học chuỗi log với hai nhiệm vụ: dự đoán concept token kế tiếp và phân loại sự cố.
         \item \textbf{Kiến trúc ART v2.} Thay bước tăng kích thước chuỗi và lớp tổng hợp tuyến tính của ART ban đầu bằng cơ chế gộp chú ý \texttt{AttentionPooling}, tổng hợp trực tiếp chuỗi log có độ dài thay đổi.
     \end{itemize} \\
     \hline
     \textbf{Hoàng Cao Nguyên} &
-    \begin{itemize}[leftmargin=1.2em, topsep=0pt, itemsep=2pt]
+    \begin{itemize}
         \item \textbf{Thiết kế và phát triển hệ thống.} Khởi tạo mã nguồn phía server, xây dựng các dịch vụ hạ tầng dùng chung và kiến trúc phân tầng theo hướng service-based để lớp nghiệp vụ ít phụ thuộc công nghệ cụ thể và dễ mở rộng.
         \item \textbf{Luồng dữ liệu phía server.} Xây dựng luồng truyền dữ liệu giữa các thành phần, ứng dụng giả lập thiết bị mạng và các tiến trình nền xử lý theo thời gian thực.
         \item \textbf{Hạ tầng triển khai và CI/CD.} Cấu hình tên miền, các máy chủ ảo cho từng thành phần và quy trình CI/CD triển khai lên môi trường kiểm thử.
+        \item \textbf{Thực nghiệm Logistic Regression.} Huấn luyện và đánh giá mô hình dự báo sự cố trên dữ liệu dạng bảng.
     \end{itemize} \\
     \hline
 \end{tabular}\endgroup

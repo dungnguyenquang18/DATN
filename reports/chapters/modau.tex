@@ -4,7 +4,7 @@ Hạ tầng mạng lõi IP/MPLS phục vụ các dịch vụ truy nhập băng r
 
 Nhật ký hệ thống ghi lại trình tự các sự kiện trên thiết bị. Khai thác trình tự này trong các cửa sổ thời gian giúp phát hiện những dấu hiệu có thể xuất hiện trước sự cố. Khi cảnh báo kèm theo các mẫu log liên quan, kỹ sư có thể ưu tiên kiểm tra thiết bị được cảnh báo và thu hẹp phạm vi tra cứu.
 
-Xuất phát từ nhu cầu đó, nhóm thực hiện đề tài \textbf{``Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng Internet''}. Nhóm phát triển ART v2 để dự báo nguy cơ sự cố trong khoảng 5--20 phút sau cửa sổ quan sát 15 phút, sử dụng syslog từ các thiết bị core mạng tại FPT Telecom. Hệ thống web cập nhật dự báo mỗi 5 phút và gợi ý nguyên nhân từ các mẫu log dựa trên xác suất sự cố có điều kiện từ dữ liệu lịch sử.
+Trong đề tài \textbf{``Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng Internet''}, nhóm phát triển ART v2 để dự báo nguy cơ sự cố trên các thiết bị mạng lõi tại FPT Telecom. Cứ mỗi 5 phút, hệ thống dùng syslog trong 15 phút gần nhất để dự báo nguy cơ sự cố trong khoảng 5--20 phút sau khi cửa sổ quan sát kết thúc. Khi phát cảnh báo, hệ thống web gợi ý các mẫu log để kỹ sư ưu tiên kiểm tra, dựa trên xác suất sự cố có điều kiện ước lượng từ dữ liệu lịch sử.
 
 Đồ án bao gồm phần mở đầu, năm chương chính và phần kết luận.
 
