@@ -42,13 +42,13 @@ Trong đó \texttt{<13>} là giá trị \texttt{PRI}, \texttt{VLG-AggPE-01-02} l
 Các nghiên cứu về log hệ thống thường xoay quanh bốn bài toán chính:
 
 \begin{itemize}
-    \item \textbf{Phân tích cú pháp log} (\textit{log parsing}): tách phần cố định (mẫu log) khỏi phần biến của thông điệp, đưa log bán cấu trúc về dạng có cấu trúc.
-    \item \textbf{Phát hiện bất thường} (\textit{anomaly detection}): học hành vi bình thường của hệ thống và đánh dấu chuỗi log lệch khỏi hành vi đó, thường theo hướng không giám sát hoặc bán giám sát.
-    \item \textbf{Dự báo sự cố} (\textit{failure prediction}): ước lượng khả năng xảy ra sự cố trong tương lai gần từ log hiện tại, thường theo hướng có giám sát với nhãn sự cố lịch sử.
-    \item \textbf{Phân tích nguyên nhân sự cố} (\textit{root cause analysis}, viết tắt là RCA): dựa trên bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát dẫn đến sự cố.
+    \item \textbf{Phân tích cú pháp log} tách mẫu log, tức phần cố định, khỏi các trường biến thiên để chuyển thông điệp bán cấu trúc thành dữ liệu có cấu trúc.
+    \item \textbf{Phát hiện bất thường} xác định những chuỗi log lệch khỏi hành vi bình thường mà mô hình đã học, thường bằng phương pháp không giám sát hoặc bán giám sát.
+    \item \textbf{Dự báo sự cố} ước lượng nguy cơ xảy ra sự cố trong tương lai gần từ log hiện tại. Các phương pháp có giám sát sử dụng nhãn sự cố lịch sử để huấn luyện.
+    \item \textbf{Phân tích nguyên nhân sự cố}, viết tắt là RCA theo thuật ngữ \textit{root cause analysis}, dùng bằng chứng vận hành để tìm sự kiện hoặc trạng thái khởi phát sự cố.
 \end{itemize}
 
-Đồ án tập trung vào dự báo sự cố có giám sát từ các sự kiện log xuất hiện trước thời điểm dự báo. Thực nghiệm RCA khảo sát mức độ liên đới giữa các mẫu log và sự cố xảy ra sau cửa sổ quan sát.
+Đồ án tập trung vào dự báo sự cố có giám sát từ các sự kiện log xuất hiện trước thời điểm dự báo. Thực nghiệm RCA ở mục~\ref{sec:thuc-nghiem-rca} đánh giá độ tương quan giữa hai thứ hạng của các nhóm mẫu log, lần lượt dựa trên trọng số của mô hình và tỉ lệ sự cố quan sát được.
 
 \subsection{Phân tích cú pháp log bằng Drain và Drain3}
 \label{sec:drain-drain3}
@@ -85,7 +85,22 @@ trong đó $\operatorname{equ}(a, b) = 1$ nếu hai token giống nhau và bằn
 
 Drain3 là phiên bản mở rộng của Drain, hỗ trợ xử lý luồng, lưu trạng thái cây phân tích và cấu hình quy tắc che trường biến. Đồ án dùng Drain3 để trích xuất mẫu log thiết bị mạng theo cách biểu diễn tại mục~\ref{sec:bieu-dien-log}.
 
-\subsection{Gradient Boosting và LightGBM}
+\subsection{Các mô hình trên dữ liệu bảng}
+
+\subsubsection{Logistic Regression}
+
+Trong phân loại nhị phân, Logistic Regression biến đổi tổ hợp tuyến tính của vector đặc trưng $x$ thành xác suất dự báo bằng hàm sigmoid \cite{ref_logistic}
+
+\begin{equation}
+    \hat{p}(x) = \frac{1}{1 + \exp\bigl(-(\beta_0 + \beta^\top x)\bigr)},
+    \label{eq:logistic-sigmoid}
+\end{equation}
+
+trong đó $\beta$ là vector trọng số và $\beta_0$ là bias. Mô hình biểu diễn logarit của tỉ số giữa xác suất có sự cố và xác suất không có sự cố dưới dạng hàm tuyến tính theo $x$. Đồ án dùng Logistic Regression làm mô hình đối sánh tuyến tính trên các đặc trưng của từng cửa sổ.
+
+\subsubsection{Random Forest}
+
+Random Forest kết hợp nhiều cây quyết định. Mỗi cây được huấn luyện trên một mẫu bootstrap lấy có hoàn lại từ dữ liệu huấn luyện \cite{ref_random_forest}. Tại mỗi nút, cây tìm điểm chia trên một tập đặc trưng được chọn ngẫu nhiên. Với bài toán dự báo sự cố, xác suất đầu ra được tính bằng trung bình xác suất mà các cây dự báo. Các phép chia liên tiếp cho phép mỗi cây mô hình hóa quan hệ phi tuyến và tương tác giữa các đặc trưng trong cùng cửa sổ.
 
 \subsubsection{Phương pháp Gradient Boosting}
 
@@ -170,7 +185,7 @@ Với chuỗi log có thể dài hàng chục nghìn sự kiện, biểu diễn 
 
 \subsubsection{BERT và LogBERT}
 
-BERT \cite{ref9} là bộ mã hóa Transformer hai chiều được pre-training bằng bài toán Masked Language Modeling (MLM): một phần token trong câu bị che và mô hình dự đoán lại token bị che dựa trên ngữ cảnh hai phía.
+BERT \cite{ref9} là bộ mã hóa Transformer hai chiều được tiền huấn luyện bằng nhiệm vụ Masked Language Modeling, viết tắt là MLM. Với nhiệm vụ này, mô hình dự đoán các token bị che dựa trên ngữ cảnh ở cả hai phía.
 
 LogBERT \cite{ref12} áp dụng kiến trúc BERT trên chuỗi log template thu được bằng Drain, xem mỗi log template là một token rời rạc. LogBERT được huấn luyện tự giám sát bằng hai nhiệm vụ: dự đoán log key bị che và thu gọn biểu diễn của chuỗi bình thường vào một siêu cầu. Chuỗi bị đánh giá là bất thường khi mô hình dự đoán sai nhiều log key bị che.
 
@@ -178,7 +193,7 @@ LogBERT có hai hạn chế khi áp dụng cho bài toán của đồ án. Thứ
 
 \subsubsection{Mô hình khái niệm}
 
-Mô hình khái niệm lớn (LCM) \cite{ref3} đề xuất mô hình hóa ở mức concept, tức đơn vị ngữ nghĩa cao hơn token thông thường, nhằm tăng hiệu quả tính toán và khả năng trừu tượng hóa. Tương tự, học đặc trưng nhân quả (CFL) \cite{ref7} cho rằng các quan sát vi mô có thể được gộp thành biến vĩ mô có ý nghĩa nhân quả ổn định hơn.
+Mô hình khái niệm lớn \cite{ref3} dùng concept, tức đơn vị ngữ nghĩa bao quát hơn token thông thường, nhằm tăng hiệu quả tính toán và khả năng trừu tượng hóa. Trong học đặc trưng nhân quả \cite{ref7}, các quan sát vi mô có thể được gộp thành biến vĩ mô có ý nghĩa nhân quả ổn định hơn.
 
 Trong bài toán log, mỗi log template có thể xem là một biến vĩ mô: nó đại diện cho cả một lớp thông điệp cùng ngữ nghĩa, bỏ qua các trường biến không mang thông tin. Đồ án gọi mỗi log template là một \textbf{concept token}. Mô hình hóa trên chuỗi concept token mang lại hai lợi ích: giảm nhiễu từ vựng do trường biến gây ra và rút ngắn độ dài chuỗi xuống khoảng $\kappa$ lần so với chuỗi token văn bản, với $\kappa$ là số token trung bình của một thông điệp.
 
@@ -195,4 +210,4 @@ Trong đồ án, nhiệm vụ chính là phân loại sự cố, còn nhiệm v�
 
 \subsection{Kết luận chương}
 
-Chương này trình bày cách biểu diễn syslog bằng concept token và các kiến thức về Gradient Boosting, Transformer, LogBERT và học đa nhiệm. Chương~\ref{sec:nghien-cuu-art} vận dụng các kiến thức này để trình bày kiến trúc và kết quả thực nghiệm của ART và ART v2.
+Chương này trình bày cách biểu diễn syslog bằng concept token, các mô hình trên dữ liệu bảng và những cơ sở của Transformer, LogBERT và học đa nhiệm. Chương~\ref{sec:nghien-cuu-art} trình bày kiến trúc ART và đánh giá các mô hình dự báo sự cố.

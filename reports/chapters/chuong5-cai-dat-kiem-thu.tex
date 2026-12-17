@@ -37,9 +37,9 @@ Bảng~\ref{tab:cong-cu-va-cong-nghe} tóm tắt các công cụ và công ngh�
 
 Cấu hình máy chủ triển khai: VPS chính chạy nginx và ứng dụng web API \texttt{art-be-app} trong Docker, sử dụng hệ điều hành Debian GNU/Linux 12 bookworm, nhân Linux 6.1, 1 vCPU Intel Xeon Platinum 8171M xung nhịp 2,6 GHz, 960 MiB RAM, ổ đĩa 20 GB, Docker 29.9.3 và không có GPU.
 
-Dịch vụ suy luận (AI server) không chạy trên VPS mà chạy trong container \texttt{logbert-api} trên một máy tính xách tay, được proxy trên VPS chính chuyển tiếp tới để Runner gọi \texttt{POST /forward}. Máy tính xách tay là HP Pavilion 15-eg2xxx, sử dụng hệ điều hành Windows 11 Home, bộ xử lý Intel Core i5-1240P (12 nhân, 16 luồng, xung nhịp cơ bản 1,7 GHz), 16 GB RAM, Docker 29.6.2 và chỉ có GPU tích hợp Intel Iris Xe nên suy luận chạy hoàn toàn trên CPU. Cấu hình này ảnh hưởng trực tiếp tới thời gian suy luận ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky}.
+Dịch vụ suy luận chạy trong container \texttt{art-api} trên máy tính xách tay HP Pavilion 15-eg2xxx. Runner gọi \texttt{POST /forward} qua proxy trên VPS chính. Máy tính chạy Windows 11 Home và Docker 29.6.2, với 16 GB RAM và bộ xử lý Intel Core i5-1240P có 12 nhân, 16 luồng và xung nhịp cơ bản 1,7 GHz. Máy chỉ có GPU tích hợp Intel Iris Xe. Các phép đo thời gian xử lý ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} được thực hiện với suy luận trên CPU.
 
-Quy mô của hệ thống triển khai tại ngày 16/12/2026 như sau: cơ sở dữ liệu có 46 thiết bị được đăng ký, tất cả đều ở trạng thái giám sát, và mỗi chu kỳ suy luận chỉ xử lý các thiết bị có log trong cửa sổ 15 phút, từ 0 đến 26 thiết bị trong các chu kỳ đã thống kê. Con số này nhỏ hơn nhiều so với 1.213 thiết bị của dữ liệu nghiên cứu ở mục~\ref{sec:du-lieu-bai-toan} và 58 thiết bị dùng để huấn luyện, đánh giá mô hình. Bản ghi phiên bản đang kích hoạt có tên \texttt{art-ensemble-v2.5}. Đây chỉ là tên của bản ghi, mô hình suy luận thực tế là ART v2 và xác suất cảnh báo bằng xác suất của ART v2, các trường liên quan đến LightGBM chỉ được giữ để dự phòng.
+Tại ngày 16/12/2026, hệ thống triển khai giám sát 46 thiết bị đã đăng ký. Mỗi chu kỳ chỉ xử lý các thiết bị có log trong cửa sổ 15 phút, từ 0 đến 26 thiết bị trong các chu kỳ đã thống kê. Quy mô triển khai nhỏ hơn phạm vi dữ liệu nghiên cứu và tập thiết bị dùng để huấn luyện, đánh giá mô hình ở mục~\ref{sec:du-lieu-bai-toan}. Hệ thống dùng ART v2 để dự báo sự cố và áp dụng chính sách cảnh báo trực tiếp trên xác suất của mô hình.
 
 Trong kiểm thử hiệu năng, dịch vụ ART v2 thực hiện toàn bộ suy luận trên CPU. Hệ thống nhận log do Simulator phát lại từ bộ dữ liệu và dựng cửa sổ quan sát 15 phút theo chu kỳ 5 phút.
 
@@ -49,10 +49,10 @@ Trong kiểm thử hiệu năng, dịch vụ ART v2 thực hiện toàn bộ suy
 Hệ thống được triển khai theo kiến trúc tại Hình~\ref{fig:kien-truc-he-thong} và Hình~\ref{fig:so-do-trien-khai}, gồm các bước:
 
 \begin{enumerate}
-    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{logbert-api}.
+    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{art-api}.
     \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục~\ref{sec:thiet-ke-co-so-du-lieu}, sau đó nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
     \item \textbf{Đăng ký mô hình:} Quản trị viên tạo bản ghi phiên bản trong PostgreSQL, gồm đường dẫn tệp trọng số và phiên bản từ điển tương ứng. Bản ghi mới ở trạng thái chưa kích hoạt.
-    \item \textbf{Nạp trọng số và kích hoạt bản ghi:} Người vận hành cấu hình \texttt{MODEL\_PATH} và \texttt{VOCAB\_PATH} cho container \texttt{logbert-api}. FastAPI nạp trọng số và từ điển khi khởi động, sau đó phục vụ \texttt{POST /forward} tại cổng 8000. Người vận hành kiểm tra trạng thái sẵn sàng qua \texttt{GET /health} và đối chiếu các tệp trong cấu hình với bản ghi phiên bản. Quản trị viên kích hoạt bản ghi tương ứng trước khi chạy chu kỳ suy luận.
+    \item \textbf{Nạp trọng số và kích hoạt bản ghi:} Người vận hành cấu hình \texttt{MODEL\_PATH} và \texttt{VOCAB\_PATH} cho container \texttt{art-api}. FastAPI nạp trọng số và từ điển khi khởi động, sau đó phục vụ \texttt{POST /forward} tại cổng 8000. Người vận hành kiểm tra trạng thái sẵn sàng qua \texttt{GET /health} và đối chiếu các tệp trong cấu hình với bản ghi phiên bản. Quản trị viên kích hoạt bản ghi tương ứng trước khi chạy chu kỳ suy luận.
     \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh. Mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}.
     \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính, còn \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker để bộ giả lập gửi log tới API ingest.
 \end{enumerate}
@@ -61,7 +61,7 @@ Khi đổi phiên bản trên hệ thống đang chạy, người vận hành c�
 
 \subsection{Giao diện hệ thống}
 
-Các màn hình dưới đây được chụp từ bản hệ thống đang triển khai thực tế, gồm màn hình đăng nhập (Hình~\ref{fig:giao-dien-dang-nhap}), Trạng thái và cảnh báo (Hình~\ref{fig:giao-dien-dashboard}), Chi tiết cảnh báo (Hình~\ref{fig:giao-dien-chi-tiet-canh-bao}), Lịch sử dự báo (Hình~\ref{fig:giao-dien-lich-su}), Chất lượng dữ liệu (Hình~\ref{fig:giao-dien-chat-luong}) và Phiên bản mô hình (Hình~\ref{fig:giao-dien-phien-ban-mo-hinh}).
+Hình~\ref{fig:giao-dien-dang-nhap} và Hình~\ref{fig:giao-dien-dashboard} lần lượt trình bày giao diện đăng nhập và màn hình theo dõi trạng thái, cảnh báo trên hệ thống đã triển khai. Kỹ sư NOC có thể xem chi tiết cảnh báo ở Hình~\ref{fig:giao-dien-chi-tiet-canh-bao}, tra cứu lịch sử dự báo ở Hình~\ref{fig:giao-dien-lich-su} và kiểm tra chất lượng dữ liệu ở Hình~\ref{fig:giao-dien-chat-luong}. Hình~\ref{fig:giao-dien-phien-ban-mo-hinh} trình bày màn hình quản lý phiên bản mô hình.
 
 \begin{figure}[H]
 \centering
@@ -104,6 +104,8 @@ Các màn hình dưới đây được chụp từ bản hệ thống đang tri�
 \caption{Giao diện màn hình Phiên bản mô hình}
 \label{fig:giao-dien-phien-ban-mo-hinh}
 \end{figure}
+
+Tên \texttt{art-ensemble-v2.5} hiển thị trong Hình~\ref{fig:giao-dien-phien-ban-mo-hinh} là tên bản ghi phiên bản ART v2 trong hệ thống.
 
 \subsection{Kiểm thử chức năng}
 
@@ -175,9 +177,9 @@ Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} cho thấy ở cả hai tập, thời gi
 
 Tại thời điểm thống kê, cơ sở dữ liệu ghi nhận tổng cộng 8.073 chu kỳ, gồm 2.566 chu kỳ hoàn thành, 5.472 chu kỳ thất bại và 35 chu kỳ đang ở trạng thái Running. Trong số chu kỳ thất bại, 5.388 chu kỳ gặp lỗi 504 do dịch vụ suy luận không phản hồi kịp, 83 chu kỳ gặp lỗi từ chối kết nối và 1 chu kỳ gặp lỗi tài nguyên tạm thời không khả dụng. Tính trên toàn bộ các chu kỳ đã kết thúc, tỉ lệ hoàn thành chỉ đạt 31,9\%.
 
-Con số này bị kéo xuống bởi các giai đoạn hệ thống không ở trạng thái vận hành. Dịch vụ suy luận chạy trên máy tính xách tay được VPS chuyển tiếp tới, nên có những ngày máy này không hoạt động và mọi chu kỳ đều thất bại với lỗi 504. Ngoài ra, những ngày đầu hệ thống còn dùng bản ghi mô hình thử nghiệm \texttt{art-demo} trong quá trình phát triển. Do đó nhóm thống kê riêng \textbf{giai đoạn vận hành} theo quy tắc xác định trước như sau: chỉ xét các ngày dùng bản ghi mô hình \texttt{art-ensemble-v2.5} và có ít nhất một chu kỳ hoàn thành, tức là dịch vụ suy luận đang hoạt động. Quy tắc này loại 14 ngày không có chu kỳ hoàn thành nào (25--27/11, 4--11/12, 13--15/12) và các ngày dùng bản ghi \texttt{art-demo}. Quy tắc này áp dụng đồng đều, không loại bỏ riêng ngày có tỉ lệ thấp.
+Thống kê toàn kỳ bao gồm những ngày dùng bản ghi mô hình thử nghiệm \texttt{art-demo} và những ngày máy tính xách tay chạy dịch vụ suy luận ngừng hoạt động, khiến mọi chu kỳ trong ngày đều gặp lỗi 504. Để mô tả riêng \textbf{giai đoạn vận hành}, nhóm áp dụng quy tắc xác định trước và chỉ xét các ngày triển khai ART v2 có ít nhất một chu kỳ hoàn thành. Theo quy tắc này, nhóm loại các ngày dùng \texttt{art-demo} và 14 ngày không có chu kỳ hoàn thành, gồm các khoảng 25--27/11, 4--11/12 và 13--15/12. Những ngày có tỉ lệ hoàn thành thấp vẫn được tính nếu thỏa quy tắc trên.
 
-Trong 12 ngày vận hành thỏa quy tắc (từ 21/11/2026 đến 16/12/2026, tính theo thời điểm chu kỳ chạy; log được phát lại từ dữ liệu nghiên cứu ghi nhận năm 2025), hệ thống chạy 3.160 chu kỳ, trong đó 1.836 chu kỳ hoàn thành và 1.324 chu kỳ thất bại, toàn bộ do lỗi 504. Tỉ lệ hoàn thành trong giai đoạn vận hành là \textbf{58,1\%}. Tỉ lệ theo từng ngày dao động từ 4\% đến 100\%, nên dịch vụ suy luận vẫn chưa ổn định. Trong số chu kỳ hoàn thành, có 406 chu kỳ không có thiết bị nào gửi log trong cửa sổ nên không sinh dự báo.
+Trong khoảng từ 21/11/2026 đến 16/12/2026, có 12 ngày thỏa quy tắc trên. Ngày vận hành được xác định theo thời điểm chạy chu kỳ, còn log đầu vào được phát lại từ dữ liệu nghiên cứu thu thập năm 2025. Trong 3.160 chu kỳ của 12 ngày này, có 1.836 chu kỳ hoàn thành, tương ứng \textbf{58,1\%}. Cả 1.324 chu kỳ thất bại đều gặp lỗi 504. Tỉ lệ hoàn thành theo ngày dao động từ 4\% đến 100\%. Trong số các chu kỳ hoàn thành, 406 chu kỳ có cửa sổ quan sát không chứa log của bất kỳ thiết bị nào nên không sinh dự báo.
 
 \subsection{Kết luận chương}
 
