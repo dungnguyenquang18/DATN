@@ -85,7 +85,7 @@ Worker `InferenceWorker` (JobRunner) gọi `IInferenceService.RunCycleAsync`. T�
 Mỗi chu kỳ: lấy phiên bản mô hình đang kích hoạt, chọn τ (tham số `windowEnd` hoặc mốc 5 phút gần nhất), với mỗi thiết bị đang giám sát lấy cửa sổ trong (τ − 15 phút, τ] từ MongoDB (hoặc từ bảng `LogWindows` khi `INFERENCE_SOURCE=postgres`), gọi AI server, ghi `Predictions`, áp chính sách cảnh báo, ghi `DeviceQualities` và `RunQualities`. Cửa sổ lấy từ Mongo được sao vào `LogWindows` (bỏ qua nếu đã có). Chạy lại cùng τ: chu kỳ đã `Done` thì bỏ qua, `Failed`/`Running` thì làm lại.
 
 ## Cấu hình (biến môi trường, xem `.env.example`)
-`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, 0 = tắt), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
+`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `AI_VERIFY_MODEL` (mặc định true: chu kỳ Failed nếu trọng số/từ điển AI server không khớp bản ghi phiên bản đang kích hoạt), `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, 0 = tắt), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
 
 ## Hợp đồng với AI server
 | Endpoint | Vào | Ra |

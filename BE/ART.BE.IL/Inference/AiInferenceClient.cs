@@ -52,12 +52,31 @@ namespace ART.BE.IL.Inference
             return payload.Logits;
         }
 
+        public async Task<AiServerInfo> GetInfoAsync(CancellationToken ct)
+        {
+            using var res = await _http.Value.GetAsync("health", ct);
+            if (!res.IsSuccessStatusCode)
+                throw new InvalidOperationException($"AI server /health trả về {(int)res.StatusCode}");
+            var h = await res.Content.ReadFromJsonAsync<HealthResponse>(cancellationToken: ct)
+                ?? throw new InvalidOperationException("AI server /health trả về nội dung rỗng");
+            // Bản AI server cũ chỉ trả {"status":"ok"}: coi như đã nạp, không có thông tin để đối chiếu
+            return new AiServerInfo(h.ModelLoaded ?? h.Status == "ok", h.ModelFile, h.VocabSize);
+        }
+
         private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];
 
         private sealed class ForwardRequest
         {
             [JsonPropertyName("input_ids")] public List<IReadOnlyList<int>> InputIds { get; set; } = [];
             [JsonPropertyName("device_ids")] public List<IReadOnlyList<int>> DeviceIds { get; set; } = [];
+        }
+
+        private sealed class HealthResponse
+        {
+            [JsonPropertyName("status")] public string? Status { get; set; }
+            [JsonPropertyName("model_loaded")] public bool? ModelLoaded { get; set; }
+            [JsonPropertyName("model_file")] public string? ModelFile { get; set; }
+            [JsonPropertyName("vocab_size")] public int? VocabSize { get; set; }
         }
 
         private sealed class ForwardResponse
