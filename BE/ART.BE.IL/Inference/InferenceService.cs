@@ -78,9 +78,9 @@ namespace ART.BE.IL.Inference
         private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => null);
 
         /// <summary>
-        /// Ước lượng nguyên nhân (Ct xấp xỉ) cho các thiết bị đã cảnh báo: với mỗi mã khái niệm xuất hiện nhiều nhất trong cửa sổ,
-        /// thay mọi lần xuất hiện bằng [UNK] (giữ nguyên độ dài chuỗi để gộp lô), gọi lại AI server; Ct = xác suất gốc − xác suất sau khi che.
-        /// Chỉ giữ các mã làm giảm xác suất (Ct &gt; 0). Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
+        /// Gợi ý nguyên nhân cho các thiết bị đã cảnh báo: xếp các mã khái niệm trong cửa sổ theo xác suất có điều kiện
+        /// P(Sự cố | mã) tính trên tập huấn luyện 21/11 - 10/12 (concept_stats.json), không dùng điểm c_t của bài báo.
+        /// Mã không có trong thống kê thì bỏ qua. Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
         /// </summary>
         private async Task EstimateCausesAsync(long runId, Dictionary<long, (int[] Tokens, int[] DeviceIds)> tokenMap, Action<string> log, CancellationToken ct)
         {
@@ -101,14 +101,17 @@ namespace ART.BE.IL.Inference
                 if (sw.Elapsed > budget) { log("Hết thời gian ước lượng nguyên nhân, bỏ qua các thiết bị còn lại"); break; }
                 if (!tokenMap.TryGetValue(a.DeviceId, out var seq)) continue;
 
+                // Mã không có trong thống kê thì bỏ qua (không bịa điểm)
                 var scored = seq.Tokens.Where(t => t != opt.UnkConceptId)
                     .GroupBy(t => t)
                     .Select(g => new
                     {
+                        Ok = ConceptIncidentStatistics.TryGet(g.Key, out var p),
                         Concept = g.Key,
                         Count = g.Count(),
-                        Prob = ConceptIncidentStatistics.GetConditionalProbability(g.Key)
+                        Prob = p
                     })
+                    .Where(x => x.Ok && x.Prob > 0)
                     .OrderByDescending(x => x.Prob)
                     .ThenByDescending(x => x.Count)
                     .Take(opt.CauseTopK)
