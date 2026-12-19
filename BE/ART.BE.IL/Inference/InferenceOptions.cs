@@ -22,6 +22,12 @@ namespace ART.BE.IL.Inference
         /// <summary>Số mã khái niệm của từ điển mô hình (kể cả token đặc biệt). Concept >= giá trị này được đổi về [UNK]. 0 = không kiểm tra.</summary>
         public int VocabSize { get; init; }
 
+        /// <summary>
+        /// Trước mỗi chu kỳ, đối chiếu trọng số và từ điển AI server đang nạp với bản ghi phiên bản đang kích hoạt (NFR03);
+        /// không khớp thì chu kỳ Failed. Đặt AI_VERIFY_MODEL=false để tắt (chỉ dùng khi chưa kịp cập nhật AI server).
+        /// </summary>
+        public bool VerifyModel { get; init; } = true;
+
         /// <summary>Nguồn cửa sổ log: "auto" (MongoDB nếu đã cấu hình), "mongo" hoặc "postgres" (bảng LogWindows).</summary>
         public string Source { get; init; } = "auto";
 
@@ -39,6 +45,7 @@ namespace ART.BE.IL.Inference
             PsiReferencePath = Env("PSI_REFERENCE_PATH") ?? string.Empty,
             CauseTopK = Int("INFERENCE_CAUSE_TOPK", 5, 0),
             VocabSize = Int("AI_VOCAB_SIZE", 0, 0),
+            VerifyModel = !string.Equals(Env("AI_VERIFY_MODEL"), "false", StringComparison.OrdinalIgnoreCase),
             Source = Env("INFERENCE_SOURCE") is { Length: > 0 } s ? s : "auto",
             BaseUrl = Env("AI_SERVER_URL") ?? string.Empty,
             ApiKey = Env("AI_SERVER_API_KEY") ?? string.Empty,
