@@ -2,7 +2,7 @@
 
 \subsubsection{Dữ liệu và phân chia theo thời gian}
 
-Thực nghiệm sử dụng dữ liệu của 58 thiết bị Juniper trong 40 ngày như mô tả tại mục~\ref{sec:du-lieu-bai-toan}. Dữ liệu được chia theo thứ tự thời gian trong Bảng~\ref{tab:phan-chia-du-lieu-theo-thoi-gian} để thông tin từ giai đoạn kiểm thử không được dùng trong huấn luyện và chọn ngưỡng.
+Thực nghiệm ART v2 sử dụng chuỗi concept token của 58 thiết bị Juniper trong 40 ngày như mô tả tại mục~\ref{sec:du-lieu-bai-toan} \cite{dataset_noc_dl}. Dữ liệu được chia theo thứ tự thời gian trong Bảng~\ref{tab:phan-chia-du-lieu-theo-thoi-gian} để thông tin từ giai đoạn kiểm thử không được dùng trong huấn luyện và chọn ngưỡng.
 
 \begin{table}[H]
 \centering
@@ -12,19 +12,21 @@ Thực nghiệm sử dụng dữ liệu của 58 thiết bị Juniper trong 40 n
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.55cm}|>{\raggedright\arraybackslash}p{6.59cm}|}
 \hline
 \textbf{Tập dữ liệu} & \textbf{Thời lượng} & \textbf{Vai trò} \\ \hline
-Huấn luyện (Train) & 20 ngày đầu & Huấn luyện mô hình, khai phá từ điển mẫu log \\ \hline
-Kiểm định (Validation) & 10 ngày tiếp theo & Tinh chỉnh siêu tham số, chọn ngưỡng \\ \hline
-Kiểm thử (Test) & 10 ngày cuối & Đánh giá độc lập \\ \hline
+Huấn luyện & 20 ngày đầu & Huấn luyện mô hình, khai phá từ điển mẫu log \\ \hline
+Kiểm định & 10 ngày tiếp theo & Tinh chỉnh siêu tham số, chọn ngưỡng \\ \hline
+Kiểm thử & 10 ngày cuối & Đánh giá độc lập \\ \hline
 \end{tabular}
 \end{table}
 
-Tập kiểm thử 10 ngày gồm 159.511 cửa sổ thiết bị, trong đó có 7.716 cửa sổ mang nhãn sự cố, chiếm 4,84\%. Đồ án dùng cùng tập thiết bị và cách chia theo thời gian để đối chiếu ART v2 với kết quả của LightGBM và ART ban đầu đã công bố \cite{ref1}.
+Tập kiểm thử 10 ngày của ART v2 gồm 159.511 cửa sổ thiết bị, trong đó có 7.716 cửa sổ mang nhãn sự cố, chiếm 4,84\%. Để đối chiếu, đồ án trích kết quả LightGBM và ART ban đầu từ bài báo ART \cite{ref1}. Đánh giá ART v2 sử dụng cùng tập thiết bị và cách chia theo thời gian như trong bài báo.
+
+Logistic Regression và Random Forest sử dụng các vector trong bộ dữ liệu dạng bảng \cite{dataset_noc_ml}, với cách biểu diễn đặc trưng ở mục~\ref{sec:dac-trung-du-lieu-bang}. Nhóm huấn luyện mỗi mô hình trên dữ liệu đến hết ngày 10/12/2025 rồi chọn ngưỡng cho F1 cao nhất trên giai đoạn kiểm định từ 11 đến 20/12/2025. Sau đó, nhóm huấn luyện lại mô hình trên dữ liệu đến hết ngày 20/12/2025, giữ cố định ngưỡng đã chọn và đánh giá trên dữ liệu từ ngày 21/12/2025.
 
 Ngoài ra, để đánh giá khả năng tổng quát hóa trên các thiết bị mới phát sinh nguy cơ, thực nghiệm bổ sung sử dụng 67 thiết bị ghi nhận sự cố từ tháng 1 tới tháng 4/2026 để đo tỉ lệ dương tính giả trong 10 ngày.
 
 \subsubsection{Cấu hình mô hình}
 
-Bảng~\ref{tab:cau-hinh-mo-hinh-thuc-nghiem} tóm tắt cấu hình của LightGBM và ART trong nghiên cứu trước của nhóm \cite{ref1}, cùng cấu hình ART v2 dùng trong đồ án.
+Bảng~\ref{tab:cau-hinh-mo-hinh-thuc-nghiem} tóm tắt cấu hình LightGBM và ART đã công bố \cite{ref1}, cùng cấu hình của các mô hình được thực nghiệm trong đồ án.
 
 \begin{table}[H]
 \centering
@@ -34,7 +36,9 @@ Bảng~\ref{tab:cau-hinh-mo-hinh-thuc-nghiem} tóm tắt cấu hình của Light
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.84cm}|>{\raggedright\arraybackslash}p{10.92cm}|}
 \hline
 \textbf{Mô hình} & \textbf{Cấu hình} \\ \hline
-LightGBM baseline & Đặc trưng TF-IDF tới bigram, dịch chuyển phân phối theo \texttt{severity}/\texttt{facility}, tỉ lệ Levenshtein. Chọn 16.384 đặc trưng theo mutual information, siêu tham số tinh chỉnh trên tập kiểm định. \\ \hline
+LightGBM trong bài báo ART \cite{ref1} & Đặc trưng TF-IDF tới bigram, dịch chuyển phân phối theo \texttt{severity}/\texttt{facility}, tỉ lệ Levenshtein. Chọn 16.384 đặc trưng theo mutual information, siêu tham số tinh chỉnh trên tập kiểm định. \\ \hline
+Logistic Regression & Dùng \texttt{MaxAbsScaler} để đổi thang đo từng đặc trưng và giữ dạng thưa của ma trận. Tham số \texttt{C} bằng 1,0 và dung sai hội tụ \texttt{tol} bằng 0,1. \\ \hline
+Random Forest & 200 cây. Mỗi cây lấy mẫu bootstrap với kích thước bằng 50\% tập huấn luyện. Mỗi nút xét số đặc trưng theo quy tắc \texttt{log2}. Mỗi lá có ít nhất 3 mẫu. \\ \hline
 ART ban đầu & 1 khối Transformer nhân quả, kích thước ẩn 256, 4,73 triệu tham số, từ điển 8.120 concept token, độ dài danh định 35.999. Hệ số hàm mất mát $\lambda_1 = 1$, $\lambda_2 = 0{,}1$, $\lambda_3 = 10^{-4}$, huấn luyện với learning rate $10^{-4}$, batch size 32 và 20 epoch. \\ \hline
 ART v2 đề xuất & 1 khối Pre-LN Transformer, kích thước ẩn 256, 4,70 triệu tham số, từ điển 8.120 concept token. Hệ số $\alpha = 0{,}1$, huấn luyện với learning rate $10^{-4}$, batch size 32 và 20 epoch. \\ \hline
 \end{tabular}
@@ -59,13 +63,15 @@ Với $\text{TP}, \text{FP}, \text{TN}, \text{FN}$ lần lượt là số mẫu 
     \label{eq:fpr}
 \end{equation}
 
-AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng, đo khả năng xếp hạng mẫu dương cao hơn mẫu âm và không phụ thuộc vào việc chọn ngưỡng. Do dữ liệu mất cân bằng mạnh, độ chính xác tổng thể (\textit{accuracy}) không được dùng. FPR được quan tâm đặc biệt vì quyết định trực tiếp khối lượng cảnh báo sai mà đội NOC phải xử lý.
+AUC-ROC là diện tích dưới đường cong biểu diễn Recall theo FPR khi thay đổi ngưỡng. Độ đo này phản ánh khả năng xếp hạng mẫu dương cao hơn mẫu âm trên toàn bộ dải ngưỡng. Do mẫu dương chiếm tỉ lệ thấp, độ chính xác tổng thể có thể vẫn cao ngay cả khi mô hình bỏ sót nhiều mẫu dương. FPR cho biết tỉ lệ cửa sổ âm tính bị dự báo nhầm là có sự cố. Kết hợp FPR với số cửa sổ âm tính cho phép ước lượng số dự báo dương tính giả.
 
 Precision, Recall, F1 và FPR phụ thuộc vào ngưỡng phân loại. Đối với ART v2, các độ đo này được tính trên các nhãn dự báo dùng để lập ma trận nhầm lẫn ở Bảng~\ref{tab:ma-tran-nham-lan-art-v2}.
 
+Thực nghiệm trên dữ liệu bảng sử dụng thêm Average Precision, viết tắt là AP. AP là trung bình có trọng số của Precision tại các ngưỡng dự báo, với trọng số là mức tăng Recall giữa các điểm liên tiếp trên đường cong Precision--Recall.
+
 \subsection{Kết quả dự báo sự cố}
 
-\subsubsection{So sánh hiệu năng dự báo}
+\subsubsection{Đối chiếu ART v2 với kết quả đã công bố}
 
 \begin{table}[H]
 \centering
@@ -81,7 +87,26 @@ ART v2 trong đồ án & 0,96 & 0,78 \\ \hline
 \end{tabular}
 \end{table}
 
-Bảng~\ref{tab:ket-qua-du-bao-tap-kiem-thu} cho thấy khi làm tròn đến hai chữ số thập phân, ART v2 đạt cùng AUC-ROC và F1 với ART ban đầu. Mục~\ref{sec:thuc-nghiem-rca} trình bày đánh giá điểm liên đới của hai kiến trúc.
+Bảng~\ref{tab:ket-qua-du-bao-tap-kiem-thu} cho thấy khi làm tròn đến hai chữ số thập phân, ART v2 đạt cùng AUC-ROC và F1 với ART ban đầu. Mục~\ref{sec:thuc-nghiem-rca} trình bày thực nghiệm RCA của hai kiến trúc.
+
+\subsubsection{Kết quả Logistic Regression và Random Forest}
+
+Bảng~\ref{tab:ket-qua-du-bao-du-lieu-bang} trình bày kết quả kiểm thử hai mô hình trên dữ liệu bảng. Với mỗi mô hình, Precision, Recall và F1 của lớp sự cố được tính trên tập kiểm thử tại ngưỡng cho F1 cao nhất trên tập kiểm định.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Kết quả dự báo sự cố của Logistic Regression và Random Forest}
+\label{tab:ket-qua-du-bao-du-lieu-bang}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\centering\arraybackslash}p{2.2cm}|*{4}{>{\centering\arraybackslash}p{1.55cm}|}}
+\hline
+\textbf{Mô hình} & \textbf{\mbox{AUC-ROC}} & \textbf{AP} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} \\ \hline
+Logistic Regression & 0,6146 & 0,3699 & 0,9504 & 0,3343 & 0,4946 \\ \hline
+Random Forest & 0,9312 & 0,7308 & 0,9497 & 0,6445 & 0,7679 \\ \hline
+\end{tabular}
+\end{table}
+
+Random Forest đạt AUC-ROC và AP cao hơn Logistic Regression. Tại các ngưỡng đã chọn, Precision của hai mô hình đều xấp xỉ 95\%. Random Forest phát hiện 64,45\% số cửa sổ mang nhãn sự cố, so với 33,43\% của Logistic Regression. Mức chênh về Recall giải thích vì sao Random Forest đạt F1 cao hơn dù Precision gần tương đương.
 
 \subsubsection{Ma trận nhầm lẫn của ART v2}
 
@@ -109,12 +134,14 @@ Trong phép đánh giá bổ sung trên 67 thiết bị ghi nhận sự cố t�
 \subsection{Thực nghiệm phân tích nguyên nhân sự cố}
 \label{sec:thuc-nghiem-rca}
 
-Mục này đánh giá khả năng diễn giải của mô hình: điểm liên đới tính từ trọng số của mô hình được so với tỉ lệ sự cố quan sát $\widehat{P}(Y=1\mid t)$. Hệ thống ứng dụng ở Chương~\ref{sec:phan-tich-thiet-ke} không dùng điểm liên đới này mà xếp hạng mẫu log trực tiếp bằng $\widehat{P}(Y=1\mid t)$ thống kê từ dữ liệu lịch sử. Vì vậy kết quả Spearman cho biết trọng số của mô hình có phản ánh đúng các mẫu log liên quan tới sự cố hay không, và không ảnh hưởng tới gợi ý mẫu log của ứng dụng.
+Để đánh giá khả năng phân tích nguyên nhân sự cố, nhóm thực hiện thí nghiệm RCA~--~\textit{Root Cause Analysis} theo quy trình của nghiên cứu ART~\cite{ref1}. Với mỗi kiến trúc, nhóm xếp hạng các nhóm mẫu log lần lượt theo trọng số tổng hợp và tỉ lệ sự cố quan sát được, sau đó dùng hệ số tương quan hạng Spearman để đo độ tương quan giữa hai thứ hạng.
 
-\subsubsection{Phương pháp tính điểm liên đới}
+Trong ứng dụng trình bày ở Chương~\ref{sec:phan-tich-thiet-ke}, hệ thống xếp hạng các mẫu log gợi ý trực tiếp theo xác suất sự cố có điều kiện $\widehat{P}(Y=1\mid t)$ ước lượng từ dữ liệu lịch sử.
+
+\subsubsection{Tổng hợp trọng số theo mẫu log}
 \label{sec:phuong-phap-diem-lien-doi}
 
-Với concept token $t$ xuất hiện trong chuỗi log của cửa sổ $s$, cả hai kiến trúc tính điểm liên đới bằng cách cộng trọng số của các vị trí tương ứng với $t$. Đồ án giữ ký hiệu $\widehat{\text{ATE}}$ từ nghiên cứu ART \cite{ref1}. Trong ART, $w_i$ là trọng số tĩnh và $\mathcal{I}^{\mathrm{ART}}_{s,t}$ là tập chỉ số ứng với $t$ sau upsampling theo mục~\ref{sec:art-tong-hop-vi-tri}. Trong ART v2, $\alpha_{s,i}$ là trọng số phụ thuộc nội dung và $\mathcal{I}^{\mathrm{v2}}_{s,t}$ là tập vị trí hợp lệ chứa $t$ trong chuỗi gốc theo mục~\ref{sec:art-v2-gop-chu-y}. Phép tính loại năm token đặc biệt có mã từ 0 đến 4, trong đó có token mở đầu và token đệm.
+Với mỗi concept token $t$ xuất hiện trong cửa sổ $s$, nhóm cộng trọng số ở các vị trí tương ứng với $t$ để tính tổng trọng số của mẫu log trong cửa sổ. Đồ án dùng ký hiệu $\widehat{\text{ATE}}(s,t)$ theo nghiên cứu ART \cite{ref1}. Trong ART, $w_i$ là trọng số tĩnh và $\mathcal{I}^{\mathrm{ART}}_{s,t}$ là tập chỉ số ứng với $t$ sau upsampling theo mục~\ref{sec:art-tong-hop-vi-tri}. Trong ART v2, $\alpha_{s,i}$ là trọng số phụ thuộc nội dung và $\mathcal{I}^{\mathrm{v2}}_{s,t}$ là tập vị trí hợp lệ chứa $t$ trong chuỗi gốc theo mục~\ref{sec:art-v2-gop-chu-y}. Phép tính bỏ qua năm token đặc biệt có mã từ 0 đến 4, trong đó có token mở đầu và token đệm.
 
 \begin{align}
     \widehat{\text{ATE}}_{\mathrm{ART}}(s,t)
@@ -123,7 +150,7 @@ Với concept token $t$ xuất hiện trong chuỗi log của cửa sổ $s$, c�
         &= \sum_{i \in \mathcal{I}^{\mathrm{v2}}_{s,t}} \alpha_{s,i}. \label{eq:ate-alpha}
 \end{align}
 
-Cả hai kiến trúc dùng cùng quy tắc tổng hợp. Gọi $\mathcal S_t$ là tập các cửa sổ chứa $t$ và $N_t=|\mathcal S_t|$. Mỗi cửa sổ được tính một lần trong mẫu số, kể cả khi $t$ xuất hiện nhiều lần trong cửa sổ đó. Điểm tổng hợp của từng kiến trúc là
+Gọi $\mathcal S_t$ là tập các cửa sổ chứa $t$ và $N_t=|\mathcal S_t|$. Cả hai kiến trúc tính trọng số tổng hợp của mẫu log $t$ bằng cách lấy trung bình tổng trọng số trên các cửa sổ chứa mẫu đó. Mỗi cửa sổ được tính một lần trong mẫu số, kể cả khi $t$ xuất hiện nhiều lần trong cửa sổ.
 
 \begin{equation}
     \widehat{\text{ATE}}(t)
@@ -131,15 +158,15 @@ Cả hai kiến trúc dùng cùng quy tắc tổng hợp. Gọi $\mathcal S_t$ l
     \label{eq:ate-tong-hop}
 \end{equation}
 
-với điểm trên từng cửa sổ được tính theo công thức~\eqref{eq:art1-w} cho ART và công thức~\eqref{eq:ate-alpha} cho ART v2. Công thức~\eqref{eq:ate-tong-hop} áp dụng cho cả hai kiến trúc.
+Công thức~\eqref{eq:ate-tong-hop} dùng tổng trọng số của từng cửa sổ theo công thức~\eqref{eq:art1-w} cho ART và công thức~\eqref{eq:ate-alpha} cho ART v2.
 
-\subsubsection{Quy trình đánh giá thứ hạng}
+\subsubsection{Đo độ tương quan giữa hai thứ hạng}
 
-Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự cố. Tỉ lệ sự cố quan sát được của mã $t$ là $\hat f(t)=\hat P(Y=1\mid t)=N_{t,Y=1}/N_t$. Thực nghiệm xét 400 concept token có xuất hiện trước sự cố. Các mã được sắp xếp theo $\hat f(t)$ tăng dần rồi chia thành 20 nhóm có cùng số phần tử để giảm dao động của tỉ lệ quan sát ở từng mã. Với mỗi nhóm, dùng giá trị trung bình của $\hat f(t)$ và của $\widehat{\text{ATE}}(t)$ làm cặp giá trị đại diện. Hệ số tương quan hạng Spearman $\rho$ \cite{ref23} được tính trên 20 cặp này cho từng kiến trúc.
+Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự cố. Tỉ lệ sự cố quan sát được của mã $t$ là $\hat f(t)=\hat P(Y=1\mid t)=N_{t,Y=1}/N_t$. Nhóm sắp xếp 400 concept token có xuất hiện trước sự cố theo $\hat f(t)$ tăng dần, rồi chia thành 20 nhóm bằng nhau để giảm dao động của tỉ lệ quan sát ở từng mã. Mỗi nhóm được biểu diễn bằng một cặp giá trị gồm trung bình của $\hat f(t)$ và trung bình của $\widehat{\text{ATE}}(t)$. Với mỗi kiến trúc, hệ số tương quan hạng Spearman $\rho$ được tính từ thứ hạng của hai dãy giá trị trên 20 nhóm \cite{ref23}.
 
 \subsubsection{Kết quả tương quan hạng}
 
-Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2} được vẽ lại từ các biểu đồ thứ hạng của ART và ART v2 với cùng ký hiệu trên hai trục. Spearman tăng từ 0,52 ở ART \cite{ref1} lên 0,86 ở ART v2 (Bảng~\ref{tab:so-sanh-tuong-quan-hang-art}). Trên 20 nhóm được đánh giá theo cùng quy trình tổng hợp và chia nhóm, thứ hạng theo điểm liên đới của ART v2 phù hợp hơn với thứ hạng theo tỉ lệ sự cố quan sát được.
+Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2} trình bày thứ hạng của 20 nhóm mẫu log theo hai đại lượng. Theo Bảng~\ref{tab:so-sanh-tuong-quan-hang-art}, hệ số tương quan hạng Spearman tăng từ 0,52 ở ART ban đầu \cite{ref1} lên 0,86 ở ART v2. Theo đó, thứ hạng theo trọng số tổng hợp của ART v2 phù hợp hơn với thứ hạng theo tỉ lệ sự cố quan sát được.
 
 \begin{figure}[H]
     \centering
@@ -194,8 +221,6 @@ Spearman $\rho$ & 0,52 & 0,86 \\ \hline
 \end{tabular}
 \end{table}
 
-Kết quả phù hợp với cách lớp \texttt{AttentionPooling} tính trọng số từ trạng thái ẩn của từng vị trí. Hệ số Spearman ở đây đo mức độ liên đới trên dữ liệu quan sát.
-
 \subsubsection{Đối chiếu mẫu log với tri thức vận hành}
 
 \begin{table}[H]
@@ -212,4 +237,4 @@ Kết quả phù hợp với cách lớp \texttt{AttentionPooling} tính trọng
 \end{tabular}
 \end{table}
 
-Các mẫu log ở Bảng~\ref{tab:mau-log-co-ti-le-su-co-cao} có tỉ lệ sự cố cao và chỉ số liên đới lớn trùng khớp với các tín hiệu cảnh báo sớm mà kỹ sư NOC thường theo dõi trên thiết bị Juniper, như áp lực trên data plane thông qua bộ đếm rớt gói trên fabric hay lỗi giao thức trên control plane qua lỗi gửi nhận của tiến trình định tuyến \texttt{rpd}.
+Bảng~\ref{tab:mau-log-co-ti-le-su-co-cao} nêu một số mẫu log có tỉ lệ sự cố và trọng số tổng hợp cao. Các mẫu này mô tả những tín hiệu kỹ sư NOC thường theo dõi trên thiết bị Juniper, như bộ đếm rớt gói trên fabric ở data plane và lỗi gửi nhận của tiến trình định tuyến \texttt{rpd} ở control plane.

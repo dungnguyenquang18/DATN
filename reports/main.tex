@@ -14,7 +14,7 @@
 \patchcmd{\small}{\@xiipt}{{11}}{}{}
 \patchcmd{\footnotesize}{\@xpt}{{9}}{}{}
 \renewcommand{\large}{\@setfontsize\large{16.28}{22}}
-\renewcommand{\Large}{\@setfontsize\Large{19.74}{25}}
+\renewcommand{\Large}{\@setfontsize\Large{18.24}{25}}
 \makeatother
 \DeclareMathSizes{13.4}{13.4}{10}{7}
 \setlength{\parindent}{0pt}
@@ -178,7 +178,7 @@
         }
 
         \vspace{12pt}
-        {\fontsize{19pt}{24pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
+        {\fontsize{17.5pt}{24pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
 
 
         % \vspace{0pt}
@@ -209,8 +209,8 @@
 
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
-\input{chapters/nhanxet}
 \input{chapters/loicamon}
+\input{chapters/nhanxet}
 \input{chapters/phancong}
 
 \pagenumbering{arabic}
@@ -222,6 +222,8 @@
     \setlength{\parskip}{0pt}
     \linespread{1.1}\selectfont
     \patchcmd{\l@section}{1.0em \@plus\p@}{4pt}{}{}
+    \phantomsection
+    \addcontentsline{toc}{section}{Mục lục}
     \tableofcontents
     \clearpage
 \endgroup

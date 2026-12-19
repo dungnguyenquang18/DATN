@@ -58,7 +58,7 @@ Mô tả các use case:
     \item Chạy chu kỳ suy luận: cho phép Bộ lập lịch kích hoạt việc đọc log, suy luận, lưu kết quả và thông báo cho giao diện.
 \end{itemize}
 
-Chức năng thu nhận log (FR09) do thiết bị hoặc bộ giả lập gọi API ghi log \path{/api/ingest/logs}. Tác nhân này nằm ngoài nhóm người dùng của hệ thống nên không được mô hình hóa thành use case; API được mô tả ở Bảng~\ref{tab:api-he-thong}.
+Theo yêu cầu FR09, thiết bị hoặc bộ giả lập gửi log tới API \path{/api/ingest/logs}, được mô tả ở Bảng~\ref{tab:api-he-thong}. Biểu đồ use case tập trung vào thao tác của người dùng và tác vụ lập lịch.
 \subsubsection{Biểu đồ và đặc tả use case chi tiết}
 \label{sec:use-case-chi-tiet}
 
@@ -66,7 +66,7 @@ Mỗi use case ở Hình~\ref{fig:use-case-tong-quan} được tách thành mộ
 
  \textbf{UC chi tiết cho chức năng Đăng nhập, đăng xuất}
 
-Hai use case Đăng nhập và Đăng xuất được gộp trong một biểu đồ vì cùng thuộc tác nhân Người dùng (Hình~\ref{fig:use-case-uc01}). Bảng~\ref{tab:dac-ta-uc01} đặc tả use case này.
+Hình~\ref{fig:use-case-uc01} trình bày Đăng nhập và Đăng xuất trong cùng một biểu đồ vì cả hai thao tác đều thuộc tác nhân Người dùng. Bảng~\ref{tab:dac-ta-uc01} đặc tả hai thao tác này.
 
 \begin{figure}[H]
 \centering
@@ -333,7 +333,7 @@ Biểu đồ ở Hình~\ref{fig:use-case-uc09} mô tả use case Chạy chu kỳ
 \textbf{Tiền điều kiện} & - Có đúng một bản ghi mô hình đang kích hoạt. \newline - AI server sẵn sàng với tệp trọng số và từ điển khớp với bản ghi đang kích hoạt. \newline - Log của cửa sổ ($\tau -$ 15 phút, $\tau$] đã có trong MongoDB. \\ \hline
 \textbf{Hậu điều kiện} & Kết quả dự báo, mẫu log nguyên nhân và chất lượng dữ liệu của chu kỳ được lưu vào PostgreSQL, chu kỳ ở trạng thái Done và sự kiện hoàn thành được đẩy tới giao diện. \\ \hline
 \textbf{Luồng chính} & 1. Đến mốc 5 phút, Bộ lập lịch gửi tác vụ suy luận tới RabbitMQ, JobRunner nhận tác vụ và gọi InferenceService.RunCycleAsync. \newline 2. Hệ thống xác định mốc $\tau$ theo chu kỳ 5 phút, lấy advisory lock của PostgreSQL theo $\tau$ và tạo bản ghi chu kỳ ở trạng thái Running với cửa sổ ($\tau -$ 15 phút, $\tau$]. \newline 3. Hệ thống lấy phiên bản mô hình đang kích hoạt, danh sách thiết bị đang giám sát và đọc log của cửa sổ từ MongoDB, gom thành chuỗi concept token theo thiết bị. \newline 4. Hệ thống gọi AI server tại endpoint POST /forward để nhận logits, tính xác suất sự cố pArt bằng softmax và áp dụng chính sách cảnh báo theo Ngưỡng hoặc Top N. \newline 5. Với thiết bị bị cảnh báo được chọn để gợi ý, hệ thống xếp các concept token xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện và lấy tối đa $K$ mã đứng đầu. \newline 6. Hệ thống đánh giá chất lượng dữ liệu từng thiết bị gồm Ok, MissingLog hoặc HighUnk và toàn chu kỳ, lưu kết quả vào PostgreSQL, chuyển chu kỳ sang Done. \newline 7. Hệ thống công bố sự kiện hoàn thành lên kênh Redis monitor:run để App chuyển tiếp tới giao diện qua SignalR. \\ \hline
-\textbf{Luồng thay thế} & 2.1. Một tiến trình khác đang xử lý cùng mốc $\tau$ do không lấy được khóa: \newline 2.1.1. Hệ thống ghi nhận ``đang được tiến trình khác xử lý'' và bỏ qua, không báo lỗi. \newline 2.2. Chu kỳ của mốc $\tau$ đã ở trạng thái Done: \newline 2.2.1. Hệ thống bỏ qua, không tạo bản ghi trùng, nếu Failed hoặc Running thì xử lý lại. \newline 3.1. Không có phiên bản mô hình nào đang kích hoạt: \newline 3.1.1. Hệ thống đánh dấu chu kỳ Failed kèm thông tin lỗi. \newline 4.1. AI server lỗi hoặc quá thời gian chờ (timeout): \newline 4.1.1. Hệ thống đánh dấu chu kỳ Failed, ghi lỗi vào trường Error, công bố sự kiện RunFailed, còn kết quả các chu kỳ trước được giữ nguyên. \\ \hline
+\textbf{Luồng thay thế} & 2.1. Hệ thống không lấy được khóa vì một tiến trình khác đang xử lý cùng mốc $\tau$. \newline 2.1.1. Hệ thống ghi nhận ``đang được tiến trình khác xử lý'' và bỏ qua, không báo lỗi. \newline 2.2. Mốc $\tau$ đã có bản ghi chu kỳ. \newline 2.2.1. Hệ thống bỏ qua chu kỳ ở trạng thái Done và chạy lại chu kỳ ở trạng thái Failed hoặc Running trên bản ghi hiện có. \newline 3.1. Không có phiên bản mô hình nào đang kích hoạt. \newline 3.1.1. Hệ thống đánh dấu chu kỳ Failed kèm thông tin lỗi. \newline 4.1. Dịch vụ suy luận báo lỗi hoặc phản hồi quá thời gian chờ. \newline 4.1.1. Hệ thống đánh dấu chu kỳ Failed, ghi lỗi vào trường Error và công bố sự kiện RunFailed. Lỗi chỉ ảnh hưởng đến chu kỳ hiện tại. \\ \hline
 \end{longtable}
 }
 
@@ -389,37 +389,37 @@ Hình~\ref{fig:kien-truc-he-thong} minh họa kiến trúc bốn tầng của h�
 \label{fig:kien-truc-he-thong}
 \end{figure}
 
-Dịch vụ suy luận giao tiếp với ứng dụng theo Bảng~\ref{tab:giao-tiep-dich-vu-suy-luan}. Quản trị viên đăng ký và kích hoạt bản ghi phiên bản trong PostgreSQL. Khi khởi động, FastAPI nạp tệp trọng số và từ điển theo cấu hình triển khai. Mỗi yêu cầu \texttt{POST /forward} thực hiện suy luận với mô hình đã nạp. Bản triển khai hiện tại dùng xác suất của ART v2 làm xác suất kết hợp. Trường xác suất LightGBM để trống và các trường liên quan đến SNMP được giữ trong cơ sở dữ liệu để mở rộng sau này.
+Dịch vụ suy luận giao tiếp với ứng dụng theo Bảng~\ref{tab:giao-tiep-dich-vu-suy-luan}. Quản trị viên đăng ký và kích hoạt bản ghi phiên bản trong PostgreSQL. Khi khởi động, FastAPI nạp trọng số ART v2 và từ điển theo cấu hình triển khai. Khi nhận yêu cầu \texttt{POST /forward}, dịch vụ chạy ART v2 và trả về logits. Hệ thống dùng softmax để tính xác suất sự cố từ logits và áp dụng chính sách cảnh báo theo xác suất này.
 
 Để đáp ứng FR02, khi chu kỳ hoàn thành, JobRunner gửi sự kiện qua Redis. Máy chủ ứng dụng chuyển tiếp sự kiện qua SignalR để dashboard tải kết quả mới.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Giao tiếp vào/ra của dịch vụ suy luận (AI server)}
+\caption{Giao tiếp vào/ra của dịch vụ suy luận}
 \label{tab:giao-tiep-dich-vu-suy-luan}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.47cm}|>{\raggedright\arraybackslash}p{11.29cm}|}
 \hline
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
 Điểm truy cập & POST /forward qua HTTP với FastAPI tại cổng 8000, xác thực bằng header x-api-key, kèm GET /health để kiểm tra trạng thái. \\ \hline
-Đầu vào & input\_ids: danh sách chuỗi concept token của từng thiết bị theo thứ tự thời gian, device\_ids là mã thiết bị tương ứng. Các chuỗi trong một lần gọi được đệm (padding) về cùng độ dài. \\ \hline
+Đầu vào & Trường \texttt{input\_ids} chứa các chuỗi concept token theo thứ tự thời gian. Trường \texttt{device\_ids} chứa mã thiết bị tương ứng. Các chuỗi trong cùng một yêu cầu được đệm tới độ dài bằng nhau. \\ \hline
 Đầu ra & logits: điểm số đầu ra cho từng chuỗi, App tính xác suất sự cố pArt bằng softmax. \\ \hline
 Ràng buộc & Concept token phải thuộc từ điển của phiên bản mô hình đang kích hoạt, mã ngoài từ điển được ánh xạ về \texttt{[UNK]} ngay khi nhận log. \\ \hline
 \end{tabular}
 \end{table}
 
-Mô hình triển khai vật lý được thể hiện ở Hình~\ref{fig:so-do-trien-khai}. Hệ thống đóng gói thành ba image (App, Runner, Simulator) được GitHub Actions xây dựng và triển khai qua ssh, còn AI server chạy trong container \texttt{logbert-api}.
+Hình~\ref{fig:so-do-trien-khai} trình bày mô hình triển khai vật lý. GitHub Actions xây dựng ba image cho App, Runner và Simulator rồi triển khai qua SSH. Dịch vụ suy luận chạy trong container \texttt{art-api}.
 
 \begin{itemize}
     \item Máy người dùng: trình duyệt chạy ứng dụng Vue 3 SPA, truy cập hệ thống qua HTTPS.
-    \item VPS chính: nginx lắng nghe cổng 443 và chuyển tiếp HTTP tới container art-be-app (API, SignalR, bộ lập lịch).
-    \item VPS worker: container art-be-runner (JobRunner chạy InferenceWorker) và art-be-sim (bộ giả lập, cổng 5200) gửi log tới API ingest qua HTTPS.
+    \item Trên VPS chính, nginx lắng nghe ở cổng 443 và chuyển tiếp yêu cầu HTTP tới container \texttt{art-be-app}. Container này chạy API, SignalR hub và bộ lập lịch.
+    \item Trên VPS worker, container \texttt{art-be-runner} chạy InferenceWorker trong JobRunner. Bộ giả lập trong container \texttt{art-be-sim} chạy ở cổng 5200 và gửi log tới API thu nhận log qua HTTPS.
     \item Dịch vụ dữ liệu dùng chung: PostgreSQL, MongoDB, Redis, RabbitMQ, MinIO. App và Runner kết nối tới các dịch vụ này qua TCP/AMQP.
-    \item Máy chủ AI: container \texttt{logbert-api} chạy dịch vụ FastAPI với mô hình ART v2. Container chạy trên máy tính xách tay và được proxy chuyển tiếp trên VPS chính tới. Runner gọi \texttt{POST /forward} qua HTTP trên cổng 8000.
+    \item Máy chủ AI: container \texttt{art-api} chạy dịch vụ FastAPI với mô hình ART v2. Container chạy trên máy tính xách tay và được proxy chuyển tiếp trên VPS chính tới. Runner gọi \texttt{POST /forward} qua HTTP trên cổng 8000.
 \end{itemize}
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_Deployment.png}
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/new_Deployment_art-api.png}
 \caption{Biểu đồ triển khai của hệ thống}
 \label{fig:so-do-trien-khai}
 \end{figure}
@@ -526,7 +526,11 @@ Hình~\ref{fig:lop-xu-ly} trình bày các lớp xử lý của tầng ứng d�
 \subsubsection{Thiết kế cơ sở dữ liệu}
 \label{sec:thiet-ke-co-so-du-lieu}
 
-Hệ thống dùng ba nơi lưu dữ liệu: PostgreSQL lưu toàn bộ cấu hình, kết quả dự báo và bản sao cửa sổ log, MongoDB với collection log\_events lưu log thô theo thời gian thực, giữ ngắn hạn, còn Redis lưu khóa, thống kê lưu lượng, trạng thái tác vụ và kênh sự kiện monitor:run. Hình~\ref{fig:so-do-quan-he-thuc-the} trình bày biểu đồ thực thể liên kết của PostgreSQL. Mọi bảng kế thừa các cột chung: Id kiểu bigint làm khóa chính, GuidId duy nhất dùng làm mã trả về trong API, CreatedAt, CreatedBy, LastModifiedAt, LastModifiedBy. Thời gian lưu theo UTC, kiểu liệt kê lưu dạng số nguyên, tên bảng ở số nhiều. Các bảng được mô tả dưới đây, không nhắc lại các cột chung: Bảng~\ref{tab:csdl-devices} (thiết bị), Bảng~\ref{tab:csdl-log-windows} (cửa sổ log), Bảng~\ref{tab:csdl-device-api-keys} (khóa API), Bảng~\ref{tab:csdl-log-dictionaries-templates} (từ điển và mẫu log), Bảng~\ref{tab:csdl-model-versions} (phiên bản mô hình), Bảng~\ref{tab:csdl-alert-policies} (chính sách cảnh báo), Bảng~\ref{tab:csdl-inference-runs} (chu kỳ suy luận), Bảng~\ref{tab:csdl-predictions} (dự báo), Bảng~\ref{tab:csdl-prediction-causes} (mẫu log gợi ý), Bảng~\ref{tab:csdl-run-device-qualities} (chất lượng dữ liệu) và Bảng~\ref{tab:csdl-users-roles} (người dùng và vai trò).
+PostgreSQL lưu cấu hình, kết quả dự báo và bản sao cửa sổ log. MongoDB tiếp nhận và lưu ngắn hạn log trong collection \texttt{log\_events}. Redis lưu khóa, thống kê lưu lượng và trạng thái tác vụ, đồng thời cung cấp kênh sự kiện \texttt{monitor:run}.
+
+Hình~\ref{fig:so-do-quan-he-thuc-the} trình bày các thực thể và quan hệ trong PostgreSQL. Các bảng đặc tả bên dưới trình bày những cột cần cho luồng giám sát bằng ART v2. Mỗi bảng kế thừa khóa chính \texttt{Id} kiểu \texttt{bigint}, mã \texttt{GuidId} duy nhất dùng để trả về qua API và bốn cột theo dõi việc tạo, sửa bản ghi gồm \texttt{CreatedAt}, \texttt{CreatedBy}, \texttt{LastModifiedAt} và \texttt{LastModifiedBy}. Giá trị thời gian được lưu theo UTC, giá trị kiểu liệt kê được lưu dưới dạng số nguyên và tên bảng dùng dạng số nhiều.
+
+Đặc tả từ Bảng~\ref{tab:csdl-devices} đến Bảng~\ref{tab:csdl-log-dictionaries-templates} trình bày cách lưu thiết bị, cửa sổ log, khóa API và từ điển mẫu log. Bảng~\ref{tab:csdl-model-versions} và Bảng~\ref{tab:csdl-alert-policies} lần lượt mô tả phiên bản mô hình và chính sách cảnh báo. Theo thứ tự, Bảng~\ref{tab:csdl-inference-runs}, Bảng~\ref{tab:csdl-predictions}, Bảng~\ref{tab:csdl-prediction-causes} và Bảng~\ref{tab:csdl-run-device-qualities} mô tả chu kỳ, dự báo, mẫu log gợi ý và chất lượng dữ liệu. Bảng~\ref{tab:csdl-users-roles} trình bày cách lưu tài khoản và vai trò trong miền Identity.
 
 \begin{figure}[H]
 \centering
@@ -608,7 +612,6 @@ LogTemplates.Content & text & Nội dung mẫu log \\ \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
 Name & varchar, duy nhất & Tên phiên bản \\ \hline
 ArtPath & varchar & Đường dẫn tệp trọng số ART v2 ghi trong bản đăng ký phiên bản \\ \hline
-LgbmPath, CombineWeight & varchar, double, null & Đường dẫn mô hình LightGBM và trọng số kết hợp, dùng cho mục đích dự phòng và bản hiện tại chưa dùng \\ \hline
 DictionaryId & bigint, FK & Từ điển tương ứng \\ \hline
 IsActive & boolean & Trạng thái kích hoạt của bản ghi. Ràng buộc duy nhất có điều kiện cho phép tối đa một dòng có giá trị \texttt{true} \\ \hline
 \end{tabular}
@@ -655,8 +658,7 @@ ModelVersionId & bigint, FK & Mã bản ghi phiên bản đang kích hoạt tạ
 RunId & bigint, FK & Chu kỳ \\ \hline
 DeviceId & bigint, FK & Thiết bị, cặp (RunId, DeviceId) duy nhất \\ \hline
 PArt & double & Xác suất sự cố của ART v2 \\ \hline
-PLgbm & double, null & Xác suất của LightGBM, hiện để trống \\ \hline
-PCombined & double & Xác suất dùng để cảnh báo, hiện bằng PArt \\ \hline
+PCombined & double & Bản sao xác suất ART v2 dùng để áp dụng chính sách cảnh báo \\ \hline
 IsAlert & boolean & Có được cảnh báo theo chính sách hay không \\ \hline
 \end{tabular}
 \end{table}
@@ -699,7 +701,7 @@ DeviceQualities.Status & integer & Ok, MissingLog hoặc HighUnk khi tỉ lệ \
 \begin{table}[H]
 \centering
 \small
-\caption{Bảng Users và Roles (miền Identity)}
+\caption{Bảng Users và Roles của miền Identity}
 \label{tab:csdl-users-roles}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{4.27cm}|>{\raggedright\arraybackslash}p{4.12cm}|>{\raggedright\arraybackslash}p{5.95cm}|}
 \hline
@@ -789,7 +791,7 @@ Màn hình Đăng nhập tại Hình~\ref{fig:thiet-ke-giao-dien-dang-nhap} gồ
 \label{fig:thiet-ke-giao-dien-dang-nhap}
 \end{figure}
 
-Màn hình Trạng thái \& cảnh báo tại Hình~\ref{fig:thiet-ke-giao-dien-dashboard} gồm chọn chu kỳ suy luận ở đầu trang, các thẻ chỉ số gồm số thiết bị có nguy cơ sự cố, chu kỳ hoàn thành mới nhất kèm mô hình đang dùng, chính sách cảnh báo hiện hành và tổng số thiết bị đã dự báo, bảng thiết bị cảnh báo có các cột thiết bị và địa chỉ IP, xác suất dự báo sự cố, trạng thái, thao tác, kèm ô tìm kiếm theo hostname hoặc IP, cùng hai nút ``Làm mới'' và ``Chạy chu kỳ'' (kích hoạt thủ công một chu kỳ).
+Hình~\ref{fig:thiet-ke-giao-dien-dashboard} trình bày màn hình Trạng thái \& cảnh báo. Đầu trang có bộ chọn chu kỳ suy luận và các thẻ hiển thị số thiết bị có nguy cơ sự cố, chu kỳ hoàn thành mới nhất cùng mô hình đã dùng, chính sách cảnh báo hiện hành và tổng số thiết bị đã được dự báo. Bảng cảnh báo hiển thị tên thiết bị và địa chỉ IP, xác suất sự cố, trạng thái và các thao tác. Người dùng có thể tìm theo hostname hoặc địa chỉ IP và tải lại dữ liệu bằng nút ``Làm mới''. Quản trị viên có thể kích hoạt thủ công một đợt suy luận bằng nút ``Chạy chu kỳ''.
 
 \begin{figure}[H]
 \centering
