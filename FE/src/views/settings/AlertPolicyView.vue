@@ -4,7 +4,7 @@
       <div class="header-titles">
         <h2 class="view-title">Cấu hình chính sách cảnh báo</h2>
         <p class="view-desc">
-          Thiết lập ngưỡng xác suất để cảnh báo thiết bị và số nguyên nhân (Top N) hiển thị cho mỗi cảnh báo
+          Thiết lập ngưỡng xác suất và số thiết bị tối đa (Top N) được cảnh báo trong mỗi chu kỳ
         </p>
       </div>
     </div>
@@ -20,8 +20,8 @@
         </div>
 
         <div class="meta-item">
-          <span class="meta-label">Số nguyên nhân mỗi thiết bị</span>
-          <span class="meta-val font-mono font-bold font-lg text-primary">Top {{ configStore.policy.causeTopN ?? 5 }}</span>
+          <span class="meta-label">Số thiết bị cảnh báo tối đa</span>
+          <span class="meta-val font-mono font-bold font-lg text-primary">Top {{ configStore.policy.topN ?? 10 }}</span>
         </div>
 
         <div class="meta-item">
@@ -50,7 +50,7 @@
             step="0.01"
             label="Ngưỡng xác suất cảnh báo (lớn hơn 0, tối đa 1)"
             placeholder="0.65"
-            helper-text="Thiết bị có xác suất sự cố lớn hơn hoặc bằng ngưỡng sẽ được cảnh báo"
+            helper-text="Thiết bị có xác suất sự cố lớn hơn hoặc bằng ngưỡng sẽ thuộc diện cảnh báo"
             required
             :error="thresholdError"
             @update:model-value="thresholdError = ''"
@@ -59,12 +59,12 @@
 
         <div class="param-input-box">
           <BaseInput
-            v-model.number="causeTopN"
+            v-model.number="topN"
             type="number"
             step="1"
-            label="Số nguyên nhân mỗi thiết bị (Top N, từ 1 đến 20)"
-            placeholder="5"
-            helper-text="Số mẫu log có xác suất gây sự cố cao nhất được giữ lại cho mỗi thiết bị bị cảnh báo"
+            label="Số thiết bị cảnh báo tối đa (Top N)"
+            placeholder="10"
+            helper-text="Trong các thiết bị đạt ngưỡng, chỉ cảnh báo N thiết bị có xác suất cao nhất"
             required
             :error="topNError"
             @update:model-value="topNError = ''"
@@ -99,7 +99,7 @@ import BaseAlert from '@/components/base/BaseAlert.vue'
 const configStore = useConfigStore()
 
 const thresholdValue = ref(0.65)
-const causeTopN = ref(5)
+const topN = ref(10)
 
 const errorMsg = ref('')
 const thresholdError = ref('')
@@ -110,7 +110,7 @@ watch(thresholdValue, () => {
   errorMsg.value = ''
 })
 
-watch(causeTopN, () => {
+watch(topN, () => {
   topNError.value = ''
   errorMsg.value = ''
 })
@@ -127,9 +127,9 @@ const handleSave = async () => {
     return
   }
 
-  const topN = Number(causeTopN.value)
-  if (!Number.isInteger(topN) || topN < 1 || topN > 20) {
-    topNError.value = 'Top N phải là số nguyên từ 1 đến 20.'
+  const topNToSend = Number(topN.value)
+  if (!Number.isInteger(topNToSend) || topNToSend < 1) {
+    topNError.value = 'Top N phải là số nguyên từ 1 trở lên.'
     return
   }
 
@@ -137,7 +137,7 @@ const handleSave = async () => {
     await configStore.savePolicy({
       mode: 'Threshold',
       value,
-      causeTopN: topN
+      topN: topNToSend
     })
     toast.success('Cập nhật chính sách cảnh báo thành công! Chính sách mới sẽ áp dụng từ chu kỳ tiếp theo.')
   } catch (err) {
@@ -157,7 +157,7 @@ onMounted(async () => {
   try {
     await configStore.fetchPolicy()
     thresholdValue.value = configStore.policy.value
-    causeTopN.value = configStore.policy.causeTopN ?? 5
+    topN.value = configStore.policy.topN ?? 10
   } catch (e) {
     // lỗi đã lưu trong store
   }

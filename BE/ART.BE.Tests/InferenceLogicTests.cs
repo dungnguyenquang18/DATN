@@ -65,21 +65,20 @@ public class InferenceLogicTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    [InlineData(21)]
-    public async Task UpdateAsync_InvalidCauseTopN_ThrowsBadRequest(int topN)
+    public async Task UpdateAsync_InvalidTopN_ThrowsBadRequest(int topN)
     {
         await Assert.ThrowsAsync<BadRequestException>(() =>
-            NewPolicyService().UpdateAsync(new AlertPolicyUpdateRequest { Mode = AlertMode.Threshold, Value = 0.5, CauseTopN = topN }));
+            NewPolicyService().UpdateAsync(new AlertPolicyUpdateRequest { Mode = AlertMode.Threshold, Value = 0.5, TopN = topN }));
     }
 
     [Theory]
     [InlineData("8", 8)]
-    [InlineData(null, 5)]
-    [InlineData("abc", 5)]
-    [InlineData("0", 5)]
-    [InlineData("21", 5)]
-    public void ParseCauseTopN_FallsBackWhenInvalid(string? value, int expected)
-        => Assert.Equal(expected, AlertPolicyService.ParseCauseTopN(value, 5));
+    [InlineData("500", 500)]
+    [InlineData(null, AlertPolicyService.DefaultTopN)]
+    [InlineData("abc", AlertPolicyService.DefaultTopN)]
+    [InlineData("0", AlertPolicyService.DefaultTopN)]
+    public void ParseTopN_FallsBackWhenInvalid(string? value, int expected)
+        => Assert.Equal(expected, AlertPolicyService.ParseTopN(value));
 
     [Fact]
     public void EffectiveThreshold_IgnoresLegacyTopNValue()

@@ -103,7 +103,7 @@
         title="Chính sách cảnh báo"
         :value="policyDisplayValue"
         unit=""
-        description="Ngưỡng xác suất cố định"
+        :description="policyDisplayDesc"
         status="normal"
       >
         <template #icon>
@@ -265,6 +265,8 @@ const policyDisplayValue = computed(() => {
   if (!alertsStore.policy) return '65%'
   return `${(alertsStore.policy.value * 100).toFixed(0)}%`
 })
+
+const policyDisplayDesc = computed(() => `Ngưỡng xác suất, tối đa ${alertsStore.policy?.topN ?? 10} thiết bị`)
 
 let searchDebounce = null
 const onSearchChange = () => {

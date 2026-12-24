@@ -35,7 +35,7 @@ namespace ART.BE.IL.Inference
         public string PsiReferencePath { get; init; } = string.Empty;
 
         /// <summary>
-        /// Số mẫu log nguyên nhân tối đa cho mỗi thiết bị cảnh báo khi chưa lưu Top N trên trang Chính sách cảnh báo.
+        /// Số mẫu log nguyên nhân tối đa cho mỗi thiết bị cảnh báo, xếp theo P(sự cố | mẫu log).
         /// 0 = tắt. Cần đặt AI_UNK_CONCEPT_ID.
         /// </summary>
         public int CauseTopK { get; init; } = 5;

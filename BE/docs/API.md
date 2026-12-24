@@ -45,7 +45,7 @@ Báo cáo ghi `POST /api/auth/login`; đường dẫn thật trong code là `/ap
 | GET | `/api/models` | Danh sách phiên bản mô hình |
 | POST | `/api/models` | Đăng ký phiên bản (chưa kích hoạt); `dictionaryVersion` phải có trong `LogDictionaries` |
 | POST | `/api/models/{id}/activate` | Kích hoạt phiên bản, các bản khác bị tắt |
-| GET / PUT | `/api/alert-policy` | Chính sách cảnh báo: `{ "mode": "Threshold", "value": 0.5, "causeTopN": 5 }`. `value` là ngưỡng cảnh báo thiết bị, `causeTopN` (1 đến 20) là số mẫu log nguyên nhân mỗi thiết bị |
+| GET / PUT | `/api/alert-policy` | Chính sách cảnh báo: `{ "mode": "Threshold", "value": 0.5, "topN": 10 }`. `value` là ngưỡng cảnh báo thiết bị, `topN` (số nguyên từ 1) là số thiết bị tối đa được cảnh báo mỗi chu kỳ, lấy từ xác suất cao xuống trong các thiết bị đạt ngưỡng |
 | POST | `/api/inference/run?windowEnd=` | Chạy tay một chu kỳ (để thử); bỏ trống = cửa sổ log mới nhất |
 
 ## Nhận log từ thiết bị
@@ -85,7 +85,7 @@ Worker `InferenceWorker` (JobRunner) gọi `IInferenceService.RunCycleAsync`. T�
 Mỗi chu kỳ: lấy phiên bản mô hình đang kích hoạt, chọn τ (tham số `windowEnd` hoặc mốc 5 phút gần nhất), với mỗi thiết bị đang giám sát lấy cửa sổ trong (τ − 15 phút, τ] từ MongoDB (hoặc từ bảng `LogWindows` khi `INFERENCE_SOURCE=postgres`), gọi AI server, ghi `Predictions`, áp chính sách cảnh báo, ghi `DeviceQualities` và `RunQualities`. Cửa sổ lấy từ Mongo được sao vào `LogWindows` (bỏ qua nếu đã có). Chạy lại cùng τ: chu kỳ đã `Done` thì bỏ qua, `Failed`/`Running` thì làm lại.
 
 ## Cấu hình (biến môi trường, xem `.env.example`)
-`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `AI_VERIFY_MODEL` (mặc định true: chu kỳ Failed nếu trọng số/từ điển AI server không khớp bản ghi phiên bản đang kích hoạt), `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, 0 = tắt; giá trị lưu trên trang Chính sách được ưu tiên), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
+`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `AI_VERIFY_MODEL` (mặc định true: chu kỳ Failed nếu trọng số/từ điển AI server không khớp bản ghi phiên bản đang kích hoạt), `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, số mẫu log nguyên nhân mỗi thiết bị, 0 = tắt), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
 
 ## Hợp đồng với AI server
 | Endpoint | Vào | Ra |
@@ -96,7 +96,7 @@ Mỗi chu kỳ: lấy phiên bản mô hình đang kích hoạt, chọn τ (tham
 Header `x-api-key`. Server không nhận mặt nạ đệm nên các chuỗi trong một lần gọi phải cùng độ dài.
 
 ## Giới hạn hiện tại
-- **Nguyên nhân** (`PredictionCause`): AI server `/forward` chỉ trả `logits`, không có điểm Ct do mô hình xuất ra. BE tự **ước lượng xấp xỉ**: với mỗi thiết bị cảnh báo (tối đa 10 thiết bị, 90 giây mỗi chu kỳ), lấy `INFERENCE_CAUSE_TOPK` mã xuất hiện nhiều nhất, thay mọi lần xuất hiện bằng `[UNK]` rồi gọi lại `/forward`; `ct = xác suất gốc − xác suất sau khi che`, chỉ giữ mã có `ct > 0`. Cần đặt `AI_UNK_CONCEPT_ID`; tốn thêm lệnh gọi AI. Đây không phải Ct chính thức của mô hình: nếu AI server cung cấp thì thay thế bằng giá trị đó. Chỉ xét các mã xuất hiện nhiều nhất nên có thể bỏ sót mã hiếm nhưng quan trọng.
+- **Nguyên nhân** (`PredictionCause`): với mọi thiết bị được cảnh báo (tối đa 90 giây mỗi chu kỳ), BE xếp hạng các mẫu log trong cửa sổ theo P(sự cố | mẫu log) từ `concept_stats.json` và lưu tối đa `INFERENCE_CAUSE_TOPK` mẫu đứng đầu; giá trị `ct` chính là xác suất này. Mẫu không có trong thống kê thì bỏ qua. Cần đặt `AI_UNK_CONCEPT_ID`.
 - **LightGBM / xác suất kết hợp**: chưa có SNMP, `PLgbm` null, `PCombined = PArt`.
 - **PSI**: tính khi có file phân phối tham chiếu (`PSI_REFERENCE_PATH`, JSON `{"mã khái niệm": số lần}`); chưa có file thì `null`. **Tỉ lệ UNK**: chỉ tính khi đặt `AI_UNK_CONCEPT_ID`, ngược lại là 0.
 - **Chưa có API**: vị trí thiết bị (chưa có trường vị trí trong `Devices`).

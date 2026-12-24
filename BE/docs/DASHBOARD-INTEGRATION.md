@@ -156,12 +156,12 @@ Vẽ biểu đồ đường theo `windowEndUtc`, đánh dấu các điểm `isAl
 | GET | `/api/models` | Danh sách phiên bản mô hình (có phân trang) |
 | POST | `/api/models` | Đăng ký phiên bản (chưa kích hoạt) |
 | POST | `/api/models/{id}/activate` | Kích hoạt, các bản khác bị tắt |
-| GET / PUT | `/api/alert-policy` | `{ "mode": "Threshold", "value": 0.5, "causeTopN": 5 }` |
+| GET / PUT | `/api/alert-policy` | `{ "mode": "Threshold", "value": 0.5, "topN": 10 }` |
 | POST | `/api/inference/run?windowEnd=` | Chạy tay một chu kỳ, chỉ để thử |
 
 Thiết bị trả về: `{ id, externalId, ip, hostname, isMonitored, lastModifiedAt }`. Chính sách cảnh báo trả về thêm `lastModifiedAt`, `lastModifiedBy` (hiển thị người và thời điểm cập nhật gần nhất).
 
-Kiểm tra ở giao diện trước khi gửi (báo cáo UC08): `value` là ngưỡng xác suất thuộc (0, 1]; `mode` luôn là `Threshold`; `causeTopN` là số nguyên từ 1 đến 20 (số mẫu log nguyên nhân mỗi thiết bị), bỏ trống thì giữ nguyên.
+Kiểm tra ở giao diện trước khi gửi (báo cáo UC08): `value` là ngưỡng xác suất thuộc (0, 1]; `mode` luôn là `Threshold`; `topN` là số nguyên từ 1 (số thiết bị tối đa được cảnh báo mỗi chu kỳ), bỏ trống thì giữ nguyên.
 
 Khóa API của thiết bị (cho thiết bị gửi log) nằm ở `api/devices/{deviceId}/keys`; xem phần dành cho thiết bị gửi log ở mục 5 nếu dashboard có màn hình này.
 

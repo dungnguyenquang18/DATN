@@ -63,7 +63,7 @@ Không có thiết bị thật nên **Simulator** đóng vai thiết bị: phát
 ### 4.1 Chuẩn bị một lần
 1. **Hạ tầng sẵn sàng**: Postgres, Redis, RabbitMQ, MongoDB, MinIO, AI server (`GET /health` của App trả 200). Triển khai theo `DEPLOY.md`.
 2. **Mô hình**: có đúng một phiên bản mô hình đang kích hoạt (`Models`), gắn với từ điển mẫu log (`LogDictionaries`). Nếu không, chu kỳ suy luận báo lỗi "Chưa có phiên bản mô hình nào được kích hoạt".
-3. **Chính sách cảnh báo** (`/api/alert-policy`): ví dụ ngưỡng thiết bị 0.5, Top N nguyên nhân 5.
+3. **Chính sách cảnh báo** (`/api/alert-policy`): ví dụ ngưỡng 0.5, Top N 10 thiết bị.
 4. **Job suy luận**: trang admin **Tác vụ**, tạo job worker `InferenceWorker`, cron `1-59/5 * * * *`. Chỉ giữ **một** job suy luận; tắt `DemoReplayWorker` và job thử (`test2`) để không va chạm.
 5. **Runner đã đăng ký**: trang **Host tác vụ** thấy host runner đang hoạt động.
 
@@ -85,7 +85,7 @@ Không có thiết bị thật nên **Simulator** đóng vai thiết bị: phát
 
 ## 5. Dữ liệu trong demo hiển thị thế nào
 
-- **Danh sách cảnh báo**: mặc định chỉ các thiết bị bị cảnh báo (đạt hoặc vượt ngưỡng) của chu kỳ mới nhất, xếp theo xác suất giảm dần. Gửi `onlyAlerts=false` để xem mọi thiết bị; chọn chu kỳ cũ bằng `GET /api/runs`.
+- **Danh sách cảnh báo**: mặc định chỉ các thiết bị bị cảnh báo (đạt ngưỡng và nằm trong Top N) của chu kỳ mới nhất, xếp theo xác suất giảm dần. Gửi `onlyAlerts=false` để xem mọi thiết bị; chọn chu kỳ cũ bằng `GET /api/runs`.
 - **Chất lượng dữ liệu**: số log, tỉ lệ `[UNK]` theo chu kỳ; thiết bị không có log trong cửa sổ được đánh dấu mất log.
 - **Lịch sử thiết bị**: đường xác suất theo thời gian, điểm cảnh báo được đánh dấu.
 
