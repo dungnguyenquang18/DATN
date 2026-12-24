@@ -4,14 +4,14 @@
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
 \fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
 
-% Header PTIT + Tiêu đề + Phần 3 + Số trang 12
+% Header PTIT + tiêu đề + nhãn phần + số trang
 \facultyheadercompact
 \puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
 \puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
 \puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Biểu diễn log: Một template = Một concept token};
-\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
-\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}12}
+\slidesectionlabel
+\slidenumber
 
 % Thẻ trên (y=124..197bp): Log thô vs. Log template
 \fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=124bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
@@ -27,17 +27,18 @@
   \color{ptitText}\monofont\fontsize{6.0bp}{8.0bp}\selectfont 13 TIME DEVICE ppman PID \%USER-5 ... Lacp pdu change, Send to RE iflIdx NUM%
 };
 
-% Thẻ giữa (y=64..118bp): Thuộc tính biểu diễn cốt lõi
+% Thẻ giữa (y=64..118bp): Từ điển và thống kê chuỗi
 \fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=64bp]current page.south west) rectangle ([xshift=433bp,yshift=118bp]current page.south west);
 \draw[ptitBorder,line width=0.5bp,rounded corners=3.5bp] ([xshift=20bp,yshift=64bp]current page.south west) rectangle ([xshift=433bp,yshift=118bp]current page.south west);
 \fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=104bp]current page.south west) rectangle ([xshift=433bp,yshift=118bp]current page.south west);
 \fill[ptitNavy] ([xshift=20bp,yshift=104bp]current page.south west) rectangle ([xshift=433bp,yshift=109bp]current page.south west);
-\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=111bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.8bp}{9bp}\selectfont Thuộc tính biểu diễn cốt lõi};
+\node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=111bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.8bp}{9bp}\selectfont Từ điển và thống kê chuỗi log};
 
 \node[anchor=north west,inner sep=0,align=left,text width=395bp] at ([xshift=28bp,yshift=99bp]current page.south west) {%
   \color{ptitText}\carlito\fontsize{6.6bp}{8.8bp}\selectfont
-  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Từ điển concept đóng băng:}} \textbf{8.120 concept token} được khai phá chặt trên tập train để tránh rò rỉ dữ liệu theo thời gian; mẫu lạ ánh xạ về \texttt{[UNK]}.\\[2.2pt]
-  \textcolor{ptitRed}{\textbf{•}} \textcolor{ptitNavy}{\textbf{Trạng thái hệ thống nguyên tử:}} mỗi concept token biểu diễn trọn vẹn một mẫu log / sự kiện hệ thống rời rạc.%
+  \textcolor{ptitRed}{\textbf{•}} Drain3 trích xuất \textbf{8.120 concept token} từ tập huấn luyện. Từ điển được giữ cố định; mẫu lạ gán \texttt{[UNK]}.\\[2.2pt]
+  \textcolor{ptitRed}{\textbf{•}} \textbf{95,44\%} cửa sổ có dưới 1.000 token, nhưng có chuỗi dài hơn 30.000 token.\\[2.2pt]
+  \textcolor{ptitRed}{\textbf{•}} Ở dải 3.000–4.999 token, tỉ lệ cửa sổ mang nhãn sự cố là \textbf{74,44–94,53\%} tùy nhóm độ dài.%
 };
 
 % Hộp dưới (y=29..57bp): Tác động nén chuỗi

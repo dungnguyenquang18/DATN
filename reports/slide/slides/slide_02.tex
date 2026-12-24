@@ -1,4 +1,4 @@
-% Slide 02 — Mục lục (6 phần, lưới 3x2)
+% Slide 02 — Mục lục (5 phần)
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
@@ -12,18 +12,17 @@
 \puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.025bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.2bp}{14bp}\selectfont Nội dung trình bày};
 \puttext{399.226}{232.081}{33.764}{10.392}{FF0000}{\carlito{}\bfseries Mục lục}
-\puttext{416.073}{9.656}{2.866}{5.665}{FFFFFF}{\carlito{}2}
+\slidenumber
 
-% Lưới 3x2 (6 phần): x = 20..433bp (3 cột rộng 131bp, gap 10bp); y = 58..190bp (2 hàng cao 60bp, gap 12bp)
+% Ba thẻ ở hàng trên; hai thẻ ở hàng dưới được căn giữa.
 \foreach \col/\row/\num/\title in {
   0/0/1/{Giới thiệu bài toán},
-  1/0/2/{Phân tích \& thiết kế hệ thống},
-  2/0/3/{Kiến trúc ART},
-  0/1/4/{Thực nghiệm \& đánh giá},
-  1/1/5/{Cài đặt \& kiểm thử},
-  2/1/6/{Kết luận \& hướng phát triển}
+  1/0/2/{Kiến trúc ART},
+  2/0/3/{Phân tích \& thiết kế hệ thống},
+  0/1/4/{Cài đặt \& kiểm thử},
+  1/1/5/{Kết luận \& hướng phát triển}
 }{
-  \pgfmathsetmacro{\xL}{20 + \col*141}
+  \pgfmathsetmacro{\xL}{20 + \col*141 + \row*70.5}
   \pgfmathsetmacro{\yT}{190 - \row*72}
   \pgfmathsetmacro{\yB}{\yT - 60}
   \fill[ptitCard,rounded corners=4bp] ([xshift=\xL bp,yshift=\yB bp]current page.south west) rectangle ([xshift=\xL bp + 131bp,yshift=\yT bp]current page.south west);

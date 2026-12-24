@@ -4,14 +4,14 @@
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
 \fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
 
-% Header PTIT + Tiêu đề + Phần 3 + Số trang 10
+% Header PTIT + tiêu đề + nhãn phần + số trang
 \facultyheadercompact
 \puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
 \puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
 \puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Baseline: LightGBM trên pipeline đặc trưng thủ công};
-\node[anchor=base east,inner sep=0] at ([xshift=433bp,yshift=232.081bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
-\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}10}
+\slidesectionlabel
+\slidenumber
 
 % Thẻ trên (y=124..196bp): Pipeline trích xuất đặc trưng
 \fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=124bp]current page.south west) rectangle ([xshift=433bp,yshift=196bp]current page.south west);
@@ -36,7 +36,7 @@
 \node[anchor=west,inner sep=0] at ([xshift=28bp,yshift=110bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.6bp}{9bp}\selectfont Điểm mạnh};
 \node[anchor=north west,inner sep=0,align=left,text width=186bp] at ([xshift=28bp,yshift=97bp]current page.south west) {%
   \color{ptitText}\carlito\fontsize{6.8bp}{9.4bp}\selectfont
-  \textcolor{ptitNavy}{\textbf{Hiệu năng dự báo cao:}} đạt \textcolor{ptitNavy}{\textbf{AUC-ROC 0,963}} và \textcolor{ptitNavy}{\textbf{F1-score 0,77}} trên tập kiểm thử.%
+  \textcolor{ptitNavy}{\textbf{Hiệu năng dự báo cao:}} đạt \textcolor{ptitNavy}{\textbf{AUC-ROC 0,963}} và \textcolor{ptitNavy}{\textbf{F1 0,77}} trên tập kiểm thử.%
 };
 
 % Cột phải: Nút thắt cốt lõi (x=231..433bp)

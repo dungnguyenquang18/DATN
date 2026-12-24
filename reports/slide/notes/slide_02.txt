@@ -1,1 +1,1 @@
-Bài trình bày gồm sáu phần theo cấu trúc đồ án: giới thiệu bài toán, phân tích thiết kế hệ thống, kiến trúc ART và cải tiến ART v2, thực nghiệm và đánh giá, cài đặt và kiểm thử, cuối cùng là kết luận và hướng phát triển. (~20 giây)
+Bài trình bày gồm năm phần: giới thiệu bài toán; kiến trúc ART, bao gồm cải tiến ART v2 và kết quả thực nghiệm; phân tích và thiết kế hệ thống; cài đặt và kiểm thử; cuối cùng là kết luận và hướng phát triển. (~20 giây)
