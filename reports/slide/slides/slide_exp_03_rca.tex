@@ -1,16 +1,38 @@
-% Slide 17 — RCA: từ trọng số tổng hợp đến xếp hạng nguyên nhân (1-1 Conf Slide 15 + ART v2)
+% RCA: điểm ATE và tương quan hạng theo Chương 3 của đồ án
+% Tọa độ hạng và đường hồi quy lấy từ hai biểu đồ RCA trong Chương 3.
+\newcommand{\slidercarankplot}[4]{%
+  \begin{scope}[shift={([xshift=#1bp,yshift=60bp]current page.south west)},x=3.55bp,y=2.95bp,
+    font=\carlito\fontsize{6.2bp}{7.2bp}\selectfont]
+    \foreach \rank in {0,5,10,15,20}{
+      \draw[ptitBorder!65,line width=0.3bp] (\rank,-1) -- (\rank,22) (-1,\rank) -- (21.5,\rank);
+      \draw[ptitGray,line width=0.45bp] (\rank,-1) -- (\rank,-0.55) (-1,\rank) -- (-0.55,\rank);
+      \node[anchor=north,inner sep=1.2bp] at (\rank,-1) {\rank};
+      \node[anchor=east,inner sep=1.2bp] at (-1,\rank) {\rank};
+    }
+    \draw[ptitGray,line width=0.45bp] (-1,-1) rectangle (21.5,22);
+    \foreach \rankx/\ranky in {#2}{
+      \fill[ptitBlue!75] (\rankx,\ranky) circle[radius=1.15bp];
+    }
+    \draw[ptitRed,line width=0.8bp] #3 -- #4;
+    \node[anchor=north west,draw=ptitBorder,fill=white,inner sep=1.3bp] at (-0.4,21.5)
+      {\textcolor{ptitRed}{\rule[0.4ex]{7bp}{0.8bp}}\enspace Linear fit};
+    \node at (10.25,-3.8) {Hạng $\widehat{P}(Y=1\mid t)$};
+    \node[rotate=90] at (-4.2,10.5) {Hạng $\widehat{\mathrm{ATE}}(t)$};
+  \end{scope}%
+}
+
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
 \fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
 
-% Header PTIT + Tiêu đề + Phần 3 + Số trang 13
+% Header PTIT + tiêu đề + nhãn phần + số trang
 \facultyheadercompact
 \puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
 \puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
-\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.0bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont RCA: từ trọng số tổng hợp đến xếp hạng nguyên nhân};
-\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=238.2bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 3};
-\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}14}
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.0bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont RCA: xếp hạng mẫu log theo điểm ATE};
+\slidesectionlabel
+\slidenumber
 
 % Thẻ công thức trên cùng (x=20..433bp, y=154..197bp)
 \fill[ptitCard,rounded corners=3.5bp] ([xshift=20bp,yshift=154bp]current page.south west) rectangle ([xshift=433bp,yshift=197bp]current page.south west);
@@ -18,12 +40,13 @@
 
 \node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=181bp]current page.south west) {%
   \color{ptitText}\carlito\fontsize{7.2bp}{9bp}\selectfont
-  \textcolor{ptitNavy}{\textbf{ART v1:}}\; $\hat{w}(s,t)=\sum_{i\in I_{s,t}} w_i$
-  \quad\textcolor{ptitRed}{\textbf{ART v2:}}\; $\hat{w}(s,t)=\sum_{i\in I_{s,t}} \alpha_{s,i}$
+  \textcolor{ptitNavy}{\textbf{ART v1:}}\; $\widehat{\mathrm{ATE}}_{\mathrm{ART}}(s,t)=\sum_{i\in\mathcal{I}^{\mathrm{ART}}_{s,t}} w_i$
+  \quad\textcolor{ptitRed}{\textbf{ART v2:}}\; $\widehat{\mathrm{ATE}}_{\mathrm{v2}}(s,t)=\sum_{i\in\mathcal{I}^{\mathrm{v2}}_{s,t}} \alpha_{s,i}$
   \quad$\longrightarrow$\quad
-  \textbf{Tổng hợp:}\; $\hat{w}(t)=\frac{1}{N_t}\sum_{s=1}^{N_t}\hat{w}(s,t)$%
+  $\widehat{\mathrm{ATE}}(t)=\dfrac{1}{N_t}\sum_{s\in\mathcal{S}_t}\widehat{\mathrm{ATE}}(s,t)$%
 };
-\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=161bp]current page.south west) {\color{ptitGray}\carlito\fontsize{6.0bp}{7bp}\selectfont $I_{s,t}$: các vị trí của token $t$ trong chuỗi $s$ \quad$\cdot$\quad $N_t$: số chuỗi chứa token $t$};
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=166bp]current page.south west) {\color{ptitGray}\carlito\fontsize{6.3bp}{7.5bp}\selectfont $\mathcal{I}^{\mathrm{ART}}_{s,t}$: vị trí sau upsampling; $\mathcal{I}^{\mathrm{v2}}_{s,t}$: vị trí hợp lệ trong chuỗi gốc.};
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=157.5bp]current page.south west) {\color{ptitGray}\carlito\fontsize{6.3bp}{7.5bp}\selectfont $\mathcal{S}_t$: tập cửa sổ chứa $t$; $N_t=|\mathcal{S}_t|$.};
 
 % Hàng dưới: 2 biểu đồ + 1 thẻ tóm tắt (y=44..148bp)
 % Biểu đồ trái: ART ban đầu (x=20..158bp)
@@ -32,7 +55,9 @@
 \fill[ptitNavy,rounded corners=3.5bp] ([xshift=20bp,yshift=134bp]current page.south west) rectangle ([xshift=158bp,yshift=148bp]current page.south west);
 \fill[ptitNavy] ([xshift=20bp,yshift=134bp]current page.south west) rectangle ([xshift=158bp,yshift=139bp]current page.south west);
 \node[anchor=center,inner sep=0] at ([xshift=89bp,yshift=141bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v1};
-\node[anchor=center,inner sep=0] at ([xshift=89bp,yshift=89bp]current page.south west) {\includegraphics[height=84bp,trim=0 4 0 0,clip]{figures/exp_rca_v1.pdf}};
+\slidercarankplot{52}{1/1,2/3,3/11,4/16,5/7,6/10,7/4,8/2,9/8,10/17,
+  11/14,12/6,13/20,14/9,15/12,16/15,17/13,18/5,19.5/18,19.5/19}
+  {(1,5.57487)}{(19.5,15.16591)}
 
 % Biểu đồ giữa: ART v2 đề xuất (x=166..304bp)
 \fill[white,rounded corners=3.5bp] ([xshift=166bp,yshift=44bp]current page.south west) rectangle ([xshift=304bp,yshift=148bp]current page.south west);
@@ -40,7 +65,9 @@
 \fill[ptitRed,rounded corners=3.5bp] ([xshift=166bp,yshift=134bp]current page.south west) rectangle ([xshift=304bp,yshift=148bp]current page.south west);
 \fill[ptitRed] ([xshift=166bp,yshift=134bp]current page.south west) rectangle ([xshift=304bp,yshift=139bp]current page.south west);
 \node[anchor=center,inner sep=0] at ([xshift=235bp,yshift=141bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v2};
-\node[anchor=center,inner sep=0] at ([xshift=235bp,yshift=89bp]current page.south west) {\includegraphics[height=84bp]{figures/exp_rca_v2.png}};
+\slidercarankplot{198}{1/1,2/4,3/3,4/7,5/12,6/2,7/6,8/5,9/8,10/13,
+  11/10,12/9,13/17,14/19,15/14,16/11,17/16,18/15,19/18,20/20}
+  {(1,2.32857)}{(20,18.67143)}
 
 % Thẻ phải: Tóm tắt Spearman rho (x=312..433bp)
 \fill[ptitCard,rounded corners=3.5bp] ([xshift=312bp,yshift=44bp]current page.south west) rectangle ([xshift=433bp,yshift=148bp]current page.south west);
@@ -54,10 +81,10 @@
 \node[anchor=center,inner sep=0] at ([xshift=372.5bp,yshift=102bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{7.2bp}{8bp}\selectfont ART v2};
 \node[anchor=center,inner sep=0] at ([xshift=372.5bp,yshift=85bp]current page.south west) {\color{ptitRed}\carlito\bfseries\fontsize{17.5bp}{18bp}\selectfont $\rho = 0{,}86$};
 
-\node[anchor=north,inner sep=0,align=center,text width=108bp] at ([xshift=372.5bp,yshift=71bp]current page.south west) {\color{ptitGray}\carlito\fontsize{5.8bp}{7.3bp}\selectfont Thứ hạng liên kết so với tỉ lệ sự cố thực nghiệm trên 400 token, chia 20 bin.\par};
+\node[anchor=north,inner sep=0,align=center,text width=108bp] at ([xshift=372.5bp,yshift=71bp]current page.south west) {\color{ptitGray}\carlito\fontsize{5.8bp}{7.3bp}\selectfont Spearman giữa hạng ATE và hạng tỉ lệ sự cố quan sát được; 400 token chia thành 20 nhóm.\par};
 
 % Takeaway (y=30bp)
 \fill[ptitBlue] ([xshift=20bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=28.5bp]current page.south west) -- ([xshift=30bp,yshift=26.3bp]current page.south west) -- ([xshift=35bp,yshift=30bp]current page.south west) -- ([xshift=30bp,yshift=33.7bp]current page.south west) -- ([xshift=30bp,yshift=31.5bp]current page.south west) -- ([xshift=20bp,yshift=31.5bp]current page.south west) -- cycle;
-\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.9bp}{9bp}\selectfont Cùng quy trình tổng hợp 20 bin — trọng số nội dung $\alpha_{s,i}$ nâng Spearman \textcolor{ptitRed}{\textbf{$\rho$: 0,52 $\rightarrow$ 0,86}}};
+\node[anchor=west,inner sep=0] at ([xshift=40.8bp,yshift=30bp]current page.south west) {\color{ptitText}\carlito\fontsize{7.9bp}{9bp}\selectfont ATE là điểm liên đới từ trọng số mô hình, \textcolor{ptitRed}{\textbf{không chứng minh quan hệ nhân quả}}.};
 \end{tikzpicture}
 \end{frame}

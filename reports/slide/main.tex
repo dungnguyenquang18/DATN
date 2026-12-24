@@ -29,6 +29,12 @@
 \definecolor{ptitGreen}{HTML}{2E8B57}
 
 \newcommand{\puttext}[6]{\definecolor{spanColor}{HTML}{#5}\node[anchor=base west,inner sep=0,outer sep=0] at ([xshift=#1bp,yshift=#2bp]current page.south west) {\color{spanColor}\resizebox{#3bp}{!}{\fontsize{#4bp}{#4bp}\selectfont #6}};}
+\newcommand{\slidesectionlabel}[1][Phần \insertsectionnumber]{%
+  \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=238.2bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont #1};%
+}
+\newcommand{\slidenumber}{%
+  \node[anchor=base east,inner sep=0] at ([xshift=418.94bp,yshift=9.656bp]current page.south west) {\color{white}\carlito\fontsize{5.665bp}{5.665bp}\selectfont \insertframenumber};%
+}
 \newcommand{\facultyheaderspread}{%
   \node[anchor=center,inner sep=0] at ([xshift=328.348bp,yshift=240.500bp]current page.south west) {\includegraphics[height=23.0bp]{figures/logo-it-faculty.png}};%
   \puttext{343.538}{241.630}{89.462}{6.616}{FF0000}{\carlito{}\bfseries KHOA CÔNG NGHỆ THÔNG TIN 1}%
@@ -43,9 +49,12 @@
 \input{slides/slide_01.tex}
 \input{slides/slide_vai_tro.tex}
 \input{slides/slide_02.tex}
+
+\section{Giới thiệu bài toán}
 \input{slides/slide_03.tex}
 \input{slides/slide_04.tex}
-\input{slides/slide_05.tex}
+
+\section{Kiến trúc ART}
 \input{slides/slide_art_01_baseline.tex}
 \input{slides/slide_art_02_foundations.tex}
 \input{slides/slide_art_03_representation.tex}
@@ -54,13 +63,22 @@
 \input{slides/slide_exp_01_setup.tex}
 \input{slides/slide_exp_02_accuracy.tex}
 \input{slides/slide_exp_03_rca.tex}
-\input{slides/slide_exp_04_efficiency.tex}
+
+\section{Phân tích \& thiết kế hệ thống}
 \input{slides/slide_08.tex}
 \input{slides/slide_09.tex}
 \input{slides/slide_10.tex}
+
+\section{Cài đặt \& kiểm thử}
 \input{slides/slide_20.tex}
 \input{slides/slide_21.tex}
 \input{slides/slide_22.tex}
+
+\section{Kết luận \& hướng phát triển}
 \input{slides/slide_23.tex}
 \input{slides/slide_24.tex}
+
+\appendix
+\section{Phụ lục}
+\input{slides/slide_exp_04_efficiency.tex}
 \end{document}

@@ -1,19 +1,24 @@
-% Slide 13 — Các cơ chế kiến trúc lõi của ART (1-1 Conf Slide 11)
+% Các cơ chế kiến trúc lõi của ART và minh họa upsampling từ phụ lục hội nghị
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_02.pdf}};
 \fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
 
-% Header PTIT + Tiêu đề + Phần 2 + Số trang 9
+% Header PTIT + tiêu đề + nhãn phần + số trang
 \facultyheadercompact
 \puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
 \puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=209.5bp]current page.south west) {\color{ptitText}\carlito\bfseries\fontsize{13.0bp}{14bp}\selectfont Các cơ chế kiến trúc lõi của ART};
-\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=238.2bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 2};
-\puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}10}
+\slidesectionlabel
+\slidenumber
 
-% Hình kiến trúc ART gốc từ hội nghị (y=86..199bp)
-\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=142.5bp]current page.south west) {\includegraphics[height=113bp]{figures/art_v1_architecture.pdf}};
+% Sơ đồ ART gốc và chú thích upsampling trong phụ lục hội nghị
+\node[anchor=center,inner sep=0] at ([xshift=97bp,yshift=142.5bp]current page.south west) {\includegraphics[height=117bp]{figures/art_v1_architecture.pdf}};
+\node[anchor=center,inner sep=0] at ([xshift=306bp,yshift=192bp]current page.south west) {\color{ptitNavy}\carlito\bfseries\fontsize{8.0bp}{9.5bp}\selectfont Upsampling sau bộ mã hóa};
+\node[anchor=center,inner sep=0] at ([xshift=306bp,yshift=144bp]current page.south west) {\includegraphics[width=246bp]{figures/art_v1_upsampling.pdf}};
+\node[anchor=north,inner sep=0,align=center,text width=244bp] at ([xshift=306bp,yshift=100bp]current page.south west) {%
+  \color{ptitText}\carlito\fontsize{7.0bp}{8.3bp}\selectfont Mỗi token được lặp vào một dải chỉ số liên tiếp $I_{s,t}$, không chồng lấn với dải của các token khác.\par%
+};
 
 % 3 cột giải thích cơ chế bên dưới (y=42..81bp)
 \foreach \col/\title/\desc in {
