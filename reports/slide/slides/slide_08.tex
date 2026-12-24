@@ -2,30 +2,72 @@
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_08.pdf}};
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10bp,yshift=24bp]current page.south west) rectangle ([xshift=445bp,yshift=222bp]current page.south west);
 \facultyheadercompact
 \puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
 \puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
-\puttext{3.334}{5.464}{42.826}{6.616}{DA2128}{\monofont{}\bfseries \#MakeInPTI}
-\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.025bp]current page.south west) {\color[HTML]{1E1C0D}\carlito\bfseries\fontsize{13.2bp}{14bp}\selectfont Chức năng của hệ thống (use case)};
+\node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.025bp]current page.south west) {\color[HTML]{1E1C0D}\carlito\bfseries\fontsize{13.2bp}{14bp}\selectfont Chức năng của hệ thống};
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=238.2bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
 \puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}15}
-\puttext{86.016}{76.668}{86.278}{5.665}{595959}{\carlito{}Hình 3.1 – Biểu đồ use case tổng quát}
-\puttext{261.999}{183.282}{30.433}{6.147}{FFFFFF}{\carlito{}\bfseries Người dùng}
-\puttext{307.826}{183.268}{71.593}{6.147}{1E1C0D}{\carlito{}UC01 · đăng nhập, đăng xuất}
-\puttext{263.914}{154.034}{26.610}{6.147}{FFFFFF}{\carlito{}\bfseries Kỹ sư NOC}
-\puttext{307.826}{157.690}{118.795}{6.147}{1E1C0D}{\carlito{}UC02–05 · cảnh báo, nguyên nhân, lịch sử, chất }
-\puttext{307.826}{150.311}{33.507}{6.147}{1E1C0D}{\carlito{}lượng dữ liệu}
-\puttext{260.646}{124.786}{33.150}{6.147}{FFFFFF}{\carlito{}\bfseries Quản trị viên}
-\puttext{307.826}{124.759}{121.388}{6.147}{1E1C0D}{\carlito{}UC06–08 · thiết bị, mô hình, chính sách cảnh báo}
-\puttext{264.128}{95.524}{26.173}{6.147}{FFFFFF}{\carlito{}\bfseries Bộ lập lịch}
-\puttext{307.826}{95.511}{96.893}{6.147}{1E1C0D}{\carlito{}UC09 · chạy chu kỳ suy luận mỗi 5 phút}
-\puttext{25.498}{60.679}{74.070}{5.665}{002060}{\carlito{}\bfseries 9 yêu cầu chức năng (FR01–09):}
-\puttext{99.716}{60.679}{107.635}{5.665}{1E1C0D}{\carlito{} xác thực, chu kỳ 5 phút, cảnh báo \& RCA, chất }
-\puttext{25.498}{53.876}{147.159}{5.665}{1E1C0D}{\carlito{}lượng dữ liệu, quản lý thiết bị/mô hình/chính sách, thu nhận log}
-\puttext{234.693}{60.679}{86.538}{5.665}{C00000}{\carlito{}\bfseries 7 yêu cầu phi chức năng (NFR01–07):}
-\puttext{321.405}{60.679}{102.791}{5.665}{1E1C0D}{\carlito{} chu kỳ < 5 phút, tin cậy, truy vết, khối lượng }
-\puttext{234.693}{53.876}{121.956}{5.665}{1E1C0D}{\carlito{}cảnh báo (NOC 21 người), bảo mật, bảo trì, triển khai}
-\puttext{40.805}{29.609}{78.440}{8.504}{C00000}{\carlito{}\bfseries 4 tác nhân · 9 use case}
-\puttext{119.362}{29.609}{116.630}{8.504}{1E1C0D}{\carlito{} · Quản trị viên kế thừa Kỹ sư NOC}
+\fill[ptitBlue,rounded corners=3.5bp] ([xshift=21.50bp,yshift=173.00bp]current page.south west) rectangle ([xshift=113.50bp,yshift=197.00bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=67.50bp,yshift=185.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{9bp}{10bp}\selectfont Người dùng};
+\draw[ptitBlue,line width=0.8bp] ([xshift=26.50bp,yshift=173.00bp]current page.south west) -- ([xshift=26.50bp,yshift=125.50bp]current page.south west);
+\fill[ptitCard,rounded corners=3bp] ([xshift=31.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=113.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=31.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=113.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitBlue,line width=0.8bp] ([xshift=26.50bp,yshift=153.50bp]current page.south west) -- ([xshift=31.50bp,yshift=153.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=35.50bp,yshift=153.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitBlue}\bfseries UC01} \color{ptitText}Đăng nhập};
+\fill[ptitCard,rounded corners=3bp] ([xshift=31.50bp,yshift=113.00bp]current page.south west) rectangle ([xshift=113.50bp,yshift=138.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=31.50bp,yshift=113.00bp]current page.south west) rectangle ([xshift=113.50bp,yshift=138.00bp]current page.south west);
+\draw[ptitBlue,line width=0.8bp] ([xshift=26.50bp,yshift=125.50bp]current page.south west) -- ([xshift=31.50bp,yshift=125.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=35.50bp,yshift=125.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitBlue}\bfseries UC01} \color{ptitText}Đăng xuất};
+\fill[ptitNavy,rounded corners=3.5bp] ([xshift=127.50bp,yshift=173.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=197.00bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=173.50bp,yshift=185.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{9bp}{10bp}\selectfont Kỹ sư NOC};
+\draw[ptitNavy,line width=0.8bp] ([xshift=132.50bp,yshift=173.00bp]current page.south west) -- ([xshift=132.50bp,yshift=69.50bp]current page.south west);
+\fill[ptitCard,rounded corners=3bp] ([xshift=137.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=137.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitNavy,line width=0.8bp] ([xshift=132.50bp,yshift=153.50bp]current page.south west) -- ([xshift=137.50bp,yshift=153.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=141.50bp,yshift=153.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitNavy}\bfseries UC02} \color{ptitText}Xem danh sách cảnh báo};
+\fill[ptitCard,rounded corners=3bp] ([xshift=137.50bp,yshift=113.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=138.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=137.50bp,yshift=113.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=138.00bp]current page.south west);
+\draw[ptitNavy,line width=0.8bp] ([xshift=132.50bp,yshift=125.50bp]current page.south west) -- ([xshift=137.50bp,yshift=125.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=141.50bp,yshift=125.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitNavy}\bfseries UC03} \color{ptitText}Xem nguyên nhân của cảnh báo};
+\fill[ptitCard,rounded corners=3bp] ([xshift=137.50bp,yshift=85.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=110.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=137.50bp,yshift=85.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=110.00bp]current page.south west);
+\draw[ptitNavy,line width=0.8bp] ([xshift=132.50bp,yshift=97.50bp]current page.south west) -- ([xshift=137.50bp,yshift=97.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=141.50bp,yshift=97.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitNavy}\bfseries UC04} \color{ptitText}Tra cứu lịch sử dự báo};
+\fill[ptitCard,rounded corners=3bp] ([xshift=137.50bp,yshift=57.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=82.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=137.50bp,yshift=57.00bp]current page.south west) rectangle ([xshift=219.50bp,yshift=82.00bp]current page.south west);
+\draw[ptitNavy,line width=0.8bp] ([xshift=132.50bp,yshift=69.50bp]current page.south west) -- ([xshift=137.50bp,yshift=69.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=141.50bp,yshift=69.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitNavy}\bfseries UC05} \color{ptitText}Xem chất lượng dữ liệu};
+\fill[ptitRed,rounded corners=3.5bp] ([xshift=233.50bp,yshift=173.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=197.00bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=279.50bp,yshift=185.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{9bp}{10bp}\selectfont Quản trị viên};
+\draw[ptitRed,line width=0.8bp] ([xshift=238.50bp,yshift=173.00bp]current page.south west) -- ([xshift=238.50bp,yshift=97.50bp]current page.south west);
+\fill[ptitCard,rounded corners=3bp] ([xshift=243.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=243.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitRed,line width=0.8bp] ([xshift=238.50bp,yshift=153.50bp]current page.south west) -- ([xshift=243.50bp,yshift=153.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=247.50bp,yshift=153.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitRed}\bfseries UC06} \color{ptitText}Quản lý thiết bị và khóa API};
+\fill[ptitCard,rounded corners=3bp] ([xshift=243.50bp,yshift=113.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=138.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=243.50bp,yshift=113.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=138.00bp]current page.south west);
+\draw[ptitRed,line width=0.8bp] ([xshift=238.50bp,yshift=125.50bp]current page.south west) -- ([xshift=243.50bp,yshift=125.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=247.50bp,yshift=125.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitRed}\bfseries UC07} \color{ptitText}Quản lý phiên bản mô hình};
+\fill[ptitCard,rounded corners=3bp] ([xshift=243.50bp,yshift=85.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=110.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=243.50bp,yshift=85.00bp]current page.south west) rectangle ([xshift=325.50bp,yshift=110.00bp]current page.south west);
+\draw[ptitRed,line width=0.8bp] ([xshift=238.50bp,yshift=97.50bp]current page.south west) -- ([xshift=243.50bp,yshift=97.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=247.50bp,yshift=97.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitRed}\bfseries UC08} \color{ptitText}Cấu hình chính sách cảnh báo};
+\fill[ptitGray,rounded corners=3.5bp] ([xshift=339.50bp,yshift=173.00bp]current page.south west) rectangle ([xshift=431.50bp,yshift=197.00bp]current page.south west);
+\node[anchor=center,inner sep=0] at ([xshift=385.50bp,yshift=185.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{9bp}{10bp}\selectfont Bộ lập lịch};
+\draw[ptitGray,line width=0.8bp] ([xshift=344.50bp,yshift=173.00bp]current page.south west) -- ([xshift=344.50bp,yshift=153.50bp]current page.south west);
+\fill[ptitCard,rounded corners=3bp] ([xshift=349.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=431.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitBorder,line width=0.4bp,rounded corners=3bp] ([xshift=349.50bp,yshift=141.00bp]current page.south west) rectangle ([xshift=431.50bp,yshift=166.00bp]current page.south west);
+\draw[ptitGray,line width=0.8bp] ([xshift=344.50bp,yshift=153.50bp]current page.south west) -- ([xshift=349.50bp,yshift=153.50bp]current page.south west);
+\node[anchor=west,inner sep=0,text width=74.0bp,align=flush left] at ([xshift=353.50bp,yshift=153.50bp]current page.south west) {\raggedright\carlito\fontsize{6.8bp}{7.6bp}\selectfont {\color{ptitGray}\bfseries UC09} \color{ptitText}Chạy chu kỳ suy luận, mỗi 5 phút};
+\draw[-{Stealth[length=3bp]},ptitText,line width=0.8bp] ([xshift=127.00bp,yshift=185.00bp]current page.south west) -- ([xshift=114.00bp,yshift=185.00bp]current page.south west);
+\node[anchor=south,inner sep=0] at ([xshift=120.50bp,yshift=198.50bp]current page.south west) {\color{ptitGray}\carlito\fontsize{5.2bp}{6bp}\selectfont kế thừa};
+\draw[-{Stealth[length=3bp]},ptitText,line width=0.8bp] ([xshift=233.00bp,yshift=185.00bp]current page.south west) -- ([xshift=220.00bp,yshift=185.00bp]current page.south west);
+\node[anchor=south,inner sep=0] at ([xshift=226.50bp,yshift=198.50bp]current page.south west) {\color{ptitGray}\carlito\fontsize{5.2bp}{6bp}\selectfont kế thừa};
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=42.00bp]current page.south west) {\carlito\fontsize{7.2bp}{9bp}\selectfont {\color{ptitRed}\bfseries 4 tác nhân · 9 use case.} {\color{ptitText}Mũi tên là quan hệ kế thừa quyền: Quản trị viên dùng được toàn bộ UC01–UC08.}};
+\node[anchor=center,inner sep=0] at ([xshift=226.77bp,yshift=32.00bp]current page.south west) {\carlito\fontsize{7.2bp}{9bp}\selectfont {\color{ptitText}Bộ lập lịch là tác nhân hệ thống, tự chạy UC09 mỗi 5 phút.}};
 \end{tikzpicture}
 \end{frame}

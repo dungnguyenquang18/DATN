@@ -1,10 +1,19 @@
 \documentclass[aspectratio=169]{beamer}
 \usepackage{fontspec,graphicx,tikz,booktabs,amsmath}
+\usetikzlibrary{arrows.meta}
 \setsansfont{DejaVu Sans}
 \IfFontExistsTF{Carlito}{\newfontfamily\carlito{Carlito}}{\newfontfamily\carlito{DejaVu Sans}}
 \newfontfamily\sansfont{DejaVu Sans}
 \newfontfamily\seriffont{DejaVu Serif}
 \newfontfamily\monofont{DejaVu Sans Mono}
+% Carlito (bản MiKTeX) thiếu dấu mũ ở chữ Ệ hoa (hiển thị thành Ẹ): ghép lại từ Ê + dấu chấm dưới, cùng font đang dùng
+\newsavebox{\vnboxA}\newsavebox{\vnboxB}
+\def\vnFixE{\leavevmode\savebox{\vnboxA}{\symbol{"00CA}}\savebox{\vnboxB}{.}%
+  \usebox{\vnboxA}\kern-\wd\vnboxA\kern\dimexpr(\wd\vnboxA-\wd\vnboxB)/2\relax\lower0.19em\hbox{\usebox{\vnboxB}}\kern\dimexpr(\wd\vnboxA-\wd\vnboxB)/2\relax}
+\makeatletter
+\catcode`\^^^^1ec6=\active
+\def^^^^1ec6{\vnFixE}
+\makeatother
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{background}{}
 
