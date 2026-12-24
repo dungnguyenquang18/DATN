@@ -2,28 +2,110 @@
 \begin{frame}[plain]
 \begin{tikzpicture}[remember picture,overlay]
 \node[anchor=south west,inner sep=0] at (current page.south west) {\includegraphics[width=\paperwidth,height=\paperheight]{backgrounds/slide_09.pdf}};
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
+\fill[white] ([xshift=10.00bp,yshift=24.00bp]current page.south west) rectangle ([xshift=445.00bp,yshift=222.00bp]current page.south west);
 \facultyheadercompact
 \puttext{29.677}{241.509}{133.250}{6.616}{FF0000}{\carlito{}\bfseries HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}
 \puttext{29.677}{234.519}{124.086}{5.665}{000000}{\carlito{}Posts and Telecommunications Institute of Technology}
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=210.025bp]current page.south west) {\color[HTML]{1E1C0D}\carlito\bfseries\fontsize{13.2bp}{14bp}\selectfont Luồng dữ liệu};
 \node[anchor=base,inner sep=0] at ([xshift=226.77bp,yshift=238.2bp]current page.south west) {\color[HTML]{FF0000}\carlito\bfseries\fontsize{10.4bp}{10.4bp}\selectfont Phần 4};
 \puttext{413.207}{9.656}{5.733}{5.665}{FFFFFF}{\carlito{}16}
-\puttext{41.970}{108.153}{89.342}{5.665}{595959}{\carlito{}Hình 3.11 – Hoạt động: chu kỳ suy luận}
-\puttext{20.396}{83.887}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{29.918}{83.539}{91.857}{6.616}{1E1C0D}{\carlito{}Scheduler → RabbitMQ → Runner}
-\puttext{20.396}{73.589}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{29.918}{73.240}{88.741}{6.616}{1E1C0D}{\carlito{}Đọc cửa sổ 15 phút, gọi AI Server}
-\puttext{177.001}{102.689}{99.205}{5.665}{595959}{\carlito{}Hình 3.12 – Hoạt động: NOC xử lý cảnh báo}
-\puttext{160.368}{83.887}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{169.890}{83.539}{66.393}{6.616}{1E1C0D}{\carlito{}Nhận cảnh báo real-time}
-\puttext{160.368}{73.589}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{169.890}{73.240}{95.674}{6.616}{1E1C0D}{\carlito{}Mở chi tiết → xem log nguyên nhân}
-\puttext{325.142}{111.193}{82.890}{5.665}{595959}{\carlito{}Hình 3.15 – Tuần tự: chu kỳ suy luận}
-\puttext{300.340}{83.887}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{309.862}{83.539}{97.744}{6.616}{1E1C0D}{\carlito{}Worker gọi AI Server, ghi PostgreSQL}
-\puttext{300.340}{73.589}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{309.862}{73.240}{79.366}{6.616}{1E1C0D}{\carlito{}Publish monitor:run lên Redis}
-\puttext{40.805}{36.413}{41.941}{8.504}{1E1C0D}{\carlito{}Mỗi chu kỳ: }
-\puttext{82.802}{36.413}{174.525}{8.504}{C00000}{\carlito{}\bfseries đọc log → suy luận → RCA → lưu → đẩy real-time}
+\node[anchor=west,inner sep=0] at ([xshift=20.00bp,yshift=195.00bp]current page.south west) {\color{black}\carlito\bfseries\fontsize{8.2bp}{9bp}\selectfont Thu nhận log};
+\fill[ptitBlue!10,rounded corners=3bp] ([xshift=20.00bp,yshift=162.00bp]current page.south west) rectangle ([xshift=108.00bp,yshift=188.00bp]current page.south west);
+\draw[ptitBlue,line width=0.6bp,rounded corners=3bp] ([xshift=20.00bp,yshift=162.00bp]current page.south west) rectangle ([xshift=108.00bp,yshift=188.00bp]current page.south west);
+\fill[ptitBlue] ([xshift=28.00bp,yshift=175.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=28.00bp,yshift=175.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 1};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=35.00bp,yshift=175.00bp]current page.south west) {\color{ptitText}Thiết bị / Bộ giả lập};
+\fill[ptitBlue!10,rounded corners=3bp] ([xshift=128.33bp,yshift=162.00bp]current page.south west) rectangle ([xshift=216.33bp,yshift=188.00bp]current page.south west);
+\draw[ptitBlue,line width=0.6bp,rounded corners=3bp] ([xshift=128.33bp,yshift=162.00bp]current page.south west) rectangle ([xshift=216.33bp,yshift=188.00bp]current page.south west);
+\fill[ptitBlue] ([xshift=136.33bp,yshift=175.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=136.33bp,yshift=175.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 2};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=143.33bp,yshift=175.00bp]current page.south west) {\color{ptitText}API thu nhận log};
+\fill[ptitBlue!10,rounded corners=3bp] ([xshift=236.67bp,yshift=162.00bp]current page.south west) rectangle ([xshift=324.67bp,yshift=188.00bp]current page.south west);
+\draw[ptitBlue,line width=0.6bp,rounded corners=3bp] ([xshift=236.67bp,yshift=162.00bp]current page.south west) rectangle ([xshift=324.67bp,yshift=188.00bp]current page.south west);
+\fill[ptitBlue] ([xshift=244.67bp,yshift=175.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=244.67bp,yshift=175.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 3};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=251.67bp,yshift=175.00bp]current page.south west) {\color{ptitText}Ánh xạ concept token};
+\fill[ptitBlue!10,rounded corners=3bp] ([xshift=345.00bp,yshift=162.00bp]current page.south west) rectangle ([xshift=433.00bp,yshift=188.00bp]current page.south west);
+\draw[ptitBlue,line width=0.6bp,rounded corners=3bp] ([xshift=345.00bp,yshift=162.00bp]current page.south west) rectangle ([xshift=433.00bp,yshift=188.00bp]current page.south west);
+\fill[ptitBlue] ([xshift=353.00bp,yshift=175.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=353.00bp,yshift=175.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 4};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=360.00bp,yshift=175.00bp]current page.south west) {\color{ptitText}MongoDB log\_events};
+\draw[-{Stealth[length=2.8bp]},ptitBlue,line width=0.9bp] ([xshift=108.50bp,yshift=175.00bp]current page.south west) -- ([xshift=127.83bp,yshift=175.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitBlue,line width=0.9bp] ([xshift=216.83bp,yshift=175.00bp]current page.south west) -- ([xshift=236.17bp,yshift=175.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitBlue,line width=0.9bp] ([xshift=325.17bp,yshift=175.00bp]current page.south west) -- ([xshift=344.50bp,yshift=175.00bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=20.00bp,yshift=153.00bp]current page.south west) {\color{black}\carlito\bfseries\fontsize{8.2bp}{9bp}\selectfont Chu kỳ suy luận mỗi 5 phút};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=20.00bp,yshift=118.00bp]current page.south west) rectangle ([xshift=108.00bp,yshift=144.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=20.00bp,yshift=118.00bp]current page.south west) rectangle ([xshift=108.00bp,yshift=144.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=28.00bp,yshift=131.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=28.00bp,yshift=131.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 5};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=35.00bp,yshift=131.00bp]current page.south west) {\color{ptitText}Scheduler (cron)};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=128.33bp,yshift=118.00bp]current page.south west) rectangle ([xshift=216.33bp,yshift=144.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=128.33bp,yshift=118.00bp]current page.south west) rectangle ([xshift=216.33bp,yshift=144.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=136.33bp,yshift=131.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=136.33bp,yshift=131.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 6};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=143.33bp,yshift=131.00bp]current page.south west) {\color{ptitText}RabbitMQ};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=236.67bp,yshift=118.00bp]current page.south west) rectangle ([xshift=324.67bp,yshift=144.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=236.67bp,yshift=118.00bp]current page.south west) rectangle ([xshift=324.67bp,yshift=144.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=244.67bp,yshift=131.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=244.67bp,yshift=131.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 7};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=251.67bp,yshift=131.00bp]current page.south west) {\color{ptitText}JobRunner};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=345.00bp,yshift=118.00bp]current page.south west) rectangle ([xshift=433.00bp,yshift=144.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=345.00bp,yshift=118.00bp]current page.south west) rectangle ([xshift=433.00bp,yshift=144.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=353.00bp,yshift=131.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=353.00bp,yshift=131.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 8};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=360.00bp,yshift=131.00bp]current page.south west) {\color{ptitText}Khóa advisory PostgreSQL};
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=108.50bp,yshift=131.00bp]current page.south west) -- ([xshift=127.83bp,yshift=131.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=216.83bp,yshift=131.00bp]current page.south west) -- ([xshift=236.17bp,yshift=131.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=325.17bp,yshift=131.00bp]current page.south west) -- ([xshift=344.50bp,yshift=131.00bp]current page.south west);
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=20.00bp,yshift=79.00bp]current page.south west) rectangle ([xshift=108.00bp,yshift=105.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=20.00bp,yshift=79.00bp]current page.south west) rectangle ([xshift=108.00bp,yshift=105.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=28.00bp,yshift=92.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=28.00bp,yshift=92.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 9};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=35.00bp,yshift=92.00bp]current page.south west) {\color{ptitText}Đọc log cửa sổ 15 phút};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=128.33bp,yshift=79.00bp]current page.south west) rectangle ([xshift=216.33bp,yshift=105.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=128.33bp,yshift=79.00bp]current page.south west) rectangle ([xshift=216.33bp,yshift=105.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=136.33bp,yshift=92.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=136.33bp,yshift=92.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 10};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=143.33bp,yshift=92.00bp]current page.south west) {\color{ptitText}AI Server (FastAPI)};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=236.67bp,yshift=79.00bp]current page.south west) rectangle ([xshift=324.67bp,yshift=105.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=236.67bp,yshift=79.00bp]current page.south west) rectangle ([xshift=324.67bp,yshift=105.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=244.67bp,yshift=92.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=244.67bp,yshift=92.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 11};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=251.67bp,yshift=92.00bp]current page.south west) {\color{ptitText}Chính sách cảnh báo};
+\fill[ptitOrange!10,rounded corners=3bp] ([xshift=345.00bp,yshift=79.00bp]current page.south west) rectangle ([xshift=433.00bp,yshift=105.00bp]current page.south west);
+\draw[ptitOrange,line width=0.6bp,rounded corners=3bp] ([xshift=345.00bp,yshift=79.00bp]current page.south west) rectangle ([xshift=433.00bp,yshift=105.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=353.00bp,yshift=92.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=353.00bp,yshift=92.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 12};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=360.00bp,yshift=92.00bp]current page.south west) {\color{ptitText}Lưu PostgreSQL};
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=108.50bp,yshift=92.00bp]current page.south west) -- ([xshift=127.83bp,yshift=92.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=216.83bp,yshift=92.00bp]current page.south west) -- ([xshift=236.17bp,yshift=92.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=325.17bp,yshift=92.00bp]current page.south west) -- ([xshift=344.50bp,yshift=92.00bp]current page.south west);
+\node[anchor=west,inner sep=0] at ([xshift=20.00bp,yshift=69.00bp]current page.south west) {\color{black}\carlito\bfseries\fontsize{8.2bp}{9bp}\selectfont Đẩy kết quả thời gian thực};
+\fill[ptitGreen!10,rounded corners=3bp] ([xshift=44.00bp,yshift=33.00bp]current page.south west) rectangle ([xshift=132.00bp,yshift=59.00bp]current page.south west);
+\draw[ptitGreen,line width=0.6bp,rounded corners=3bp] ([xshift=44.00bp,yshift=33.00bp]current page.south west) rectangle ([xshift=132.00bp,yshift=59.00bp]current page.south west);
+\fill[ptitGreen] ([xshift=52.00bp,yshift=46.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=52.00bp,yshift=46.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 13};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=59.00bp,yshift=46.00bp]current page.south west) {\color{ptitText}JobRunner publish\\sự kiện lên Redis};
+\fill[ptitGreen!10,rounded corners=3bp] ([xshift=152.33bp,yshift=33.00bp]current page.south west) rectangle ([xshift=240.33bp,yshift=59.00bp]current page.south west);
+\draw[ptitGreen,line width=0.6bp,rounded corners=3bp] ([xshift=152.33bp,yshift=33.00bp]current page.south west) rectangle ([xshift=240.33bp,yshift=59.00bp]current page.south west);
+\fill[ptitGreen] ([xshift=160.33bp,yshift=46.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=160.33bp,yshift=46.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 14};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=167.33bp,yshift=46.00bp]current page.south west) {\color{ptitText}App chuyển tiếp qua\\SignalR hub};
+\fill[ptitGreen!10,rounded corners=3bp] ([xshift=260.67bp,yshift=33.00bp]current page.south west) rectangle ([xshift=348.67bp,yshift=59.00bp]current page.south west);
+\draw[ptitGreen,line width=0.6bp,rounded corners=3bp] ([xshift=260.67bp,yshift=33.00bp]current page.south west) rectangle ([xshift=348.67bp,yshift=59.00bp]current page.south west);
+\fill[ptitGreen] ([xshift=268.67bp,yshift=46.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=268.67bp,yshift=46.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 15};
+\node[anchor=west,inner sep=0,text width=70.0bp,align=flush left,font=\carlito\bfseries\fontsize{6.3bp}{7.4bp}\selectfont] at ([xshift=275.67bp,yshift=46.00bp]current page.south west) {\color{ptitText}Dashboard tải kết quả\\mới qua REST API};
+\draw[-{Stealth[length=2.8bp]},ptitGreen,line width=0.9bp] ([xshift=132.50bp,yshift=46.00bp]current page.south west) -- ([xshift=151.83bp,yshift=46.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitGreen,line width=0.9bp] ([xshift=240.83bp,yshift=46.00bp]current page.south west) -- ([xshift=260.17bp,yshift=46.00bp]current page.south west);
+\fill[ptitOrange] ([xshift=24.60bp,yshift=46.00bp]current page.south west) circle (4.6bp);
+\node[inner sep=0] at ([xshift=24.60bp,yshift=46.00bp]current page.south west) {\color{white}\carlito\bfseries\fontsize{6.4bp}{7bp}\selectfont 7};
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=29.70bp,yshift=46.00bp]current page.south west) -- ([xshift=43.50bp,yshift=46.00bp]current page.south west);
+\draw[-{Stealth[length=2.8bp]},ptitOrange,line width=0.9bp] ([xshift=389.00bp,yshift=118.00bp]current page.south west) -- ([xshift=389.00bp,yshift=111.50bp]current page.south west) -- ([xshift=64.00bp,yshift=111.50bp]current page.south west) -- ([xshift=64.00bp,yshift=105.50bp]current page.south west);
 \end{tikzpicture}
 \end{frame}
