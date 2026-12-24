@@ -6,6 +6,7 @@ using ART.BE.BL.InferenceContext.Enums;
 using ART.BE.BL.InferenceContext.Services;
 using ART.BE.BL.InferenceContext.Services.Impl;
 using ART.BE.BL.ModelContext.Entities;
+using ART.BE.BL.SystemContext.Entities;
 using ART.BE.DL;
 using ART.BE.Shared.Base;
 using Microsoft.EntityFrameworkCore;
@@ -78,13 +79,16 @@ namespace ART.BE.IL.Inference
         private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => null);
 
         /// <summary>
-        /// Ước lượng nguyên nhân (Ct xấp xỉ) cho các thiết bị đã cảnh báo: với mỗi mã khái niệm xuất hiện nhiều nhất trong cửa sổ,
-        /// thay mọi lần xuất hiện bằng [UNK] (giữ nguyên độ dài chuỗi để gộp lô), gọi lại AI server; Ct = xác suất gốc − xác suất sau khi che.
-        /// Chỉ giữ các mã làm giảm xác suất (Ct &gt; 0). Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
+        /// Phân tích nguyên nhân cho các thiết bị đã cảnh báo: xếp hạng các mẫu log trong cửa sổ theo xác suất sự cố có điều kiện
+        /// P(sự cố | mẫu log) và giữ Top N mẫu đứng đầu. Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
         /// </summary>
         private async Task EstimateCausesAsync(long runId, Dictionary<long, (int[] Tokens, int[] DeviceIds)> tokenMap, Action<string> log, CancellationToken ct)
         {
-            if (opt.CauseTopK <= 0) return;
+            // Admin chỉnh Top N trên trang Chính sách cảnh báo; đọc lại mỗi chu kỳ nên không cần khởi động lại runner
+            var saved = await db.Set<Setting>().AsNoTracking().Where(s => s.Key == AlertPolicyService.CauseTopNKey)
+                .Select(s => s.Value).FirstOrDefaultAsync(ct);
+            var topN = AlertPolicyService.ParseCauseTopN(saved, opt.CauseTopK);
+            if (topN <= 0) return;
             if (opt.UnkConceptId < 0) { log("Bỏ qua gợi ý nguyên nhân: chưa đặt AI_UNK_CONCEPT_ID"); return; }
 
             var alerted = await db.Set<Prediction>().AsNoTracking()
@@ -111,7 +115,7 @@ namespace ART.BE.IL.Inference
                     })
                     .OrderByDescending(x => x.Prob)
                     .ThenByDescending(x => x.Count)
-                    .Take(opt.CauseTopK)
+                    .Take(topN)
                     .ToList();
                 if (scored.Count == 0) continue;
 
@@ -357,19 +361,9 @@ namespace ART.BE.IL.Inference
         private async Task<int> ApplyAlertPolicyAsync(long runId, CancellationToken ct)
         {
             var policy = await db.Set<AlertPolicy>().AsNoTracking().OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
-            var mode = policy?.Mode ?? AlertMode.Threshold;
-            var value = policy?.Value ?? AlertPolicyService.DefaultThreshold;
+            var threshold = AlertPolicyService.EffectiveThreshold(policy);
 
-            var preds = db.Set<Prediction>().Where(p => p.RunId == runId);
-            if (mode == AlertMode.Threshold)
-            {
-                return await preds.Where(p => p.PCombined >= value)
-                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsAlert, true), ct);
-            }
-
-            var n = (int)Math.Max(1, value);
-            var topIds = await preds.OrderByDescending(p => p.PCombined).Take(n).Select(p => p.Id).ToListAsync(ct);
-            return await preds.Where(p => topIds.Contains(p.Id))
+            return await db.Set<Prediction>().Where(p => p.RunId == runId && p.PCombined >= threshold)
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsAlert, true), ct);
         }
 

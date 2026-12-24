@@ -6,6 +6,7 @@ export const useConfigStore = defineStore('config', () => {
   const policy = ref({
     mode: 'Threshold',
     value: 0.65,
+    causeTopN: 5,
     lastModifiedAt: null,
     lastModifiedBy: null
   })
@@ -33,7 +34,8 @@ export const useConfigStore = defineStore('config', () => {
     try {
       const updated = await alertPolicyService.updatePolicy({
         mode: newPolicy.mode,
-        value: Number(newPolicy.value)
+        value: Number(newPolicy.value),
+        causeTopN: Number(newPolicy.causeTopN)
       })
       policy.value = updated
       return updated

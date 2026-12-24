@@ -1,3 +1,4 @@
+using ART.BE.BL.InferenceContext.Entities;
 using ART.BE.BL.InferenceContext.Enums;
 using ART.BE.BL.InferenceContext.Requests;
 using ART.BE.BL.InferenceContext.Services.Impl;
@@ -43,8 +44,9 @@ public class InferenceLogicTests
     [InlineData(AlertMode.Threshold, 0.0)]
     [InlineData(AlertMode.Threshold, -0.1)]
     [InlineData(AlertMode.Threshold, 1.5)]
-    [InlineData(AlertMode.TopN, 0.0)]
-    [InlineData(AlertMode.TopN, 2.5)]
+    [InlineData(AlertMode.Threshold, double.NaN)]
+    [InlineData(AlertMode.TopN, 5.0)]
+    [InlineData(AlertMode.TopN, 0.5)]
     public async Task UpdateAsync_InvalidValue_ThrowsBadRequest(AlertMode mode, double value)
     {
         var svc = NewPolicyService();
@@ -58,5 +60,32 @@ public class InferenceLogicTests
         var svc = NewPolicyService();
         await Assert.ThrowsAsync<BadRequestException>(() =>
             svc.UpdateAsync(new AlertPolicyUpdateRequest { Mode = (AlertMode)99, Value = 1 }));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(21)]
+    public async Task UpdateAsync_InvalidCauseTopN_ThrowsBadRequest(int topN)
+    {
+        await Assert.ThrowsAsync<BadRequestException>(() =>
+            NewPolicyService().UpdateAsync(new AlertPolicyUpdateRequest { Mode = AlertMode.Threshold, Value = 0.5, CauseTopN = topN }));
+    }
+
+    [Theory]
+    [InlineData("8", 8)]
+    [InlineData(null, 5)]
+    [InlineData("abc", 5)]
+    [InlineData("0", 5)]
+    [InlineData("21", 5)]
+    public void ParseCauseTopN_FallsBackWhenInvalid(string? value, int expected)
+        => Assert.Equal(expected, AlertPolicyService.ParseCauseTopN(value, 5));
+
+    [Fact]
+    public void EffectiveThreshold_IgnoresLegacyTopNValue()
+    {
+        Assert.Equal(0.7, AlertPolicyService.EffectiveThreshold(new AlertPolicy { Mode = AlertMode.Threshold, Value = 0.7 }));
+        Assert.Equal(AlertPolicyService.DefaultThreshold, AlertPolicyService.EffectiveThreshold(new AlertPolicy { Mode = AlertMode.TopN, Value = 5 }));
+        Assert.Equal(AlertPolicyService.DefaultThreshold, AlertPolicyService.EffectiveThreshold(null));
     }
 }

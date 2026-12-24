@@ -45,7 +45,7 @@ Báo cáo ghi `POST /api/auth/login`; đường dẫn thật trong code là `/ap
 | GET | `/api/models` | Danh sách phiên bản mô hình |
 | POST | `/api/models` | Đăng ký phiên bản (chưa kích hoạt); `dictionaryVersion` phải có trong `LogDictionaries` |
 | POST | `/api/models/{id}/activate` | Kích hoạt phiên bản, các bản khác bị tắt |
-| GET / PUT | `/api/alert-policy` | Chính sách cảnh báo: `{ "mode": "Threshold" \| "TopN", "value": 0.5 }` |
+| GET / PUT | `/api/alert-policy` | Chính sách cảnh báo: `{ "mode": "Threshold", "value": 0.5, "causeTopN": 5 }`. `value` là ngưỡng cảnh báo thiết bị, `causeTopN` (1 đến 20) là số mẫu log nguyên nhân mỗi thiết bị |
 | POST | `/api/inference/run?windowEnd=` | Chạy tay một chu kỳ (để thử); bỏ trống = cửa sổ log mới nhất |
 
 ## Nhận log từ thiết bị
@@ -85,7 +85,7 @@ Worker `InferenceWorker` (JobRunner) gọi `IInferenceService.RunCycleAsync`. T�
 Mỗi chu kỳ: lấy phiên bản mô hình đang kích hoạt, chọn τ (tham số `windowEnd` hoặc mốc 5 phút gần nhất), với mỗi thiết bị đang giám sát lấy cửa sổ trong (τ − 15 phút, τ] từ MongoDB (hoặc từ bảng `LogWindows` khi `INFERENCE_SOURCE=postgres`), gọi AI server, ghi `Predictions`, áp chính sách cảnh báo, ghi `DeviceQualities` và `RunQualities`. Cửa sổ lấy từ Mongo được sao vào `LogWindows` (bỏ qua nếu đã có). Chạy lại cùng τ: chu kỳ đã `Done` thì bỏ qua, `Failed`/`Running` thì làm lại.
 
 ## Cấu hình (biến môi trường, xem `.env.example`)
-`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, 0 = tắt), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
+`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, 0 = tắt; giá trị lưu trên trang Chính sách được ưu tiên), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
 
 ## Hợp đồng với AI server
 | Endpoint | Vào | Ra |

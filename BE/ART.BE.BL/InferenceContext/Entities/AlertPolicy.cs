@@ -8,7 +8,7 @@ namespace ART.BE.BL.InferenceContext.Entities
     {
         public AlertMode Mode { get; set; } = AlertMode.Threshold;
 
-        /// <summary>Ngưỡng xác suất (Threshold) hoặc giá trị N (TopN).</summary>
+        /// <summary>Ngưỡng xác suất trong (0, 1].</summary>
         public double Value { get; set; }
     }
 }

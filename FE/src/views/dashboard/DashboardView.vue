@@ -103,7 +103,7 @@
         title="Chính sách cảnh báo"
         :value="policyDisplayValue"
         unit=""
-        :description="policyDisplayDesc"
+        description="Ngưỡng xác suất cố định"
         status="normal"
       >
         <template #icon>
@@ -263,15 +263,7 @@ const windowRangeText = computed(() => {
 
 const policyDisplayValue = computed(() => {
   if (!alertsStore.policy) return '65%'
-  if (alertsStore.policy.mode === 'Threshold') {
-    return `${(alertsStore.policy.value * 100).toFixed(0)}%`
-  }
-  return `Top ${alertsStore.policy.value}`
-})
-
-const policyDisplayDesc = computed(() => {
-  if (!alertsStore.policy) return 'Ngưỡng xác suất kết hợp'
-  return alertsStore.policy.mode === 'Threshold' ? 'Ngưỡng xác suất cố định' : 'Số thiết bị xác suất cao nhất'
+  return `${(alertsStore.policy.value * 100).toFixed(0)}%`
 })
 
 let searchDebounce = null
