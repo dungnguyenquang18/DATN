@@ -103,7 +103,7 @@ Thiết kế bảng ở `DB-DESIGN.md`.
    - Tạo hoặc dùng lại `InferenceRun` theo τ (khóa duy nhất): run `Done` thì bỏ qua; `Failed`/`Running` thì xóa kết quả dở và làm lại.
    - Đọc cửa sổ từ Mongo (`INFERENCE_SOURCE=auto`), lưu bản sao vào `LogWindows` để tra cứu về sau (có xử lý trùng khóa khi hai chu kỳ chạy đồng thời).
    - Gộp các chuỗi **cùng độ dài** thành lô (tối đa `AI_BATCH_SIZE`) gọi `POST /forward` của AI server; softmax logits cho `pArt`.
-   - Ghi `Prediction`, áp `AlertPolicy` (`Threshold` hoặc `TopN`) để đặt `IsAlert`, ghi `DeviceQuality`/`RunQuality`.
+   - Ghi `Prediction`, áp `AlertPolicy` (ngưỡng xác suất) để đặt `IsAlert`, ghi `DeviceQuality`/`RunQuality`.
 4. **Sự kiện** — `MonitorEventPublisher` publish JSON lên Redis kênh `monitor:run`; `MonitorEventForwarder` (trong App) chuyển thành sự kiện SignalR `RunCompleted`/`RunFailed`.
 5. **Đọc** — Dashboard gọi REST: `RunsController`, `AlertsController`, `PredictionsController`, `DevicesController`, `DataQualityController` (qua `PredictionQueryService`). Hợp đồng chi tiết ở `DASHBOARD-INTEGRATION.md`.
 

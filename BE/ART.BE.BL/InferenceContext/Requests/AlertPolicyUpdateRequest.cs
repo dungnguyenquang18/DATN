@@ -6,7 +6,10 @@ namespace ART.BE.BL.InferenceContext.Requests
     {
         public AlertMode Mode { get; set; }
 
-        /// <summary>Threshold: xác suất trong (0, 1]. TopN: số nguyên từ 1 trở lên.</summary>
+        /// <summary>Ngưỡng xác suất trong (0, 1].</summary>
         public double Value { get; set; }
+
+        /// <summary>Số mẫu log nguyên nhân tối đa cho mỗi thiết bị cảnh báo. Bỏ trống = giữ nguyên.</summary>
+        public int? CauseTopN { get; set; }
     }
 }
