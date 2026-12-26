@@ -3,4 +3,4 @@
 ARG BASE_IMAGE=dungnq57/logbert-fastapi-full:v1.1.4
 FROM ${BASE_IMAGE}
 RUN python -c "import numpy" 2>/dev/null || pip install --no-cache-dir numpy
-COPY fastapi_infer.py model_registry.py runtimes.py /app/
+COPY fastapi_infer.py model_registry.py runtimes.py log_parser.py /app/

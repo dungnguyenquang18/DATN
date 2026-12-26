@@ -21,6 +21,9 @@ namespace ART.BE.BL.InferenceContext.Services
         bool HasConceptStats, string? DictionaryVersion, string? Description, double? RecommendedThreshold,
         IReadOnlyDictionary<string, double?> Metrics, string? Error);
 
+    /// <summary>Một dòng log thô. Severity theo thang syslog 0 (nặng nhất) đến 7, null nếu không biết.</summary>
+    public record RawLogMessage(string Message, int? Severity);
+
     /// <summary>AI server từ chối hoặc không phản hồi. StatusCode null = không kết nối được hoặc quá thời gian chờ.</summary>
     public class AiServerException(string message, int? statusCode = null, Exception? inner = null) : Exception(message, inner)
     {
@@ -53,5 +56,8 @@ namespace ART.BE.BL.InferenceContext.Services
 
         /// <summary>Xác suất P(sự cố | mã khái niệm) đi kèm mô hình; rỗng nếu mô hình không có</summary>
         Task<IReadOnlyDictionary<int, double>> GetConceptStatsAsync(string name, CancellationToken ct);
+
+        /// <summary>Đổi log thô thành mã khái niệm theo từ điển đi kèm mô hình, đúng thứ tự đầu vào</summary>
+        Task<IReadOnlyList<int>> ParseLogsAsync(string name, IReadOnlyList<RawLogMessage> messages, CancellationToken ct);
     }
 }

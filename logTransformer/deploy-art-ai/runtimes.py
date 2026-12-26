@@ -25,11 +25,18 @@ class ArtRuntime:
         self.model.eval()
         self.model.to(self.device)
         self.vocab_size = int(getattr(self.model.config, "vocab_size", 0)) or entry.vocab_size
+        # Bảng nhúng thiết bị là cố định: thiết bị mô hình chưa từng học dùng chung vị trí [UNK]
+        self.device_count = next((m.num_embeddings for n, m in self.model.named_modules()
+                                  if n.split(".")[-1] == "device" and hasattr(m, "num_embeddings")), None)
+
+    @staticmethod
+    def _known(rows, limit):
+        return [[v if 0 <= v < limit else UNK_ID for v in row] for row in rows] if limit else rows
 
     def forward(self, input_ids: Sequence[Sequence[int]], device_ids: Sequence[Sequence[int]]) -> List[List[float]]:
         torch = self._torch
-        ids = torch.tensor(input_ids, dtype=torch.long, device=self.device)
-        devs = torch.tensor(device_ids, dtype=torch.long, device=self.device)
+        ids = torch.tensor(self._known(input_ids, self.vocab_size), dtype=torch.long, device=self.device)
+        devs = torch.tensor(self._known(device_ids, self.device_count), dtype=torch.long, device=self.device)
         with torch.no_grad():
             return self.model(input_ids=ids, device_ids=devs).logits.detach().cpu().tolist()
 

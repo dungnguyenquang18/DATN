@@ -314,12 +314,9 @@ const suggestThreshold = async (model) => {
 }
 
 const activate = async (row) => {
-  const changesDictionary = activeModel.value && activeModel.value.dictionaryVersion !== row.dictionaryVersion
   const message = row.isActive
     ? `Yêu cầu AI server nạp lại "${row.name}"?`
-    : `Chuyển hệ thống sang mô hình "${row.name}"?` + (changesDictionary
-      ? ` Từ điển sẽ đổi từ ${activeModel.value.dictionaryVersion} sang ${row.dictionaryVersion}, nguồn gửi log phải ánh xạ theo từ điển mới.`
-      : '')
+    : `Chuyển hệ thống sang mô hình "${row.name}"?`
   if (!await messageBox.confirm(message, { title: 'Kích hoạt mô hình', confirmText: row.isActive ? 'Nạp lại' : 'Kích hoạt', confirmType: 'primary' })) return
   await afterSwitch(await run(`activate:${row.id}`, () => modelService.activateModel(row.id), 'Không kích hoạt được'))
 }

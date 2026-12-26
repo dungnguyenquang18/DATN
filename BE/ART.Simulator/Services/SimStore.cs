@@ -13,8 +13,7 @@ namespace ART.Simulator.Services
         private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
         private readonly object _lock = new();
         private readonly string _dir;
-        private SimData? _data;
-        private string? _loadedFile;
+        private readonly Dictionary<string, (string Path, SimData Data)> _data = new(); // theo chế độ
         private DateTime _lastSave = DateTime.MinValue;
 
         public SimConfig Config { get; private set; } = new();
@@ -60,21 +59,23 @@ namespace ART.Simulator.Services
             }
         }
 
-        /// <summary>Dữ liệu phát lại; nạp lại khi đổi tên file. Null nếu file chưa có.</summary>
+        /// <summary>Dữ liệu phát lại của chế độ đang chọn; nạp lại khi đổi tên file. Null nếu file chưa có.</summary>
         public SimData? GetData(out string? error)
         {
             error = null;
             lock (_lock)
             {
-                var path = Path.IsPathRooted(Config.DataFile) ? Config.DataFile : Path.Combine(Path.GetDirectoryName(_dir)!, Config.DataFile);
-                if (_data != null && _loadedFile == path) return _data;
+                var mode = SimModes.Normalize(Config.Mode);
+                var file = mode == SimModes.Raw ? Config.RawDataFile : Config.DataFile;
+                var path = Path.IsPathRooted(file) ? file : Path.Combine(Path.GetDirectoryName(_dir)!, file);
+                if (_data.TryGetValue(mode, out var cached) && cached.Path == path) return cached.Data;
                 if (!File.Exists(path)) { error = $"Không thấy file dữ liệu: {path}"; return null; }
                 try
                 {
                     using var gz = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
-                    _data = JsonSerializer.Deserialize<SimData>(gz);
-                    _loadedFile = path;
-                    return _data;
+                    var data = JsonSerializer.Deserialize<SimData>(gz) ?? new SimData();
+                    _data[mode] = (path, data);
+                    return data;
                 }
                 catch (Exception ex) { error = "Không đọc được file dữ liệu: " + ex.Message; return null; }
             }

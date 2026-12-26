@@ -23,6 +23,16 @@ Cột **Nội dung đã gửi** của trang Thiết bị hiển thị lô log g�
 
 Mỗi mốc 5 phút (đồng hồ thật), mỗi thiết bị lấy đoạn kế tiếp trong dữ liệu, rải đều các sự kiện trong 5 phút và gửi dần mỗi N giây. Cửa sổ 15 phút BE gom = 3 đoạn liên tiếp = cửa sổ gốc của dataset (khớp ~97% do ranh giới đầu ngày và chuỗi lặp).
 
+## Hai chế độ gửi log (tab trên trang Thiết bị)
+| Tab | Gửi gì | File dữ liệu | Mô hình phù hợp |
+|---|---|---|---|
+| Mã khái niệm (FPT) | `POST /api/ingest/logs` | `sim-2025-12-21.json.gz` | ART, Hồi quy logistic FPT |
+| Log thô (BGL) | `POST /api/ingest/raw` | `sim-bgl.json.gz` | Hồi quy logistic BGL |
+
+Mỗi tab có danh sách thiết bị riêng; bấm tab nào thì chỉ thiết bị của tab đó gửi log. Đổi mô hình trên trang Quản lý mô hình của hệ thống. Để mô hình không hợp với log thì hệ thống vẫn dự báo, chỉ kém chính xác hơn.
+
+Tạo `sim-bgl.json.gz` bằng `logTransformer/deploy-art-ai/tools/export_sim_raw.py` (dữ liệu BGL của Loghub, CC-BY-4.0). Trên VPS đặt vào `./data/simulator/`.
+
 ## Tạo dữ liệu phát lại từ dataset (pkl)
 pickle có thể chạy mã khi nạp, **chỉ mở trong container cách ly**:
 ```

@@ -17,12 +17,13 @@ from typing import Any, List, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from model_registry import (ModelEntry, ModelInvalid, ModelNotFound, ModelRegistry, read_concept_stats, read_entry)
+from log_parser import UNK_ID, LogParser
 from runtimes import load_runtime
 
 load_dotenv()
@@ -35,6 +36,8 @@ if not API_KEY:
 RATE_LIMIT_HEALTH = os.getenv("RATE_LIMIT_HEALTH", "60/minute")
 RATE_LIMIT_FORWARD = os.getenv("RATE_LIMIT_FORWARD", "100/minute")
 RATE_LIMIT_ADMIN = os.getenv("RATE_LIMIT_ADMIN", "60/minute")
+RATE_LIMIT_PARSE = os.getenv("RATE_LIMIT_PARSE", "1200/minute")
+MAX_PARSE_MESSAGES = 5000
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
@@ -61,6 +64,15 @@ class ForwardRequest(BaseModel):
 
 class ForwardResponse(BaseModel):
     logits: List[List[float]]
+
+
+class RawMessage(BaseModel):
+    message: str
+    severity: Optional[int] = Field(default=None, ge=0, le=7)
+
+
+class ParseRequest(BaseModel):
+    messages: List[RawMessage] = Field(max_length=MAX_PARSE_MESSAGES)
 
 
 _load_lock = threading.Lock()
@@ -174,6 +186,31 @@ def concept_stats(request: Request, name: str, x_api_key: str = Header(None)):
         return read_concept_stats(_require_entry(name))
     except ModelInvalid as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+_parsers = {}  # (đường dẫn, thời điểm sửa, kích thước) -> LogParser
+
+
+@app.post("/models/{name}/parse")
+@limiter.limit(RATE_LIMIT_PARSE)
+def parse_logs(request: Request, name: str, req: ParseRequest, x_api_key: str = Header(None)):
+    """Đổi log thô thành mã khái niệm theo từ điển đi kèm mô hình; mẫu lạ hoặc mô hình không có từ điển -> [UNK]."""
+    _require_key(x_api_key)
+    path = _require_entry(name).dictionary_path
+    if path is None:
+        return {"concepts": [UNK_ID] * len(req.messages)}
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    parser = _parsers.get(key)
+    if parser is None:
+        try:
+            parser = LogParser.load(path)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=f"dictionary.json không hợp lệ: {exc}") from exc
+        for old in [k for k in _parsers if k[0] == key[0]]:
+            _parsers.pop(old, None)
+        _parsers[key] = parser
+    return {"concepts": [parser.concept(m.message, m.severity) for m in req.messages]}
 
 
 @app.post("/models/{name}/check")

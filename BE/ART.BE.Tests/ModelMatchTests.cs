@@ -3,7 +3,7 @@ using ART.BE.IL.Inference;
 
 namespace ART.BE.Tests;
 
-/// <summary>NFR03: đối chiếu trọng số và từ điển AI server đã nạp với bản ghi phiên bản đang kích hoạt</summary>
+/// <summary>NFR03: đối chiếu trọng số AI server đã nạp với bản ghi phiên bản đang kích hoạt</summary>
 public class ModelMatchTests
 {
     private static List<string> Check(string artPath, int? concepts, AiServerInfo info, List<string>? warn = null)
@@ -26,12 +26,21 @@ public class ModelMatchTests
     }
 
     [Fact]
-    public void KhacKichThuocTuDien_BaoLoi()
+    public void KhacKichThuocTuDien_KhongChan_ChiGhiNhatKy()
     {
-        var errors = Check("/models/art/weights_v2.5.pt", 8120, new(true, "weights_v2.5.pt", 5000));
-        Assert.Single(errors);
-        Assert.Contains("5000", errors[0]);
+        var warn = new List<string>();
+        Assert.Empty(Check("/models/art/weights_v2.5.pt", 8120, new(true, "weights_v2.5.pt", 5000), warn));
+        Assert.Contains("5000", Assert.Single(warn));
     }
+
+    [Theory]
+    [InlineData(8120, 325, 325)]
+    [InlineData(325, 8120, 325)]
+    [InlineData(8120, null, 8120)]
+    [InlineData(null, 325, 325)]
+    [InlineData(null, null, 0)]
+    public void GioiHanMa_LayTuDienNhoHon(int? dictionary, int? served, int expected)
+        => Assert.Equal(expected, InferenceService.ConceptLimit(dictionary, served));
 
     [Fact]
     public void AiServerCu_KhongBaoThongTin_ChiCanhBao()

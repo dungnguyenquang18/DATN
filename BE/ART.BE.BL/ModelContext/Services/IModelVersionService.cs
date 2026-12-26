@@ -34,6 +34,9 @@ namespace ART.BE.BL.ModelContext.Services
 
         /// <summary>Số mã trong từ điển của mô hình đang kích hoạt; null nếu chưa kích hoạt bản nào</summary>
         Task<int?> GetActiveConceptCountAsync();
+
+        /// <summary>Tên mô hình đang kích hoạt trên AI server; null nếu chưa kích hoạt hoặc là bản ghi kiểu cũ</summary>
+        Task<string?> GetActiveModelKeyAsync();
     }
 
     public interface ILogDictionaryService

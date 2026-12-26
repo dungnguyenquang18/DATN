@@ -23,6 +23,7 @@ NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 ART_WEIGHTS = ("model.safetensors", "pytorch_model.bin")
 MANIFEST = "manifest.json"
 CONCEPT_STATS = "concept_stats.json"
+DICTIONARY = "dictionary.json"  # tùy chọn: để gán mã cho log thô
 
 _hash_cache: Dict[tuple, str] = {}
 _hash_lock = threading.Lock()
@@ -54,6 +55,11 @@ class ModelEntry:
         p = self.path / CONCEPT_STATS
         return p if p.is_file() else None
 
+    @property
+    def dictionary_path(self) -> Optional[Path]:
+        p = self.path / DICTIONARY
+        return p if p.is_file() else None
+
     def describe(self) -> Dict[str, Any]:
         metrics = self.manifest.get("metrics")
         return {
@@ -63,6 +69,7 @@ class ModelEntry:
             "sha256": self.sha256,
             "vocab_size": self.vocab_size,
             "has_concept_stats": self.concept_stats_path is not None,
+            "accepts_raw_logs": self.dictionary_path is not None,
             "dictionary_version": self.manifest.get("dictionary_version"),
             "description": self.manifest.get("description"),
             "recommended_threshold": self.manifest.get("recommended_threshold"),

@@ -229,3 +229,9 @@ def test_logreg_khop_sklearn_va_xu_ly_ma_dac_biet(tmp_path):
     # mã đệm/mở đầu bị bỏ qua, mã ngoài từ điển tính là [UNK]
     assert rt.forward([[0, 3, 7]], [[0]]) == rt.forward([[7]], [[0]])
     assert rt.forward([[7, 999]], [[0]]) == rt.forward([[7, 1]], [[0]])
+
+
+def test_ma_va_thiet_bi_la_thanh_unk():
+    known = runtimes.ArtRuntime._known
+    assert known([[3, 5, 8119], [8120, -1]], 8120) == [[3, 5, 8119], [1, 1]]
+    assert known([[100001]], None) == [[100001]]

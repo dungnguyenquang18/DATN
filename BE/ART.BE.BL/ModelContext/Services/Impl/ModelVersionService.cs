@@ -91,8 +91,6 @@ namespace ART.BE.BL.ModelContext.Services.Impl
             {
                 var active = await repo.GetAllAsync(m => m.IsActive && m.Id != target.Id);
                 var previous = active.FirstOrDefault();
-                if (previous != null && previous.DictionaryId != target.DictionaryId)
-                    warnings.Add($"Từ điển đã đổi sang '{dictionary.Version}': nguồn gửi log phải ánh xạ theo từ điển này, nếu không mã khái niệm sẽ bị hiểu sai");
 
                 await _unitOfWork.BeginTransactionAsync();
                 try
@@ -266,6 +264,9 @@ namespace ART.BE.BL.ModelContext.Services.Impl
 
         public async Task<int?> GetActiveConceptCountAsync()
             => await _unitOfWork.Repository<ModelVersion>().GetFirstAsync(m => m.IsActive, m => (int?)m.Dictionary.ConceptCount);
+
+        public Task<string?> GetActiveModelKeyAsync()
+            => _unitOfWork.Repository<ModelVersion>().GetFirstAsync(m => m.IsActive, m => m.ModelKey);
 
         private async Task<ModelVersion> GetRequiredAsync(Guid id)
             => await _unitOfWork.Repository<ModelVersion>().GetFirstAsync(m => m.GuidId == id)

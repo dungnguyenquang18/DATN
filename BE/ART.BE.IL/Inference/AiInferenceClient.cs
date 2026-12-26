@@ -80,11 +80,21 @@ namespace ART.BE.IL.Inference
             return raw.Where(kv => int.TryParse(kv.Key, out _)).ToDictionary(kv => int.Parse(kv.Key), kv => Math.Clamp(kv.Value, 0, 1));
         }
 
-        private async Task<T> SendAsync<T>(HttpMethod method, string path, CancellationToken ct)
+        public async Task<IReadOnlyList<int>> ParseLogsAsync(string name, IReadOnlyList<RawLogMessage> messages, CancellationToken ct)
+        {
+            if (messages.Count == 0) return [];
+            var body = JsonContent.Create(new { messages = messages.Select(m => new { message = m.Message, severity = m.Severity }) });
+            var res = await SendAsync<ParseResponse>(HttpMethod.Post, $"models/{Uri.EscapeDataString(name)}/parse", ct, body);
+            if (res.Concepts.Count != messages.Count)
+                throw new AiServerException($"AI server trả {res.Concepts.Count} mã cho {messages.Count} dòng log");
+            return res.Concepts;
+        }
+
+        private async Task<T> SendAsync<T>(HttpMethod method, string path, CancellationToken ct, HttpContent? content = null)
         {
             try
             {
-                using var req = new HttpRequestMessage(method, path);
+                using var req = new HttpRequestMessage(method, path) { Content = content };
                 using var res = await _http.Value.SendAsync(req, ct);
                 if (!res.IsSuccessStatusCode)
                     throw new AiServerException(ReadError(await res.Content.ReadAsStringAsync(ct), (int)res.StatusCode), (int)res.StatusCode);
@@ -153,6 +163,11 @@ namespace ART.BE.IL.Inference
         private sealed class ForwardResponse
         {
             [JsonPropertyName("logits")] public List<double[]> Logits { get; set; } = [];
+        }
+
+        private sealed class ParseResponse
+        {
+            [JsonPropertyName("concepts")] public List<int> Concepts { get; set; } = [];
         }
 
         private sealed class ModelListResponse

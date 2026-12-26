@@ -12,11 +12,14 @@ namespace ART.Simulator.Services
 
         public record IngestResult(bool Ok, HttpStatusCode Status, string Message);
 
-        public async Task<IngestResult> SendAsync(SimDevice dev, IReadOnlyList<(DateTime Ts, int C)> events, CancellationToken ct)
+        public async Task<IngestResult> SendAsync(SimDevice dev, IReadOnlyList<SimEvent> events, CancellationToken ct)
         {
-            var req = new HttpRequestMessage(HttpMethod.Post, store.Config.BackendUrl.TrimEnd('/') + "/api/ingest/logs")
+            var raw = dev.Mode == SimModes.Raw;
+            var req = new HttpRequestMessage(HttpMethod.Post, store.Config.BackendUrl.TrimEnd('/') + (raw ? "/api/ingest/raw" : "/api/ingest/logs"))
             {
-                Content = JsonContent.Create(new { events = events.Select(e => new { ts = e.Ts.ToString("O"), concept = e.C }) })
+                Content = raw
+                    ? JsonContent.Create(new { events = events.Select(e => new { ts = e.Ts.ToString("O"), message = e.Message, severity = e.Severity }) })
+                    : JsonContent.Create(new { events = events.Select(e => new { ts = e.Ts.ToString("O"), concept = e.Concept }) })
             };
             req.Headers.Add("X-Api-Key", dev.ApiKey);
             try

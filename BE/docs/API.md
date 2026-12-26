@@ -52,6 +52,7 @@ Báo cáo ghi `POST /api/auth/login`; đường dẫn thật trong code là `/ap
 | POST | `/api/models/{id}/check` | AI server nạp thử, không đổi bản đang chạy |
 | POST | `/api/models/{id}/activate` | AI server nạp xong mới đổi bản kích hoạt; lỗi thì giữ bản cũ. Trả `{ model, warning }` |
 | POST | `/api/models/rollback` | Quay về bản chạy ngay trước đó |
+| POST | `/api/ingest/raw` | Nhận log thô `{ "events": [{ "ts", "message", "severity" }] }`, header `X-Api-Key` của thiết bị. Gán mã theo `dictionary.json` của mô hình đang kích hoạt, mẫu lạ hoặc mô hình không có từ điển thì thành `[UNK]`; AI server tạm ngừng thì trả 503 và không lưu, bên gửi gửi lại. `/api/ingest/logs` không đổi |
 | GET / POST | `/api/dictionaries` | Danh sách từ điển / nhập từ điển mới `{ "version": "v2", "templates": ["..."] }`, vị trí trong mảng là mã khái niệm. Từ điển đã nhập không sửa được |
 | GET / PUT | `/api/alert-policy` | Chính sách cảnh báo: `{ "mode": "Threshold", "value": 0.5, "topN": 10 }`. `value` là ngưỡng cảnh báo thiết bị, `topN` (số nguyên từ 1) là số thiết bị tối đa được cảnh báo mỗi chu kỳ, lấy từ xác suất cao xuống trong các thiết bị đạt ngưỡng |
 | POST | `/api/inference/run?windowEnd=` | Chạy tay một chu kỳ (để thử); bỏ trống = cửa sổ log mới nhất |
@@ -93,7 +94,7 @@ Worker `InferenceWorker` (JobRunner) gọi `IInferenceService.RunCycleAsync`. T�
 Mỗi chu kỳ: lấy phiên bản mô hình đang kích hoạt, chọn τ (tham số `windowEnd` hoặc mốc 5 phút gần nhất), với mỗi thiết bị đang giám sát lấy cửa sổ trong (τ − 15 phút, τ] từ MongoDB (hoặc từ bảng `LogWindows` khi `INFERENCE_SOURCE=postgres`), gọi AI server, ghi `Predictions`, áp chính sách cảnh báo, ghi `DeviceQualities` và `RunQualities`. Cửa sổ lấy từ Mongo được sao vào `LogWindows` (bỏ qua nếu đã có). Chạy lại cùng τ: chu kỳ đã `Done` thì bỏ qua, `Failed`/`Running` thì làm lại.
 
 ## Cấu hình (biến môi trường, xem `.env.example`)
-`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `AI_VERIFY_MODEL` (mặc định true: chu kỳ Failed nếu trọng số/từ điển AI server không khớp bản ghi phiên bản đang kích hoạt), `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, số mẫu log nguyên nhân mỗi thiết bị, 0 = tắt), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
+`AI_SERVER_URL`, `AI_SERVER_API_KEY`, `AI_SERVER_TIMEOUT_SECONDS`, `AI_BATCH_SIZE`, `AI_MAX_TOKENS`, `AI_UNK_CONCEPT_ID`, `AI_VOCAB_SIZE`, `AI_VERIFY_MODEL` (mặc định true: chu kỳ Failed nếu AI server chạy tệp trọng số khác bản ghi đang kích hoạt và không tự nạp lại được; log không hợp với mô hình thì không chặn, mã lạ thành `[UNK]`), `INFERENCE_WINDOW_MINUTES`, `INFERENCE_SOURCE`, `INFERENCE_CAUSE_TOPK` (mặc định 5, số mẫu log nguyên nhân mỗi thiết bị, 0 = tắt), `PSI_REFERENCE_PATH`, `MONGO_CONNECTION`, `MONGO_DB`, `MONGO_EVENT_TTL_HOURS`. Các biến suy luận cần có cả ở App (chạy tay, hub) lẫn JobRunner.
 
 ## Hợp đồng với AI server
 | Endpoint | Vào | Ra |

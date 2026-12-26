@@ -1,3 +1,4 @@
 # Trọng số mô hình không đưa vào git
 models/
 __pycache__/
+prepared/

@@ -215,8 +215,8 @@ namespace ART.BE.IL.Inference
 
             try
             {
-                if (opt.VerifyModel) await VerifyModelMatchesAsync(model, log, ct);
-                return await ExecuteAsync(model, run, start, tau, log, ct);
+                var served = opt.VerifyModel ? await VerifyModelMatchesAsync(model, log, ct) : null;
+                return await ExecuteAsync(model, run, start, tau, ConceptLimit(model.Dictionary?.ConceptCount, served), log, ct);
             }
             catch (Exception ex)
             {
@@ -247,12 +247,14 @@ namespace ART.BE.IL.Inference
         }
 
         /// <summary>
-        /// NFR03: tệp trọng số và từ điển AI server đã nạp phải khớp bản ghi phiên bản đang kích hoạt.
+        /// NFR03: tệp trọng số AI server đã nạp phải đúng bản ghi phiên bản đang kích hoạt, để kết quả không bị ghi nhầm tên mô hình.
+        /// Log không hợp với mô hình thì KHÔNG chặn: mã lạ thành [UNK], dự báo vẫn chạy và chỉ kém chính xác hơn.
         /// AI server quản lý nhiều mô hình: chạy sai bản (vừa khởi động lại, hoặc bị đổi bên ngoài) thì tự nạp lại đúng bản.
         /// AI server một mô hình: không tự nạp được nên chu kỳ bị chặn thay vì âm thầm dự báo bằng mô hình cũ.
         /// Trường nào AI server không báo (bản cũ) thì không đối chiếu được, chỉ ghi cảnh báo.
+        /// Trả về số mã của mô hình AI server đang chạy.
         /// </summary>
-        private async Task VerifyModelMatchesAsync(ModelVersion model, Action<string> log, CancellationToken ct)
+        private async Task<int?> VerifyModelMatchesAsync(ModelVersion model, Action<string> log, CancellationToken ct)
         {
             var info = await EnsureServingAsync(ai, model, log, ct);
 
@@ -264,7 +266,12 @@ namespace ART.BE.IL.Inference
             foreach (var w in warnings) log("Cảnh báo: " + w);
             if (errors.Count > 0)
                 throw new InvalidOperationException("AI server không khớp phiên bản mô hình đang kích hoạt: " + string.Join("; ", errors));
+            return info.VocabSize;
         }
+
+        /// <summary>Số mã dùng được: nhỏ hơn trong từ điển đã khai báo và mô hình AI server đang chạy; 0 = không giới hạn</summary>
+        internal static int ConceptLimit(int? dictionary, int? served)
+            => new[] { dictionary, served }.Where(v => v > 0).Min() ?? 0;
 
         /// <summary>So thông tin AI server báo với bản ghi phiên bản; trả về các điểm không khớp, điểm không đối chiếu được đưa vào warnings.</summary>
         internal static List<string> FindModelMismatches(string modelName, string artPath, int? conceptCount, AiServerInfo info, List<string> warnings)
@@ -279,11 +286,11 @@ namespace ART.BE.IL.Inference
             if (info.VocabSize == null)
                 warnings.Add("AI server không báo kích thước từ điển, không đối chiếu được (cần cập nhật AI server)");
             else if (conceptCount != null && info.VocabSize != conceptCount)
-                errors.Add($"từ điển AI server có {info.VocabSize} mã, bản ghi '{modelName}' khai báo {conceptCount} mã");
+                warnings.Add($"từ điển AI server có {info.VocabSize} mã, bản ghi '{modelName}' khai báo {conceptCount} mã; mã vượt quá được đổi thành [UNK]");
             return errors;
         }
 
-        private async Task<InferenceRunResultDto> ExecuteAsync(ModelVersion model, InferenceRun run, DateTime start, DateTime tau, Action<string> log, CancellationToken ct)
+        private async Task<InferenceRunResultDto> ExecuteAsync(ModelVersion model, InferenceRun run, DateTime start, DateTime tau, int conceptCount, Action<string> log, CancellationToken ct)
         {
             var devices = await db.Set<Device>().AsNoTracking().Where(d => d.IsMonitored)
                 .Select(d => new { d.Id, d.ExternalId }).OrderBy(d => d.Id).ToListAsync(ct);
@@ -293,8 +300,6 @@ namespace ART.BE.IL.Inference
             var hist = new Dictionary<int, long>();                           // phân phối mã khái niệm của cả chu kỳ (để tính PSI)
             var tokenMap = new Dictionary<long, (int[] Tokens, int[] DeviceIds)>(); // chuỗi đã gửi AI, để ước lượng nguyên nhân cho thiết bị cảnh báo
             int predicted = 0, missing = 0;
-
-            var conceptCount = model.Dictionary?.ConceptCount ?? 0;
 
             var mongo = UseMongo;
             var mongoWindows = mongo ? await store.ReadWindowsAsync(start, tau, ct) : null;

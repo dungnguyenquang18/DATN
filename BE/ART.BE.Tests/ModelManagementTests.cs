@@ -103,12 +103,12 @@ public class ModelManagementTests
     }
 
     [Fact]
-    public async Task KichHoat_DoiTuDien_CanhBaoNguonGuiLog()
+    public async Task KichHoat_DoiTuDien_KhongCanhBao()
     {
         Model("A", "art", "sha-art", active: true);
         var v2 = _db.Seed(new LogDictionary { Version = "v2", ConceptCount = 100 });
         var b = Model("B", "logreg", "sha-lr", dict: v2);
-        Assert.Contains("'v2'", (await _service.ActivateAsync(b.GuidId)).Warning);
+        Assert.Null((await _service.ActivateAsync(b.GuidId)).Warning);
     }
 
     [Fact]
@@ -334,6 +334,7 @@ public class ModelManagementTests
         }
 
         public Task<IReadOnlyDictionary<int, double>> GetConceptStatsAsync(string name, CancellationToken ct) => throw new NotSupportedException();
+        public Task<IReadOnlyList<int>> ParseLogsAsync(string name, IReadOnlyList<RawLogMessage> messages, CancellationToken ct) => throw new NotSupportedException();
         public Task<IReadOnlyList<double[]>> ForwardAsync(IReadOnlyList<AiForwardItem> items, CancellationToken ct, string? expectedModel = null) => throw new NotSupportedException();
     }
 

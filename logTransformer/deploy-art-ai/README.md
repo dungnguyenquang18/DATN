@@ -7,6 +7,8 @@ Lớp mỏng trên image `dungnq57/logbert-fastapi-full`: giữ nguyên kiến t
 | `fastapi_infer.py` | API |
 | `model_registry.py` | Đọc thư mục mô hình, mã băm, thống kê gợi ý log |
 | `runtimes.py` | Cách chạy từng loại mô hình (`art`, `logreg`). Thêm loại mới: viết một lớp có `forward()` rồi khai báo trong `RUNTIMES` |
+| `log_parser.py` | Đưa log thô của mọi nguồn về chuẩn chung, khai phá từ điển bằng Drain3, gán mã khái niệm |
+| `tools/prepare_logs.py`, `tools/train_site.py` | Dựng dữ liệu và mô hình cho một hệ thống mới từ log thô |
 | `tools/train_logreg.py` | Huấn luyện và đóng gói mô hình thử nghiệm Hồi quy logistic |
 
 ## Cấu hình
@@ -16,7 +18,7 @@ Lớp mỏng trên image `dungnq57/logbert-fastapi-full`: giữ nguyên kiến t
 | `MODELS_DIR` | Thư mục chứa các mô hình. Không đặt thì chỉ chạy một mô hình ở `MODEL_DIR` như trước |
 | `MODEL_DIR` | Mô hình dựng sẵn trong image; được liệt kê cùng kho và nạp mặc định lúc khởi động |
 | `MODEL_NAME` | Đổi mô hình nạp lúc khởi động. Không bắt buộc: đầu mỗi chu kỳ BE tự yêu cầu nạp bản đang kích hoạt |
-| `RATE_LIMIT_HEALTH`, `RATE_LIMIT_FORWARD`, `RATE_LIMIT_ADMIN` | Giới hạn tần suất |
+| `RATE_LIMIT_HEALTH`, `RATE_LIMIT_FORWARD`, `RATE_LIMIT_ADMIN`, `RATE_LIMIT_PARSE` | Giới hạn tần suất |
 
 ## Thư mục mô hình
 ```
@@ -26,6 +28,7 @@ models/
 ```
 - Tên thư mục: chữ, số, `.`, `_`, `-`, tối đa 100 ký tự. Mỗi phiên bản một thư mục, **không sửa tệp sau khi đã đăng ký**: BE đối chiếu mã băm và sẽ từ chối.
 - `manifest.json`: `type`, `vocab_size`, `dictionary_version`, `description`, `recommended_threshold`, `metrics` (`precision`, `recall`, `f1`, `auc_roc`). Các chỉ số được điền sẵn khi đăng ký.
+- `dictionary.json` (tùy chọn): từ điển mẫu log. Dùng để gán mã cho log thô; không có tệp này thì mọi dòng log thô thành `[UNK]`.
 - `concept_stats.json`: P(sự cố | mã khái niệm). Thiếu thì hệ thống vẫn dự báo nhưng không gợi ý mẫu log. Tạo cho ART bằng `BE/tools/pkl/export_concept_stats.py`.
 
 ## Triển khai trên máy Windows đang chạy container `art-ai`
@@ -54,8 +57,27 @@ Mọi API trừ `/health` cần header `x-api-key`.
 | POST | `/models/{name}/check` | Nạp thử, không đổi bản đang chạy |
 | POST | `/models/{name}/load` | Nạp xong mới thay bản đang chạy; lỗi 422 thì giữ bản cũ |
 | GET | `/models/{name}/concept-stats` | Thống kê gợi ý log |
+| POST | `/models/{name}/parse` | Đổi log thô `{messages: [{message, severity}]}` thành mã khái niệm |
 
 Nạp mô hình mới khi bản cũ còn phục vụ nên bộ nhớ phải đủ cho hai mô hình cùng lúc. Chạy một tiến trình uvicorn (mặc định): nhiều worker sẽ giữ mô hình khác nhau.
+
+## Dùng cho hệ thống khác, từ log thô
+```
+pip install numpy scipy scikit-learn pandas pytz drain3
+python tools/prepare_logs.py BGL.zip --format bgl --split 0.825 0.065 0.11 --out prepared/bgl
+python tools/train_site.py prepared/bgl --target detect --dictionary-version bgl-v1 --out models/logreg-bgl
+python tools/export_sim_raw.py BGL.zip --format bgl --start 2005-12-12 --days 3 --out ../../BE/ART.Simulator/data/sim-bgl.json.gz
+```
+1. `prepare_logs.py` đọc log (`bgl`, `syslog`, hoặc `jsonl` cho mọi nguồn khác), che giá trị biến thiên, khai phá từ điển và dựng cửa sổ 15 phút. Nhãn sự cố nằm trong log hoặc trong tệp CSV `device,ts`.
+2. `train_site.py` huấn luyện, chọn ngưỡng trên tập kiểm định, chấm trên tập kiểm thử và đóng gói thư mục mô hình.
+3. Trên web: nhập `dictionary.json` thành từ điển mới, đăng ký và kích hoạt mô hình. Nguồn log gửi `POST /api/ingest/raw`.
+4. `export_sim_raw.py` (tùy chọn) cắt một đoạn log để Simulator phát lại ở tab Log thô. Ở ví dụ trên, mô hình học đến 27/11, chọn ngưỡng đến 11/12, phát lại từ 12/12/2005.
+
+Khi vận hành thật, mỗi hệ thống nên có bản cài và cơ sở dữ liệu riêng: một bản cài chỉ chạy một từ điển tại một thời điểm.
+
+Mô hình phải học từ log và nhãn của chính hệ thống đó. Dùng mô hình của hệ thống khác thì vẫn dự báo được, nhưng kết quả không đáng tin.
+
+Dữ liệu BGL: Loghub (https://github.com/logpai/loghub), giấy phép CC-BY-4.0, phải trích dẫn khi dùng.
 
 ## Mô hình thử nghiệm Hồi quy logistic
 ```
@@ -66,6 +88,6 @@ Cùng thiết lập với mô hình trong báo cáo (chuẩn hóa, tham số, c�
 
 ## Kiểm thử
 ```
-pip install fastapi slowapi httpx pytest numpy python-dotenv scikit-learn
+pip install fastapi slowapi httpx pytest numpy python-dotenv scikit-learn scipy pandas pytz drain3
 pytest tests
 ```

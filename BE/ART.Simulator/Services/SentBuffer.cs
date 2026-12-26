@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using ART.Simulator.Models;
 
 namespace ART.Simulator.Services
 {
@@ -10,7 +11,7 @@ namespace ART.Simulator.Services
     {
         public const int Capacity = 1000;
 
-        public readonly record struct Item(long Seq, DateTime TsUtc, int Concept);
+        public readonly record struct Item(long Seq, DateTime TsUtc, string Text);
 
         /// <param name="LastSeq">Số thứ tự của sự kiện mới nhất (0 nếu chưa có), dùng làm mốc "after" cho lần lấy tiếp theo</param>
         /// <param name="LastBatchUtc">Thời điểm gửi lô gần nhất</param>
@@ -28,7 +29,7 @@ namespace ART.Simulator.Services
 
         private readonly ConcurrentDictionary<string, Ring> _rings = new();
 
-        public void Record(string deviceId, IReadOnlyList<(DateTime Ts, int C)> events)
+        public void Record(string deviceId, IReadOnlyList<SimEvent> events)
         {
             if (events.Count == 0) return;
             var ring = _rings.GetOrAdd(deviceId, _ => new Ring());
@@ -36,7 +37,7 @@ namespace ART.Simulator.Services
             {
                 foreach (var e in events)
                 {
-                    ring.Items.AddLast(new Item(++ring.Seq, e.Ts, e.C));
+                    ring.Items.AddLast(new Item(++ring.Seq, e.Ts, e.Text));
                     if (ring.Items.Count > Capacity) ring.Items.RemoveFirst();
                 }
                 ring.LastBatchUtc = DateTime.UtcNow;
