@@ -188,9 +188,9 @@ FR03 & Xem trạng thái hệ thống & Hiển thị danh sách cảnh báo theo
 FR04 & Xem và tìm kiếm thông tin chi tiết & Hiển thị thiết bị, cửa sổ thời gian, xác suất dự báo và các mẫu log được xếp theo xác suất sự cố có điều kiện. Mỗi mẫu có nội dung và số lần xuất hiện. Cho phép tra cứu lịch sử dự báo và log gần đây của thiết bị theo khoảng thời gian. \\ \hline
 FR05 & Xem chất lượng dữ liệu & Hiển thị chất lượng dữ liệu theo chu kỳ gồm tổng số log và tỉ lệ \texttt{[UNK]} và theo thiết bị với các trạng thái Ok, mất log hoặc nhiều \texttt{[UNK]}. \\ \hline
 FR06 & Quản lý thiết bị & Quản trị viên quản lý danh sách thiết bị giám sát: thêm thiết bị, bật/tắt giám sát, cấp và thu hồi khóa API dùng để gửi log của từng thiết bị. \\ \hline
-FR07 & Quản lý phiên bản mô hình dự báo & Quản trị viên đăng ký bản ghi phiên bản cùng đường dẫn tệp trọng số và từ điển mẫu log tương ứng. Sau khi kích hoạt thành công, chỉ bản ghi được chọn có trạng thái đang kích hoạt. \\ \hline
-FR08 & Quản lý chính sách cảnh báo & Quản trị viên cấu hình chính sách cảnh báo: theo ngưỡng xác suất hoặc theo N thiết bị có xác suất cao nhất tùy năng lực trực. \\ \hline
-FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành concept token tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. \\ \hline
+FR07 & Quản lý phiên bản mô hình dự báo & Quản trị viên đăng ký phiên bản bằng cách tải bộ tệp mô hình lên từ giao diện hoặc chọn mô hình có sẵn trên AI server, kèm từ điển mẫu log tương ứng. Khi kích hoạt, AI server nạp mô hình được chọn mà không cần khởi động lại. Tại một thời điểm chỉ có một phiên bản đang kích hoạt. \\ \hline
+FR08 & Quản lý chính sách cảnh báo & Quản trị viên cấu hình chính sách cảnh báo: ngưỡng xác suất và số thiết bị cảnh báo tối đa (Top N) trong mỗi chu kỳ tùy năng lực trực. Trong các thiết bị đạt ngưỡng, chỉ N thiết bị có xác suất cao nhất được cảnh báo. \\ \hline
+FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành concept token tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. Ngoài ra, hệ thống nhận được log thô chưa gán mã. Đây là tính năng hỗ trợ thêm để tăng tính ứng dụng và linh hoạt cho hệ thống. \\ \hline
 \end{longtable}
 }
 
@@ -220,10 +220,10 @@ Bảng~\ref{tab:yeu-cau-phi-chuc-nang} liệt kê các yêu cầu phi chức nă
 NFR01 & Hiệu năng & Khi phát lại log bằng Simulator và suy luận ART v2 trên CPU, thời gian xử lý mỗi chu kỳ hoàn thành không được vượt quá 100 giây. Thời gian trung bình của các chu kỳ hoàn thành không được vượt quá 35 giây. Thời gian được tính từ khi bắt đầu đọc cửa sổ log 15 phút đến khi ghi xong kết quả vào PostgreSQL. \\ \hline
 NFR02 & Độ tin cậy & Chu kỳ lỗi không làm hỏng kết quả của chu kỳ trước, trạng thái từng chu kỳ gồm Running, Done hoặc Failed được ghi lại. Việc chạy lại một chu kỳ cho cùng cửa sổ không tạo bản ghi trùng nhờ ràng buộc duy nhất theo mốc $\tau$ kết hợp advisory lock của PostgreSQL nhằm tránh hai tiến trình xử lý cùng một mốc. \\ \hline
 NFR03 & Khả năng truy vết & Mỗi chu kỳ lưu mã bản ghi phiên bản đang kích hoạt để truy vết mô hình và từ điển của kết quả dự báo. Trước khi chạy chu kỳ, tệp trọng số đã nạp và từ điển đang dùng phải khớp với bản ghi đó. \\ \hline
-NFR04 & Khối lượng cảnh báo & Số cảnh báo sai nằm trong khả năng xử lý của đội ngũ NOC gồm 21 người, chính sách cảnh báo cho phép giới hạn theo ngưỡng hoặc Top N. \\ \hline
+NFR04 & Khối lượng cảnh báo & Số cảnh báo sai nằm trong khả năng xử lý của đội ngũ NOC gồm 21 người, chính sách cảnh báo cho phép giới hạn bằng ngưỡng kết hợp Top N. \\ \hline
 NFR05 & Bảo mật & Yêu cầu đăng nhập áp dụng cho các API ngoài nhóm đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống và nhận log. API nhận log xác thực bằng khóa API. Hệ thống chỉ lưu giá trị băm SHA-256 của khóa. Quyền truy cập được kiểm tra theo vai trò. Chức năng quản trị dành riêng cho quản trị viên. \\ \hline
-NFR06 & Khả năng bảo trì & Dịch vụ suy luận tách biệt với máy chủ ứng dụng và giao diện. Khi khởi động, dịch vụ nạp tệp trọng số và từ điển theo cấu hình triển khai. Người vận hành đổi phiên bản bằng cách cập nhật cấu hình rồi khởi động lại dịch vụ. \\ \hline
-NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. \\ \hline
+NFR06 & Khả năng bảo trì & Dịch vụ suy luận tách biệt với máy chủ ứng dụng và giao diện. Quản trị viên đổi phiên bản mô hình thuộc các loại được hỗ trợ trên giao diện web, không cần sửa mã nguồn hay khởi động lại dịch vụ. Nếu mô hình mới nạp lỗi, mô hình cũ tiếp tục phục vụ. \\ \hline
+NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner và dịch vụ suy luận có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. Địa chỉ các dịch vụ được khai báo bằng biến môi trường nên hệ thống có thể chuyển sang máy chủ mới mà không sửa mã nguồn. \\ \hline
 \end{longtable}
 }
 

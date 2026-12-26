@@ -135,77 +135,48 @@
 \begin{document}
 
 \hypersetup{pageanchor=false}
+\newgeometry{left=2.9cm,right=2.9cm,top=2.7cm,bottom=2.9cm}
 \begin{titlepage}
-    \begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
-        \draw[blue!70!black,line width=4pt]
-        ([xshift=1cm,yshift=1.5cm]current page.south west) coordinate (A)
-        -- ([xshift=-1cm,yshift=1.5cm]current page.south east) coordinate (B)
-        -- ([xshift=-1cm,yshift=-1.5cm]current page.north east) coordinate (C)
-        -- ([xshift=1cm,yshift=-1.5cm]current page.north west) coordinate (D)
-        -- cycle;
-
-        % Viền gấp khúc trong
-        \draw ([yshift=0.5cm,xshift=-0.5cm]C)-- ([yshift=0.5cm,xshift=0.5cm]D)--
-        ([yshift=-0.5cm,xshift=0.5cm]D) --([yshift=-0.5cm,xshift=-0.5cm]D)
-        --([yshift=0.5cm,xshift=-0.5cm]A)--([yshift=0.5cm,xshift=0.5cm]A)
-        --([yshift=-0.5cm,xshift=0.5cm]A)-- ([yshift=-0.5cm,xshift=-0.5cm]B)
-        --([yshift=0.5cm,xshift=-0.5cm]B)--([yshift=0.5cm,xshift=0.5cm]B)
-        --([yshift=-0.5cm,xshift=0.5cm]C)--([yshift=-0.5cm,xshift=-0.5cm]C)
-        --([yshift=0.5cm,xshift=-0.5cm]C);
-
-        \draw ([yshift=-0.3cm,xshift=0.3cm]C)-- ([yshift=-0.3cm,xshift=-0.3cm]D)--
-        ([yshift=0.3cm,xshift=-0.3cm]D) --([yshift=0.3cm,xshift=0.3cm]D)
-        --([yshift=-0.3cm,xshift=0.3cm]A)--([yshift=-0.3cm,xshift=-0.3cm]A)
-        --([yshift=0.3cm,xshift=-0.3cm]A)-- ([yshift=0.3cm,xshift=0.3cm]B)
-        --([yshift=-0.3cm,xshift=0.3cm]B)--([yshift=-0.3cm,xshift=-0.3cm]B)
-        --([yshift=0.3cm,xshift=-0.3cm]C)--([yshift=0.3cm,xshift=0.3cm]C)
-        --([yshift=-0.3cm,xshift=0.3cm]C);
-    \end{tikzpicture}
-
+    \fontfamily{qtm}\selectfont
+    % Khung viền đơn
+    \begin{tikzpicture}[remember picture,overlay]
+        \draw[black,line width=1.5pt]
+        ([xshift=2.2cm,yshift=2.2cm]current page.south west)
+        rectangle ([xshift=-2.2cm,yshift=-2.2cm]current page.north east);
+    \end{tikzpicture}%
     \begin{center}
-        % \vspace*{pt}
-        {\fontsize{13pt}{18pt}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}}\\[4pt]
-        {\fontsize{12pt}{17pt}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN 1}}\\[6pt]
-        \hdashrule[0.5ex]{6cm}{1pt}{2mm 0.5mm}
+        {\fontsize{15pt}{21pt}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}}\\[4pt]
+        {\fontsize{14pt}{19pt}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN I}}\\[-4pt]
+        \rule{5.6cm}{1pt}
+
+        \vspace{16pt}
+        \includegraphics[trim=122bp 1bp 121bp 1bp,clip,height=4.7cm]{ptit.png}
+
+        \vspace{14pt}
+        {\fontsize{18pt}{26pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
+
+        \vspace{16pt}
+        {\fontsize{14pt}{20pt}\selectfont \textbf{ĐỀ TÀI:}}\\[4pt]
+        {\fontsize{15pt}{19pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG\\ DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE\\ HẠ TẦNG INTERNET}\par}
     \end{center}
 
-    \vspace{8pt}
-    \begin{center}
-        \IfFileExists{ptit.png}{%
-            \includegraphics[scale=0.52]{ptit.png}%
-        }{%
-            \fbox{\parbox{4.2cm}{\centering\vspace{0.7cm}\textit{[Logo PTIT: ptit.png]}\vspace{0.7cm}}}%
-        }
-
-        \vspace{12pt}
-        {\fontsize{17.5pt}{24pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
-
-
-        % \vspace{0pt}
-        % {\fontsize{15pt}{21pt}\selectfont \textbf{Nghiên cứu và xây dựng hệ thống dự báo sự cố thiết bị trong core hạ tầng internet}}
-        % {\fontsize{15pt}{21pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
-        \makebox[\linewidth][l]{\hspace*{0.4cm}{\fontsize{12pt}{17pt}\selectfont Đề tài:}}\\[4pt]
-        {\fontsize{14pt}{19pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE HẠ TẦNG INTERNET}}
-    \end{center}
-
-    \vspace{10pt}
-    \begin{adjustwidth}{0.8cm}{0.5cm}
-        \begin{tabbing}
-            \hspace{6.2cm} \= \kill
-            \textbf{Giảng viên hướng dẫn:} \> \textbf{TS. Nguyễn Kiều Linh} \\[6pt]
-            \textbf{Sinh viên thực hiện:} \> \textbf{Bùi Công Bắc--B22DCCN073} \\[3pt]
-             \> \textbf{Nguyễn Quang Dũng--B22DCCN133} \\[3pt]
-             \> \textbf{Hoàng Cao Nguyên--B22DCCN589} \\[6pt]
-            \textbf{Ngành:} \> \textbf{Công nghệ thông tin} \\
-        \end{tabbing}
-    \end{adjustwidth}
+    \vspace{12pt}
+    {\fontsize{14pt}{20pt}\selectfont\bfseries
+    \renewcommand{\arraystretch}{1.1}
+    \hspace*{0.6cm}\begin{tabular}{@{}p{4.9cm}@{:\ }l@{}}
+        Giảng viên hướng dẫn & TS. Nguyễn Kiều Linh \\
+        Sinh viên thực hiện & Bùi Công Bắc -- B22DCCN073 \\
+        \multicolumn{1}{@{}p{4.9cm}@{\phantom{:\ }}}{} & Nguyễn Quang Dũng -- B22DCCN133 \\
+        \multicolumn{1}{@{}p{4.9cm}@{\phantom{:\ }}}{} & Hoàng Cao Nguyên -- B22DCCN589 \\
+        Ngành & Công nghệ thông tin \\
+    \end{tabular}\par}
 
     \vfill
     \begin{center}
-        \textbf{Hà Nội, 2026}
+        {\fontsize{14pt}{20pt}\selectfont \textbf{Hà Nội, 2026}}
     \end{center}
-    \vspace{4pt}
 \end{titlepage}
+\restoregeometry
 
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
