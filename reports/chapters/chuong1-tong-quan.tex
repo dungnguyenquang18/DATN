@@ -100,22 +100,31 @@ Log được gom thành chuỗi concept token tuần tự theo từng thiết b�
 
 Bảng~\ref{tab:phan-bo-nhan-su-co} trình bày phân bố nhãn trên 58 thiết bị và thống kê riêng bốn nhóm sự cố. Mẫu dương chiếm 6,73\%, trong đó lỗi line card chiếm phần lớn.
 
-\begin{table}[H]
-\centering
+{
 \footnotesize
-\caption{Phân bố nhãn sự cố}
-\label{tab:phan-bo-nhan-su-co}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{1.62cm}|>{\raggedright\arraybackslash}p{3.66cm}|>{\raggedright\arraybackslash}p{2.33cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{3.13cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{1.62cm}|>{\raggedright\arraybackslash}p{3.66cm}|>{\raggedright\arraybackslash}p{2.33cm}|>{\raggedright\arraybackslash}p{2.75cm}|>{\raggedright\arraybackslash}p{3.13cm}|}
+\caption{Phân bố nhãn sự cố} \label{tab:phan-bo-nhan-su-co} \\
 \hline
 \textbf{Nhãn} & \textbf{Loại sự cố} & \textbf{Số mẫu} & \textbf{Tỉ lệ (\%)} & \textbf{Số thiết bị} \\ \hline
+\endfirsthead
+\multicolumn{5}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Nhãn} & \textbf{Loại sự cố} & \textbf{Số mẫu} & \textbf{Tỉ lệ (\%)} & \textbf{Số thiết bị} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
+\endhead
+\noalign{\vskip-\arrayrulewidth}\hline
+\multicolumn{5}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
 0 & Không sự cố & 550.584 & 93,27 & 58 \\ \hline
 1 & Tất cả sự cố & 39.727 & 6,73 & -- \\ \hline
  & Line card down & -- & 5,15 & 22 \\ \hline
  & Traffic down & -- & 1,36 & 9 \\ \hline
  & Trap link down & -- & 0,20 & 31 \\ \hline
- & Log error & -- & 0,02 & 22 \\ \hline
-\end{tabular}
-\end{table}
+ & Log error & -- & 0,02 & 22 \\
+\end{longtable}
+}
 
 Bảng~\ref{tab:phan-bo-do-dai-chuoi} trình bày phân bố độ dài chuỗi theo số concept token trong mỗi cửa sổ cùng tỉ lệ mẫu dương tương ứng.
 
@@ -129,8 +138,9 @@ Bảng~\ref{tab:phan-bo-do-dai-chuoi} trình bày phân bố độ dài chuỗi 
 \multicolumn{4}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Khoảng độ dài} & \textbf{Số cửa sổ} & \textbf{Tần suất (\%)} & \textbf{Tỉ lệ dương (\%)} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{4}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -143,7 +153,7 @@ Bảng~\ref{tab:phan-bo-do-dai-chuoi} trình bày phân bố độ dài chuỗi 
 5.000--9.999 & 89 & 0,02 & 21,35 \\ \hline
 10.000--19.999 & 38 & 0,01 & 18,42 \\ \hline
 20.000--29.999 & 33 & 0,01 & 45,45 \\ \hline
-$\geq$ 30.000 & 13 & 0,00 & 0,00 \\ \hline
+$\geq$ 30.000 & 13 & 0,00 & 0,00 \\
 \end{longtable}
 }
 
@@ -176,8 +186,9 @@ Bảng~\ref{tab:yeu-cau-chuc-nang} liệt kê các yêu cầu chức năng của
 \multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Mã} & \textbf{Tên} & \textbf{Mô tả chức năng} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -190,7 +201,7 @@ FR05 & Xem chất lượng dữ liệu & Hiển thị chất lượng dữ liệ
 FR06 & Quản lý thiết bị & Quản trị viên quản lý danh sách thiết bị giám sát: thêm thiết bị, bật/tắt giám sát, cấp và thu hồi khóa API dùng để gửi log của từng thiết bị. \\ \hline
 FR07 & Quản lý phiên bản mô hình dự báo & Quản trị viên đăng ký phiên bản bằng cách tải bộ tệp mô hình lên từ giao diện hoặc chọn mô hình có sẵn trên AI server, kèm từ điển mẫu log tương ứng. Khi kích hoạt, AI server nạp mô hình được chọn mà không cần khởi động lại. Tại một thời điểm chỉ có một phiên bản đang kích hoạt. \\ \hline
 FR08 & Quản lý chính sách cảnh báo & Quản trị viên cấu hình chính sách cảnh báo: ngưỡng xác suất và số thiết bị cảnh báo tối đa (Top N) trong mỗi chu kỳ tùy năng lực trực. Trong các thiết bị đạt ngưỡng, chỉ N thiết bị có xác suất cao nhất được cảnh báo. \\ \hline
-FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành concept token tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. Ngoài ra, hệ thống nhận được log thô chưa gán mã. Đây là tính năng hỗ trợ thêm để tăng tính ứng dụng và linh hoạt cho hệ thống. \\ \hline
+FR09 & Thu nhận log & Thiết bị hoặc bộ giả lập gửi các sự kiện log đã được ánh xạ thành concept token tới API ghi log, xác thực bằng khóa API. Hệ thống lưu vào MongoDB và tự xóa sau thời hạn lưu với thời hạn mặc định là 24 giờ. Ngoài ra, hệ thống nhận được log thô chưa gán mã. Đây là tính năng hỗ trợ thêm để tăng tính ứng dụng và linh hoạt cho hệ thống. \\
 \end{longtable}
 }
 
@@ -211,8 +222,9 @@ Bảng~\ref{tab:yeu-cau-phi-chuc-nang} liệt kê các yêu cầu phi chức nă
 \multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Mã} & \textbf{Nhóm} & \textbf{Yêu cầu} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -223,7 +235,7 @@ NFR03 & Khả năng truy vết & Mỗi chu kỳ lưu mã bản ghi phiên bản 
 NFR04 & Khối lượng cảnh báo & Số cảnh báo sai nằm trong khả năng xử lý của đội ngũ NOC gồm 21 người, chính sách cảnh báo cho phép giới hạn bằng ngưỡng kết hợp Top N. \\ \hline
 NFR05 & Bảo mật & Yêu cầu đăng nhập áp dụng cho các API ngoài nhóm đăng nhập, làm mới phiên, kiểm tra trạng thái hệ thống và nhận log. API nhận log xác thực bằng khóa API. Hệ thống chỉ lưu giá trị băm SHA-256 của khóa. Quyền truy cập được kiểm tra theo vai trò. Chức năng quản trị dành riêng cho quản trị viên. \\ \hline
 NFR06 & Khả năng bảo trì & Dịch vụ suy luận tách biệt với máy chủ ứng dụng và giao diện. Quản trị viên đổi phiên bản mô hình thuộc các loại được hỗ trợ trên giao diện web, không cần sửa mã nguồn hay khởi động lại dịch vụ. Nếu mô hình mới nạp lỗi, mô hình cũ tiếp tục phục vụ. \\ \hline
-NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner và dịch vụ suy luận có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. Địa chỉ các dịch vụ được khai báo bằng biến môi trường nên hệ thống có thể chuyển sang máy chủ mới mà không sửa mã nguồn. \\ \hline
+NFR07 & Khả năng triển khai & Các thành phần đóng gói thành image Docker, triển khai tự động bằng GitHub Actions, còn tiến trình chạy tác vụ JobRunner và dịch vụ suy luận có thể đặt trên máy riêng, tách khỏi máy chủ ứng dụng. Địa chỉ các dịch vụ được khai báo bằng biến môi trường nên hệ thống có thể chuyển sang máy chủ mới mà không sửa mã nguồn. \\
 \end{longtable}
 }
 

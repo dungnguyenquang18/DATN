@@ -15,8 +15,9 @@ Bảng~\ref{tab:cong-cu-va-cong-nghe} tóm tắt các công cụ và công ngh�
 \multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Thành phần} & \textbf{Công cụ} & \textbf{Vai trò} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -61,14 +62,23 @@ Hệ thống hiện hỗ trợ hai loại mô hình là ART, thuộc nhóm học
 
 Mỗi phiên bản mô hình là một bộ tệp. Bảng~\ref{tab:tep-mo-hinh} liệt kê các tệp riêng của từng loại mô hình và các tệp dùng chung cho cả hai loại. Khi tải lên từ giao diện, hệ thống không nhận tệp \texttt{.pt} và \texttt{.bin} vì định dạng này có thể chứa mã thực thi.
 
-\begin{table}[H]
-\centering
+{
 \small
-\caption{Các tệp đi kèm mỗi loại mô hình}
-\label{tab:tep-mo-hinh}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\caption{Các tệp đi kèm mỗi loại mô hình} \label{tab:tep-mo-hinh} \\
 \hline
 \textbf{Tệp} & \textbf{Yêu cầu} & \textbf{Vai trò} \\ \hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Tệp} & \textbf{Yêu cầu} & \textbf{Vai trò} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
+\endhead
+\noalign{\vskip-\arrayrulewidth}\hline
+\multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
 \multicolumn{3}{|l|}{\textbf{Tệp riêng của ART (học sâu)}} \\ \hline
 \texttt{model.safetensors} & Bắt buộc & Trọng số đã huấn luyện của mạng \\ \hline
 \texttt{config.json} & Bắt buộc & Kích thước ẩn, số khối và số concept token, dùng để dựng lại mạng trước khi nạp trọng số \\ \hline
@@ -77,9 +87,9 @@ Mỗi phiên bản mô hình là một bộ tệp. Bảng~\ref{tab:tep-mo-hinh} 
 \multicolumn{3}{|l|}{\textbf{Tệp dùng chung cho cả hai loại}} \\ \hline
 \texttt{manifest.json} & Bắt buộc với hồi quy logistic, tùy chọn với ART & Loại mô hình, phiên bản từ điển, ngưỡng khuyến nghị và kết quả đánh giá. Thiếu tệp này, hệ thống coi mô hình là ART \\ \hline
 \texttt{concept\_stats.json} & Tùy chọn & Xác suất sự cố có điều kiện của từng concept token. Thiếu tệp này, hệ thống vẫn dự báo nhưng không gợi ý mẫu log \\ \hline
-\texttt{dictionary.json} & Tùy chọn & Từ điển mẫu log, dùng để gán concept token khi nhận log thô \\ \hline
-\end{tabular}
-\end{table}
+\texttt{dictionary.json} & Tùy chọn & Từ điển mẫu log, dùng để gán concept token khi nhận log thô \\
+\end{longtable}
+}
 
 Ngoài bộ tệp trên, từ điển mẫu log phải được nhập vào hệ thống trước ở mục ``Từ điển mẫu log'', vì mỗi phiên bản mô hình gắn với đúng một phiên bản từ điển.
 
@@ -116,8 +126,9 @@ Kiểm thử chức năng được thực hiện theo các use case đã đặc 
 \multicolumn{5}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{5}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -139,7 +150,7 @@ TC14 & UC07 & Kích hoạt bản ghi của phiên bản mới & Chỉ bản ghi 
 TC15 & UC08 & Cấu hình ngưỡng xác suất ngoài miền hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, cấu hình trước đó được bảo toàn. \textbf{Đạt} \\ \hline
 TC16 & UC08 & Cấu hình Top N không hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, từ chối cập nhật giá trị $N$. \textbf{Đạt} \\ \hline
 TC17 & UC09 & Chạy lại chu kỳ cho cùng cửa sổ & Không tạo bản ghi trùng & Không phát sinh bản ghi dự báo trùng lặp. \textbf{Đạt} \\ \hline
-TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, từ chối thao tác quản trị. \textbf{Đạt} \\ \hline
+TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, từ chối thao tác quản trị. \textbf{Đạt} \\
 \end{longtable}
 }
 
@@ -149,22 +160,31 @@ TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, t�
 
 Để đánh giá NFR01 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}, thời gian xử lý của một chu kỳ được tính từ thời điểm bắt đầu chạy đến khi ghi xong kết quả vào PostgreSQL, lấy từ hai trường \texttt{startedAtUtc} và \texttt{finishedAtUtc} của API \texttt{GET /api/runs} trên hệ thống đang triển khai, với ART v2 chạy trên CPU. Số liệu được thống kê ngày 16/12/2026 trên các chu kỳ có trạng thái hoàn thành. Tiêu chí đạt là thời gian trung bình không vượt quá 35 giây và thời gian xử lý từng chu kỳ không vượt quá 100 giây.
 
-\begin{table}[H]
-\centering
+{
 \small
-\caption{Thời gian xử lý một chu kỳ suy luận trên hệ thống triển khai}
-\label{tab:thoi-gian-xu-ly-chu-ky}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\caption{Thời gian xử lý một chu kỳ suy luận trên hệ thống triển khai} \label{tab:thoi-gian-xu-ly-chu-ky} \\
 \hline
 \textbf{Chỉ tiêu} & \textbf{Toàn bộ chu kỳ hoàn thành} & \textbf{Giai đoạn vận hành} \\ \hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Chỉ tiêu} & \textbf{Toàn bộ chu kỳ hoàn thành} & \textbf{Giai đoạn vận hành} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
+\endhead
+\noalign{\vskip-\arrayrulewidth}\hline
+\multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
 Số chu kỳ hoàn thành & 2.566 & 1.836 \\ \hline
 Thời gian trung bình & 1,76 giây & 1,95 giây \\ \hline
 Trung vị & 1,95 giây & 2,00 giây \\ \hline
 Phân vị 95 & 3,33 giây & 3,63 giây \\ \hline
 Nhỏ nhất & 0,04 giây & 0,04 giây \\ \hline
-Lớn nhất & 23,96 giây & 17,12 giây \\ \hline
-\end{tabular}
-\end{table}
+Lớn nhất & 23,96 giây & 17,12 giây \\
+\end{longtable}
+}
 
 Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} cho thấy ở cả hai tập, thời gian trung bình và thời gian lớn nhất đều nằm dưới ngưỡng 35 giây và 100 giây của NFR01. Mỗi chu kỳ xử lý từ 0 đến 26 thiết bị, nên kết quả chưa phản ánh tải của hàng nghìn thiết bị.
 

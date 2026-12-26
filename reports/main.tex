@@ -1,4 +1,4 @@
-\documentclass[14pt]{extarticle}
+\documentclass[14pt,a4paper]{extarticle}
 
 % --- HỖ TRỢ TIẾNG VIỆT ---
 \usepackage[utf8]{inputenc}
@@ -6,7 +6,7 @@
 \usepackage[vietnamese]{babel}
 
 % --- CĂN LỀ & ĐỊNH DẠNG ---
-\usepackage[left=2.5cm,right=2cm,top=2cm,bottom=2cm,headheight=16pt,headsep=10pt,footskip=24pt]{geometry}
+\usepackage[a4paper,left=2.5cm,right=2cm,top=2cm,bottom=2cm,headheight=16pt,headsep=10pt,footskip=24pt]{geometry}
 \usepackage{etoolbox}
 % Giảm cỡ chữ 1 pt và giữ khoảng cách dòng của từng cấp.
 \makeatletter
@@ -82,7 +82,7 @@
 % --- TIÊU ĐỀ CHƯƠNG / MỤC ---
 \usepackage{titlesec}
 \newcommand{\sectionbreak}{\clearpage}
-\titleformat{\section}[block]{\Large\bfseries}{\MakeUppercase{CHƯƠNG \thesection.}\ }{0pt}{\MakeUppercase}
+\titleformat{\section}[block]{\Large\bfseries\raggedright}{\MakeUppercase{CHƯƠNG \thesection.}\ }{0pt}{\MakeUppercase}
 \titleformat{name=\section,numberless}[block]{\Large\bfseries\centering}{}{0pt}{}
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
@@ -110,6 +110,7 @@
 \usepackage[backend=biber,style=numeric,sorting=none,maxbibnames=99,minbibnames=99]{biblatex}
 \DeclareLanguageMapping{vietnamese}{english}
 \addbibresource{references.bib}
+\setlength{\bibitemsep}{3pt}
 
 % --- MACRO GHI CHÚ CẦN BỔ SUNG ---
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{[#1]}}}
@@ -135,7 +136,7 @@
 \begin{document}
 
 \hypersetup{pageanchor=false}
-\newgeometry{left=2.9cm,right=2.9cm,top=2.7cm,bottom=2.9cm}
+\newgeometry{left=2.8cm,right=2.8cm,top=3cm,bottom=3.1cm}
 \begin{titlepage}
     \fontfamily{qtm}\selectfont
     % Khung viền đơn
@@ -144,26 +145,26 @@
         ([xshift=2.2cm,yshift=2.2cm]current page.south west)
         rectangle ([xshift=-2.2cm,yshift=-2.2cm]current page.north east);
     \end{tikzpicture}%
+    \vspace*{-40pt}
     \begin{center}
         {\fontsize{15pt}{21pt}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}}\\[4pt]
         {\fontsize{14pt}{19pt}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN I}}\\[-4pt]
         \rule{5.6cm}{1pt}
 
         \vspace{16pt}
-        \includegraphics[trim=122bp 1bp 121bp 1bp,clip,height=4.7cm]{ptit.png}
+        \includegraphics[trim=122bp 1bp 121bp 1bp,clip,height=5.2cm]{ptit.png}
 
         \vspace{14pt}
         {\fontsize{18pt}{26pt}\selectfont \textbf{ĐỒ ÁN TỐT NGHIỆP}}
 
         \vspace{16pt}
-        {\fontsize{14pt}{20pt}\selectfont \textbf{ĐỀ TÀI:}}\\[4pt]
-        {\fontsize{15pt}{19pt}\selectfont \textbf{NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG\\ DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE\\ HẠ TẦNG INTERNET}\par}
+        {\fontsize{15pt}{19pt}\selectfont \textbf{ĐỀ TÀI: NGHIÊN CỨU VÀ XÂY DỰNG HỆ THỐNG\\ DỰ BÁO SỰ CỐ THIẾT BỊ TRONG CORE\\ HẠ TẦNG INTERNET}\par}
     \end{center}
 
-    \vspace{12pt}
+    \vspace{20pt}
     {\fontsize{14pt}{20pt}\selectfont\bfseries
     \renewcommand{\arraystretch}{1.1}
-    \hspace*{0.6cm}\begin{tabular}{@{}p{4.9cm}@{:\ }l@{}}
+    \hspace*{1.5cm}\begin{tabular}{@{}p{4.9cm}@{:\ }l@{}}
         Giảng viên hướng dẫn & TS. Nguyễn Kiều Linh \\
         Sinh viên thực hiện & Bùi Công Bắc -- B22DCCN073 \\
         \multicolumn{1}{@{}p{4.9cm}@{\phantom{:\ }}}{} & Nguyễn Quang Dũng -- B22DCCN133 \\
