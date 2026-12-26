@@ -6,8 +6,12 @@ CHẠY TRONG CONTAINER CÁCH LY (pickle có thể chạy mã khi nạp, không b
       python -I /tools/export_vocab.py
 
 Hai file pkl tham chiếu lớp tự định nghĩa (model_architecture.*) nên dùng bộ nạp thay lớp lạ bằng lớp rỗng, không import mã nào.
-Ra: /out/vocab.sql (upsert LogTemplates + cập nhật IP thiết bị theo mã nguồn), /out/vocab_stats.txt
+Ra:
+  /out/vocab.sql   upsert vào từ điển ĐẦU TIÊN (Id nhỏ nhất) + cập nhật IP thiết bị. Chỉ dùng khi khởi tạo hệ thống: nó ghi đè nội dung từ điển đó.
+  /out/vocab.json  mảng mẫu log theo thứ tự mã. Từ điển của mô hình mới thì nhập tệp này trên trang Phiên bản mô hình, không chạy SQL.
+  /out/vocab_stats.txt
 """
+import json
 import pickle
 
 SAFE = {('collections', 'OrderedDict'), ('collections', 'defaultdict'), ('collections', 'Counter'),
@@ -58,5 +62,6 @@ out.append('''UPDATE "Devices" d SET "Ip" = sd.ip, "LastModifiedAt" = now() FROM
 out.append('SELECT (SELECT count(*) FROM "LogTemplates") AS templates, (SELECT count(*) FROM "Devices" WHERE "Ip" NOT LIKE \'10.0.%\') AS devices_real_ip;')
 out.append('COMMIT;')
 open('/out/vocab.sql', 'w', encoding='utf8').write('\n'.join(out) + '\n')
+json.dump(list(itos), open('/out/vocab.json', 'w', encoding='utf8'), ensure_ascii=False)
 open('/out/vocab_stats.txt', 'w').write('concepts=%d devices=%d specials=%s\n' % (len(itos), len(dev_itos) - 2, itos[:5]))
 print('concepts', len(itos), 'devices', len(dev_itos) - 2)

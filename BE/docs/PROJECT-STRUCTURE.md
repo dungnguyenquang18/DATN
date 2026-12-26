@@ -55,7 +55,7 @@ Controller chỉ gọi interface dịch vụ ở BL. Hai ngoại lệ có sẵn:
 | `SystemContext` | Cấu hình (Settings), mail template, chặn IP, thống kê |
 | `ResourceContext` | Tài nguyên/tệp |
 | `DeviceContext` | `Device`, `DeviceApiKey`, `LogWindow`; `ILogEventStore` (Mongo) |
-| `ModelContext` | `LogDictionary`, `LogTemplate`, `ModelVersion` |
+| `ModelContext` | `LogDictionary`, `LogTemplate`, `ModelVersion`, `ModelActivation`; điều khiển AI server qua `IAiInferenceClient` |
 | `InferenceContext` | `InferenceRun`, `Prediction`, `PredictionCause`, `DeviceQuality`, `RunQuality`, `AlertPolicy`; DTO và interface suy luận |
 
 Thiết kế bảng ở `DB-DESIGN.md`.

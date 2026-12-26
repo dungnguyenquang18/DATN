@@ -4,7 +4,7 @@ namespace ART.BE.IL.Inference
 {
     /// <summary>
     /// Thống kê thật P(Sự cố | mã khái niệm) tính từ dữ liệu có nhãn bằng tools/pkl/export_concept_stats.py.
-    /// Chỉ dùng làm phương án dự phòng khi AI server không có /rootcause (không có ATE từ mô hình).
+    /// Dùng cho bản ghi mô hình kiểu cũ (không gắn với mô hình trên AI server); bản mới lấy thống kê đi kèm từng mô hình.
     /// Mã không có trong thống kê thì không có điểm (không bịa số).
     /// </summary>
     public static class ConceptIncidentStatistics
@@ -15,8 +15,7 @@ namespace ART.BE.IL.Inference
         /// <summary>Số mã có thống kê (0 = không nạp được file)</summary>
         public static int Count => _probabilities.Value.Count;
 
-        public static bool TryGet(int conceptId, out double probability)
-            => _probabilities.Value.TryGetValue(conceptId, out probability);
+        public static IReadOnlyDictionary<int, double> All => _probabilities.Value;
 
         private static Dictionary<int, double> Load()
         {

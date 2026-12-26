@@ -103,6 +103,7 @@ server {
     listen 443 ssl;
     server_name art.hoangcn.com;
     # ssl_certificate ... (Let's Encrypt)
+    client_max_body_size 20m;                      # mặc định 1m không đủ để nhập từ điển mẫu log
 
     location / {
         proxy_pass http://127.0.0.1:8001;          # trùng APP_PORT
@@ -123,6 +124,8 @@ Thiếu `Upgrade`/`Connection` hoặc `proxy_read_timeout` quá ngắn thì hub 
 
 ### 4.3 Mở cổng cho VPS worker
 Các dịch vụ dùng chung phải cho phép IP của VPS worker: Postgres, Redis, RabbitMQ, MongoDB, MinIO, AI server, và URL công khai của App.
+
+AI server chạy riêng, cách cài đặt và thêm mô hình: `logTransformer/deploy-art-ai/README.md`.
 
 ### 4.4 Giao diện FE (tĩnh) trên VPS chính
 Workflow `.github/workflows/deploy-fe-test.yml` (chạy khi đẩy `FE/**` lên `deploy_test`, hoặc chạy tay `workflow_dispatch`): build FE bằng Vite với `VITE_API_BASE_URL` để trống (FE gọi `/api` và `/hubs` cùng origin), nén `dist`, `scp` lên VPS chính, giải nén vào `$FE/releases/<tag>` rồi đổi symlink `$FE/current`. Giữ 3 bản gần nhất để quay lui (`ln -sfn $FE/releases/<tag-cũ> $FE/current`). Dùng chung các secret `TEST_SSH_*`, `TEST_DEPLOY_PATH`; thư mục `$FE` mặc định `/var/www/art-fe`, đổi bằng secret tùy chọn `TEST_FE_PATH`.

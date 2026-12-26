@@ -1093,6 +1093,52 @@ namespace ART.BE.DL.Migrations
                     b.ToTable("LogTemplates", (string)null);
                 });
 
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelActivation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("GuidId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsRollback")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<long>("ModelVersionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("PreviousModelVersionId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuidId")
+                        .IsUnique();
+
+                    b.HasIndex("ModelVersionId");
+
+                    b.HasIndex("PreviousModelVersionId");
+
+                    b.ToTable("ModelActivations", (string)null);
+                });
+
             modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelVersion", b =>
                 {
                     b.Property<long>("Id")
@@ -1106,6 +1152,9 @@ namespace ART.BE.DL.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<double?>("AucRoc")
+                        .HasColumnType("double precision");
+
                     b.Property<double>("CombineWeight")
                         .HasColumnType("double precision");
 
@@ -1116,13 +1165,23 @@ namespace ART.BE.DL.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
                     b.Property<long>("DictionaryId")
                         .HasColumnType("bigint");
+
+                    b.Property<double?>("F1")
+                        .HasColumnType("double precision");
 
                     b.Property<Guid>("GuidId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("LastModifiedAt")
@@ -1136,10 +1195,31 @@ namespace ART.BE.DL.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("ModelKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ModelType")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<double?>("Precision")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("Recall")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("RecommendedThreshold")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Sha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.HasKey("Id");
 
@@ -1552,6 +1632,24 @@ namespace ART.BE.DL.Migrations
                         .IsRequired();
 
                     b.Navigation("Dictionary");
+                });
+
+            modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelActivation", b =>
+                {
+                    b.HasOne("ART.BE.BL.ModelContext.Entities.ModelVersion", "ModelVersion")
+                        .WithMany()
+                        .HasForeignKey("ModelVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ART.BE.BL.ModelContext.Entities.ModelVersion", "PreviousModelVersion")
+                        .WithMany()
+                        .HasForeignKey("PreviousModelVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ModelVersion");
+
+                    b.Navigation("PreviousModelVersion");
                 });
 
             modelBuilder.Entity("ART.BE.BL.ModelContext.Entities.ModelVersion", b =>

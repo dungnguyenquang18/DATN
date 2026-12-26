@@ -1,9 +1,11 @@
 using ART.BE.App.Base;
 using ART.BE.BL.DeviceContext.Services;
+using ART.BE.BL.ModelContext.Services;
 using ART.BE.IL.Inference;
 using ART.BE.Shared.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace ART.BE.App.Controllers.Api
 {
@@ -14,7 +16,8 @@ namespace ART.BE.App.Controllers.Api
     [Route("api/ingest")]
     [ApiController]
     [AllowAnonymous]
-    public class IngestController(ILoggerFactory loggerFactory, IDeviceApiKeyService keys, ILogEventStore store, InferenceOptions opt)
+    public class IngestController(ILoggerFactory loggerFactory, IDeviceApiKeyService keys, ILogEventStore store, InferenceOptions opt,
+        IModelVersionService models, IMemoryCache cache)
         : BaseApiController(loggerFactory)
     {
         public const int MaxEventsPerRequest = 5000;
@@ -43,6 +46,7 @@ namespace ART.BE.App.Controllers.Api
             if (request.Events.Count > MaxEventsPerRequest) throw CustomException.BadRequest($"Tối đa {MaxEventsPerRequest} sự kiện mỗi lần gửi");
 
             var unkId = opt.UnkConceptId >= 0 ? opt.UnkConceptId : 1;
+            var vocabSize = await GetVocabSizeAsync();
             var now = DateTime.UtcNow;
             var accepted = new List<LogEvent>(request.Events.Count);
             int rejected = 0, unk = 0;
@@ -52,7 +56,7 @@ namespace ART.BE.App.Controllers.Api
                 if (e.Concept < 0 || ts < now - MaxAge || ts > now + MaxFuture) { rejected++; continue; }
 
                 var concept = e.Concept;
-                if (opt.VocabSize > 0 && concept >= opt.VocabSize) { concept = unkId; unk++; }
+                if (vocabSize > 0 && concept >= vocabSize) { concept = unkId; unk++; }
                 else if (concept == unkId) unk++;
                 accepted.Add(new LogEvent(ts, concept));
             }
@@ -61,6 +65,17 @@ namespace ART.BE.App.Controllers.Api
             accepted.Sort((a, b) => a.TsUtc.CompareTo(b.TsUtc));
             var count = await store.AppendAsync(device.DeviceId, accepted, ct);
             return Ok(new { accepted = count, rejected, unk, monitored = device.IsMonitored });
+        }
+
+        /// <summary>Kích thước từ điển của mô hình đang kích hoạt (nhớ 30 giây); chưa có thì dùng AI_VOCAB_SIZE</summary>
+        private async Task<int> GetVocabSizeAsync()
+        {
+            var active = await cache.GetOrCreateAsync("ingest:active-concept-count", async e =>
+            {
+                e.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(30);
+                return await models.GetActiveConceptCountAsync();
+            });
+            return active is > 0 ? active.Value : opt.VocabSize;
         }
     }
 }

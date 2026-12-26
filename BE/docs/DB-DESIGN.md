@@ -21,6 +21,7 @@ Device 1─n Prediction, DeviceQuality
 LogDictionary 1─n LogTemplate
 LogDictionary 1─n ModelVersion
 ModelVersion 1─n InferenceRun
+ModelVersion 1─n ModelActivation
 InferenceRun 1─n Prediction ─ 1─n PredictionCause
 InferenceRun 1─1 RunQuality
 InferenceRun 1─n DeviceQuality
@@ -55,7 +56,10 @@ Index: `(d, t)` cho truy vấn theo thiết bị; index TTL trên `t` tự xóa 
 |---|---|---|
 | `LogDictionaries` | `Version`, `ConceptCount` | unique `Version` |
 | `LogTemplates` | `DictionaryId`, `ConceptId`, `Content` | unique (`DictionaryId`, `ConceptId`); xoá từ điển thì xoá mẫu |
-| `ModelVersions` | `Name`, `ArtPath`, `LgbmPath`, `CombineWeight`, `DictionaryId`, `IsActive` | unique `Name`; **chỉ một dòng `IsActive = true`** (unique index có điều kiện) |
+| `ModelVersions` | `Name`, `ModelKey` (thư mục trên AI server), `ModelType`, `Sha256`, `ArtPath`, `LgbmPath`, `CombineWeight`, `DictionaryId`, `Description`, `Precision`, `Recall`, `F1`, `AucRoc`, `RecommendedThreshold`, `IsActive`, `IsArchived` | unique `Name`; **chỉ một dòng `IsActive = true`** (unique index có điều kiện) |
+| `ModelActivations` | `ModelVersionId`, `PreviousModelVersionId`, `IsRollback`; ai và lúc nào ở `CreatedBy`, `CreatedAt` | FK `Restrict`: bản đã từng chạy không xóa được |
+
+`ModelActivations` và các cột mới của `ModelVersions` thêm bởi migration `AddModelManagement`. `ModelKey` null là bản ghi kiểu cũ: hệ thống chỉ đối chiếu tên tệp, không tự nạp mô hình được.
 
 Tên entity là `LogDictionary` (không dùng `Dictionary` vì trùng `System.Collections.Generic`).
 

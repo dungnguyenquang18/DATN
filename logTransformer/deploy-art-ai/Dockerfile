@@ -1,4 +1,6 @@
-# Lớp mỏng trên image AI server đang chạy: giữ nguyên mô hình, thư viện và lệnh chạy,
-# chỉ thay fastapi_infer.py bằng bản có /health báo tên tệp trọng số và kích thước từ điển.
-FROM dungnq57/logbert-fastapi-full:v1.1.4
-COPY fastapi_infer.py /app/fastapi_infer.py
+# Lớp mỏng trên image AI server đang chạy: giữ nguyên kiến trúc mô hình, thư viện và lệnh chạy,
+# chỉ thay phần API bằng bản quản lý được nhiều mô hình (xem README.md).
+ARG BASE_IMAGE=dungnq57/logbert-fastapi-full:v1.1.4
+FROM ${BASE_IMAGE}
+RUN python -c "import numpy" 2>/dev/null || pip install --no-cache-dir numpy
+COPY fastapi_infer.py model_registry.py runtimes.py /app/

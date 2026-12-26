@@ -14,6 +14,10 @@ namespace ART.BE.DL.EntityConfigs
             b.Property(x => x.Name).IsRequired().HasMaxLength(50);
             b.Property(x => x.ArtPath).IsRequired().HasMaxLength(255);
             b.Property(x => x.LgbmPath).HasMaxLength(255);
+            b.Property(x => x.ModelKey).HasMaxLength(100);
+            b.Property(x => x.ModelType).HasMaxLength(30);
+            b.Property(x => x.Sha256).HasMaxLength(64);
+            b.Property(x => x.Description).HasMaxLength(1000);
             b.HasOne(x => x.Dictionary).WithMany().HasForeignKey(x => x.DictionaryId).OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => x.Name).IsUnique();
             // chỉ một phiên bản được kích hoạt tại một thời điểm

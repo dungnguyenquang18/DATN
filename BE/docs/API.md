@@ -43,8 +43,16 @@ Báo cáo ghi `POST /api/auth/login`; đường dẫn thật trong code là `/ap
 | POST | `/api/devices/{deviceId}/keys` | Tạo khóa mới (`{ "name": "..." }`). Khóa gốc ở trường `key`, **chỉ trả một lần** |
 | DELETE | `/api/devices/{deviceId}/keys/{keyId}` | Thu hồi khóa |
 | GET | `/api/models` | Danh sách phiên bản mô hình |
-| POST | `/api/models` | Đăng ký phiên bản (chưa kích hoạt); `dictionaryVersion` phải có trong `LogDictionaries` |
-| POST | `/api/models/{id}/activate` | Kích hoạt phiên bản, các bản khác bị tắt |
+| GET | `/api/models/server` | AI server đang chạy mô hình nào, có những mô hình nào, `inSync` = khớp bản kích hoạt (null = không đối chiếu được) |
+| GET | `/api/models/activations` | 50 lần đổi mô hình gần nhất |
+| POST | `/api/models` | Đăng ký phiên bản (chưa kích hoạt): `name`, `modelKey` (tên thư mục trên AI server), `dictionaryVersion`. Loại, mã băm, chỉ số lấy từ AI server. AI server chưa bật `MODELS_DIR` thì dùng `artPath` thay `modelKey` |
+| PUT | `/api/models/{id}` | Sửa tên, mô tả, chỉ số, ngưỡng khuyến nghị (không đổi được mô hình và từ điển) |
+| DELETE | `/api/models/{id}` | Xóa bản chưa từng sử dụng |
+| POST | `/api/models/{id}/archive` | `{ "isArchived": true }` |
+| POST | `/api/models/{id}/check` | AI server nạp thử, không đổi bản đang chạy |
+| POST | `/api/models/{id}/activate` | AI server nạp xong mới đổi bản kích hoạt; lỗi thì giữ bản cũ. Trả `{ model, warning }` |
+| POST | `/api/models/rollback` | Quay về bản chạy ngay trước đó |
+| GET / POST | `/api/dictionaries` | Danh sách từ điển / nhập từ điển mới `{ "version": "v2", "templates": ["..."] }`, vị trí trong mảng là mã khái niệm. Từ điển đã nhập không sửa được |
 | GET / PUT | `/api/alert-policy` | Chính sách cảnh báo: `{ "mode": "Threshold", "value": 0.5, "topN": 10 }`. `value` là ngưỡng cảnh báo thiết bị, `topN` (số nguyên từ 1) là số thiết bị tối đa được cảnh báo mỗi chu kỳ, lấy từ xác suất cao xuống trong các thiết bị đạt ngưỡng |
 | POST | `/api/inference/run?windowEnd=` | Chạy tay một chu kỳ (để thử); bỏ trống = cửa sổ log mới nhất |
 

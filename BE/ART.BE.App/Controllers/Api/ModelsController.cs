@@ -21,14 +21,55 @@ namespace ART.BE.App.Controllers.Api
         public async Task<IActionResult> GetAll([FromQuery] ModelVersionSearchRequest request)
             => Ok(await _models.GetPagingAsync<ModelVersionSearchRequest, ModelVersionDto>(request));
 
+        /// <summary>Tình trạng AI server: mô hình đang chạy, các mô hình có sẵn, có khớp bản đang kích hoạt không</summary>
+        [HttpGet("server")]
+        public async Task<IActionResult> GetServerStatus(CancellationToken ct) => Ok(await _models.GetServerStatusAsync(ct));
+
+        /// <summary>Lịch sử kích hoạt gần nhất</summary>
+        [HttpGet("activations")]
+        public async Task<IActionResult> GetActivations() => Ok(await _models.GetActivationsAsync());
+
         /// <summary>Đăng ký phiên bản mô hình mới (chưa kích hoạt)</summary>
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] ModelVersionCreateRequest request)
-            => Ok(await _models.CreateAsync(request));
+        {
+            var created = await _models.CreateAsync(request);
+            return Ok(await _models.GetByIdAsync<ModelVersionDto>(created.GuidId));
+        }
 
-        /// <summary>Kích hoạt một phiên bản, các phiên bản khác bị tắt</summary>
+        /// <summary>Sửa tên, mô tả, chỉ số và ngưỡng khuyến nghị</summary>
+        [HttpPut("{id:guid}")]
+        public async Task<IActionResult> Update(Guid id, [FromBody] ModelVersionUpdateRequest request)
+            => Ok(await _models.UpdateInfoAsync(id, request));
+
+        /// <summary>Xóa bản chưa từng sử dụng</summary>
+        [HttpDelete("{id:guid}")]
+        public async Task<IActionResult> Delete(Guid id)
+        {
+            await _models.RemoveAsync(id);
+            return NoContent();
+        }
+
+        /// <summary>Lưu trữ hoặc bỏ lưu trữ</summary>
+        [HttpPost("{id:guid}/archive")]
+        public async Task<IActionResult> Archive(Guid id, [FromBody] ModelArchiveRequest request)
+            => Ok(await _models.SetArchivedAsync(id, request.IsArchived));
+
+        /// <summary>Nạp thử trên AI server, không đổi bản đang phục vụ</summary>
+        [HttpPost("{id:guid}/check")]
+        public async Task<IActionResult> Check(Guid id, CancellationToken ct)
+        {
+            await _models.CheckAsync(id, ct);
+            return NoContent();
+        }
+
+        /// <summary>Nạp mô hình trên AI server rồi kích hoạt; các phiên bản khác bị tắt</summary>
         [HttpPost("{id:guid}/activate")]
-        public async Task<IActionResult> Activate(Guid id)
-            => Ok(await _models.ActivateAsync(id));
+        public async Task<IActionResult> Activate(Guid id, CancellationToken ct)
+            => Ok(await _models.ActivateAsync(id, ct));
+
+        /// <summary>Quay về phiên bản chạy ngay trước đó</summary>
+        [HttpPost("rollback")]
+        public async Task<IActionResult> Rollback(CancellationToken ct) => Ok(await _models.RollbackAsync(ct));
     }
 }
