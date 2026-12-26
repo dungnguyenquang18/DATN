@@ -1,6 +1,8 @@
 name: Deploy test
 
-# Nhánh deploy_test: test -> build image -> nén tar.gz -> scp lên VPS -> gọi run.sh
+# Nhánh deploy_test: test -> build image -> nén tar.gz -> scp -> gọi run.sh
+#  - VPS chính (secrets TEST_*):   App
+#  - VPS worker (secrets TEST_*_2): Runner + Simulator
 on:
   push:
     branches: [deploy_test]
@@ -26,16 +28,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build image App + JobRunner, nén tar.gz
+      - name: Build image App + JobRunner + Simulator, nén tar.gz
         run: |
           set -e
           TAG="${GITHUB_SHA::12}"
           mkdir -p out
           docker build -f BE/Dockerfile.app       -t art-be-app:$TAG    BE
           docker build -f BE/Dockerfile.jobrunner -t art-be-runner:$TAG BE
+          docker build -f BE/Dockerfile.simulator -t art-be-sim:$TAG    BE
           docker save art-be-app:$TAG    | gzip > out/art-be-app-$TAG.tar.gz
           docker save art-be-runner:$TAG | gzip > out/art-be-runner-$TAG.tar.gz
-          cp BE/deploy/run.sh BE/deploy/docker-compose.test.yml out/
+          docker save art-be-sim:$TAG    | gzip > out/art-be-sim-$TAG.tar.gz
+          cp BE/deploy/run.sh BE/deploy/docker-compose.test.yml BE/deploy/docker-compose.worker.yml out/
           echo "$TAG" > out/TAG
           ls -lh out
       - uses: actions/upload-artifact@v4
@@ -44,7 +48,7 @@ jobs:
           path: out/
           retention-days: 1
 
-  deploy:
+  deploy-app:
     needs: build
     runs-on: ubuntu-latest
     environment: test
@@ -56,17 +60,17 @@ jobs:
       - name: Đọc tag
         id: tag
         run: echo "value=$(cat out/TAG)" >> "$GITHUB_OUTPUT"
-      - name: Gửi file lên VPS (scp)
+      - name: Gửi file lên VPS chính (scp)
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.TEST_SSH_HOST }}
           username: ${{ secrets.TEST_SSH_USER }}
           key: ${{ secrets.TEST_SSH_KEY }}
           port: ${{ secrets.TEST_SSH_PORT || 22 }}
-          source: "out/*.tar.gz,out/run.sh,out/docker-compose.test.yml"
+          source: "out/art-be-app-*.tar.gz,out/run.sh,out/docker-compose.test.yml"
           target: ${{ secrets.TEST_DEPLOY_PATH }}
           strip_components: 1
-      - name: Chạy run.sh trên VPS
+      - name: Chạy run.sh (app) trên VPS chính
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.TEST_SSH_HOST }}
@@ -77,4 +81,39 @@ jobs:
           script: |
             cd "${{ secrets.TEST_DEPLOY_PATH }}"
             chmod +x run.sh
-            ./run.sh ${{ steps.tag.outputs.value }}
+            ./run.sh ${{ steps.tag.outputs.value }} app
+
+  deploy-worker:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: test
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: deploy-bundle
+          path: out
+      - name: Đọc tag
+        id: tag
+        run: echo "value=$(cat out/TAG)" >> "$GITHUB_OUTPUT"
+      - name: Gửi file lên VPS worker (scp)
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.TEST_SSH_HOST_2 }}
+          username: ${{ secrets.TEST_SSH_USER_2 }}
+          key: ${{ secrets.TEST_SSH_KEY_2 }}
+          port: ${{ secrets.TEST_SSH_PORT_2 || 22 }}
+          source: "out/art-be-runner-*.tar.gz,out/art-be-sim-*.tar.gz,out/run.sh,out/docker-compose.worker.yml"
+          target: ${{ secrets.TEST_DEPLOY_PATH_2 }}
+          strip_components: 1
+      - name: Chạy run.sh (worker) trên VPS worker
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.TEST_SSH_HOST_2 }}
+          username: ${{ secrets.TEST_SSH_USER_2 }}
+          key: ${{ secrets.TEST_SSH_KEY_2 }}
+          port: ${{ secrets.TEST_SSH_PORT_2 || 22 }}
+          script_stop: true
+          script: |
+            cd "${{ secrets.TEST_DEPLOY_PATH_2 }}"
+            chmod +x run.sh
+            ./run.sh ${{ steps.tag.outputs.value }} worker

@@ -1,3 +1,4 @@
+from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
 import torch
@@ -50,6 +51,9 @@ def test_health_and_auth(api_bundle):
         assert body["status"] == "ok"
         assert body["model_loaded"] is True
         assert body["vocab_loaded"] is True
+        # thông tin để BE kiểm tra khớp phiên bản (NFR03): tên tệp trọng số, không kèm đường dẫn
+        assert body["model_file"] == Path(api_bundle["model_path"]).name
+        assert body["vocab_size"] == len(api_bundle["vocab"])
 
         # Missing / invalid API key
         assert client.post("/forward", json={"input_ids": [[3, 5, 6]]}).status_code == 401

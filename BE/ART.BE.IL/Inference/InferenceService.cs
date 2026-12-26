@@ -6,6 +6,7 @@ using ART.BE.BL.InferenceContext.Enums;
 using ART.BE.BL.InferenceContext.Services;
 using ART.BE.BL.InferenceContext.Services.Impl;
 using ART.BE.BL.ModelContext.Entities;
+using ART.BE.BL.SystemContext.Entities;
 using ART.BE.DL;
 using ART.BE.Shared.Base;
 using Microsoft.EntityFrameworkCore;
@@ -78,9 +79,9 @@ namespace ART.BE.IL.Inference
         private readonly Lazy<Dictionary<int, double>?> _psiReference = new(() => null);
 
         /// <summary>
-        /// Ước lượng nguyên nhân (Ct xấp xỉ) cho các thiết bị đã cảnh báo: với mỗi mã khái niệm xuất hiện nhiều nhất trong cửa sổ,
-        /// thay mọi lần xuất hiện bằng [UNK] (giữ nguyên độ dài chuỗi để gộp lô), gọi lại AI server; Ct = xác suất gốc − xác suất sau khi che.
-        /// Chỉ giữ các mã làm giảm xác suất (Ct &gt; 0). Giới hạn 10 thiết bị và 90 giây mỗi chu kỳ.
+        /// Phân tích nguyên nhân cho các thiết bị đã cảnh báo: xếp hạng các mẫu log trong cửa sổ theo xác suất sự cố có điều kiện
+        /// P(sự cố | mẫu log) (concept_stats.json) và giữ tối đa INFERENCE_CAUSE_TOPK mẫu đứng đầu.
+        /// Mẫu không có trong thống kê thì bỏ qua. Số thiết bị theo Top N của chính sách cảnh báo, giới hạn 90 giây mỗi chu kỳ.
         /// </summary>
         private async Task EstimateCausesAsync(long runId, Dictionary<long, (int[] Tokens, int[] DeviceIds)> tokenMap, Action<string> log, CancellationToken ct)
         {
@@ -89,7 +90,7 @@ namespace ART.BE.IL.Inference
 
             var alerted = await db.Set<Prediction>().AsNoTracking()
                 .Where(p => p.RunId == runId && p.IsAlert)
-                .OrderByDescending(p => p.PCombined).Take(10)
+                .OrderByDescending(p => p.PCombined)
                 .Select(p => new { p.Id, p.DeviceId, p.PArt }).ToListAsync(ct);
             if (alerted.Count == 0) return;
 
@@ -101,14 +102,17 @@ namespace ART.BE.IL.Inference
                 if (sw.Elapsed > budget) { log("Hết thời gian ước lượng nguyên nhân, bỏ qua các thiết bị còn lại"); break; }
                 if (!tokenMap.TryGetValue(a.DeviceId, out var seq)) continue;
 
+                // Mã không có trong thống kê thì bỏ qua (không bịa điểm)
                 var scored = seq.Tokens.Where(t => t != opt.UnkConceptId)
                     .GroupBy(t => t)
                     .Select(g => new
                     {
+                        Ok = ConceptIncidentStatistics.TryGet(g.Key, out var p),
                         Concept = g.Key,
                         Count = g.Count(),
-                        Prob = ConceptIncidentStatistics.GetConditionalProbability(g.Key)
+                        Prob = p
                     })
+                    .Where(x => x.Ok && x.Prob > 0)
                     .OrderByDescending(x => x.Prob)
                     .ThenByDescending(x => x.Count)
                     .Take(opt.CauseTopK)
@@ -184,6 +188,7 @@ namespace ART.BE.IL.Inference
 
             try
             {
+                if (opt.VerifyModel) await VerifyModelMatchesAsync(model, log, ct);
                 return await ExecuteAsync(run, start, tau, log, ct);
             }
             catch (Exception ex)
@@ -195,6 +200,44 @@ namespace ART.BE.IL.Inference
                 await db.SaveChangesAsync(CancellationToken.None);
                 throw;
             }
+        }
+
+        /// <summary>
+        /// NFR03: tệp trọng số và từ điển AI server đã nạp phải khớp bản ghi phiên bản đang kích hoạt.
+        /// AI server chỉ nạp trọng số lúc khởi động nên đổi bản kích hoạt mà chưa nạp lại sẽ bị chặn ở đây thay vì âm thầm dự báo bằng mô hình cũ.
+        /// Trường nào AI server không báo (bản cũ) thì không đối chiếu được, chỉ ghi cảnh báo.
+        /// </summary>
+        private async Task VerifyModelMatchesAsync(ModelVersion model, Action<string> log, CancellationToken ct)
+        {
+            var info = await ai.GetInfoAsync(ct);
+            if (!info.ModelLoaded)
+                throw new InvalidOperationException("AI server chưa nạp mô hình");
+
+            var conceptCount = model.Dictionary?.ConceptCount
+                ?? await db.Set<LogDictionary>().AsNoTracking().Where(d => d.Id == model.DictionaryId).Select(d => (int?)d.ConceptCount).FirstOrDefaultAsync(ct);
+
+            var warnings = new List<string>();
+            var errors = FindModelMismatches(model.Name, model.ArtPath, conceptCount, info, warnings);
+            foreach (var w in warnings) log("Cảnh báo: " + w);
+            if (errors.Count > 0)
+                throw new InvalidOperationException("AI server không khớp phiên bản mô hình đang kích hoạt: " + string.Join("; ", errors));
+        }
+
+        /// <summary>So thông tin AI server báo với bản ghi phiên bản; trả về các điểm không khớp, điểm không đối chiếu được đưa vào warnings.</summary>
+        internal static List<string> FindModelMismatches(string modelName, string artPath, int? conceptCount, AiServerInfo info, List<string> warnings)
+        {
+            var errors = new List<string>();
+            var expectedFile = Path.GetFileName((artPath ?? string.Empty).Replace('\\', '/'));
+            if (info.ModelFile == null)
+                warnings.Add("AI server không báo tên tệp trọng số, không đối chiếu được (cần cập nhật AI server)");
+            else if (!string.Equals(info.ModelFile, expectedFile, StringComparison.OrdinalIgnoreCase))
+                errors.Add($"trọng số AI server đang nạp là '{info.ModelFile}', bản ghi '{modelName}' khai báo '{expectedFile}'");
+
+            if (info.VocabSize == null)
+                warnings.Add("AI server không báo kích thước từ điển, không đối chiếu được (cần cập nhật AI server)");
+            else if (conceptCount != null && info.VocabSize != conceptCount)
+                errors.Add($"từ điển AI server có {info.VocabSize} mã, bản ghi '{modelName}' khai báo {conceptCount} mã");
+            return errors;
         }
 
         private async Task<InferenceRunResultDto> ExecuteAsync(InferenceRun run, DateTime start, DateTime tau, Action<string> log, CancellationToken ct)
@@ -357,19 +400,17 @@ namespace ART.BE.IL.Inference
         private async Task<int> ApplyAlertPolicyAsync(long runId, CancellationToken ct)
         {
             var policy = await db.Set<AlertPolicy>().AsNoTracking().OrderBy(p => p.Id).FirstOrDefaultAsync(ct);
-            var mode = policy?.Mode ?? AlertMode.Threshold;
-            var value = policy?.Value ?? AlertPolicyService.DefaultThreshold;
+            var threshold = AlertPolicyService.EffectiveThreshold(policy);
 
-            var preds = db.Set<Prediction>().Where(p => p.RunId == runId);
-            if (mode == AlertMode.Threshold)
-            {
-                return await preds.Where(p => p.PCombined >= value)
-                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsAlert, true), ct);
-            }
+            var saved = await db.Set<Setting>().AsNoTracking().Where(s => s.Key == AlertPolicyService.TopNKey)
+                .Select(s => s.Value).FirstOrDefaultAsync(ct);
+            var topN = AlertPolicyService.ParseTopN(saved);
 
-            var n = (int)Math.Max(1, value);
-            var topIds = await preds.OrderByDescending(p => p.PCombined).Take(n).Select(p => p.Id).ToListAsync(ct);
-            return await preds.Where(p => topIds.Contains(p.Id))
+            // Cảnh báo tối đa N thiết bị có xác suất cao nhất trong số thiết bị đạt ngưỡng
+            var alertIds = await db.Set<Prediction>().Where(p => p.RunId == runId && p.PCombined >= threshold)
+                .OrderByDescending(p => p.PCombined).ThenBy(p => p.Id)
+                .Take(topN).Select(p => p.Id).ToListAsync(ct);
+            return await db.Set<Prediction>().Where(p => alertIds.Contains(p.Id))
                 .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsAlert, true), ct);
         }
 

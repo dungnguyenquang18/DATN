@@ -181,6 +181,9 @@ def create_app(
         app_instance.state.model = model
         app_instance.state.device = device
         app_instance.state.vocab = vocab
+        # Thông tin để BE đối chiếu với bản ghi phiên bản đang kích hoạt (NFR03); chỉ lộ tên tệp, không lộ đường dẫn
+        app_instance.state.model_file = Path(resolved_model).name
+        app_instance.state.vocab_size = len(vocab) if vocab is not None else None
         yield
 
     application = FastAPI(title="LogBERT Inference & Root-Cause API", lifespan=lifespan)
@@ -203,6 +206,8 @@ def create_app(
             "status": "ok",
             "model_loaded": hasattr(application.state, "model"),
             "vocab_loaded": getattr(application.state, "vocab", None) is not None,
+            "model_file": getattr(application.state, "model_file", None),
+            "vocab_size": getattr(application.state, "vocab_size", None),
             "device": str(device) if device is not None else "uninitialized",
         }
 

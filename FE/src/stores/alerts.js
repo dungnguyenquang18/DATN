@@ -31,9 +31,6 @@ export const useAlertsStore = defineStore('alerts', () => {
     if (policy.value?.mode === 'Threshold') {
       return policy.value.value
     }
-    if (policy.value?.mode === 'TopN') {
-      return null
-    }
     return 0.5
   })
 

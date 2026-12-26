@@ -93,7 +93,6 @@ Thiết kế bảng ở `DB-DESIGN.md`.
 | `.github/workflows/deploy-test.yml` | CI/CD (nhánh `deploy_test`) |
 | `tools/pkl/` | Script Python xuất dữ liệu từ dataset `.pkl` (`export_sim.py`, `export_vocab.py`); `.pkl` có thể chạy mã khi nạp nên chỉ mở trong container cách ly |
 | `docs/` | Tài liệu (xem mục 9) |
-| `ART.Simulator/seed/` | Dữ liệu phát lại mặc định của Simulator (đóng vào image) |
 
 ## 4. Luồng chính: từ log đến cảnh báo
 
@@ -104,7 +103,7 @@ Thiết kế bảng ở `DB-DESIGN.md`.
    - Tạo hoặc dùng lại `InferenceRun` theo τ (khóa duy nhất): run `Done` thì bỏ qua; `Failed`/`Running` thì xóa kết quả dở và làm lại.
    - Đọc cửa sổ từ Mongo (`INFERENCE_SOURCE=auto`), lưu bản sao vào `LogWindows` để tra cứu về sau (có xử lý trùng khóa khi hai chu kỳ chạy đồng thời).
    - Gộp các chuỗi **cùng độ dài** thành lô (tối đa `AI_BATCH_SIZE`) gọi `POST /forward` của AI server; softmax logits cho `pArt`.
-   - Ghi `Prediction`, áp `AlertPolicy` (`Threshold` hoặc `TopN`) để đặt `IsAlert`, ghi `DeviceQuality`/`RunQuality`.
+   - Ghi `Prediction`, áp `AlertPolicy` (ngưỡng xác suất và Top N thiết bị) để đặt `IsAlert`, ghi `DeviceQuality`/`RunQuality`.
 4. **Sự kiện** — `MonitorEventPublisher` publish JSON lên Redis kênh `monitor:run`; `MonitorEventForwarder` (trong App) chuyển thành sự kiện SignalR `RunCompleted`/`RunFailed`.
 5. **Đọc** — Dashboard gọi REST: `RunsController`, `AlertsController`, `PredictionsController`, `DevicesController`, `DataQualityController` (qua `PredictionQueryService`). Hợp đồng chi tiết ở `DASHBOARD-INTEGRATION.md`.
 
@@ -153,7 +152,7 @@ Khóa `UPPER_SNAKE_CASE` trong `BL/*/Utils/*ConfigKeys.cs`, seed trong `SettingS
 | `LogWindows`, `Predictions` tăng liên tục | Tạo job `InferenceDataCleanupWorker` (ví dụ giữ `30d`) để dọn |
 | Quyền mặc định chỉ Admin | API mới trả 403 cho vai trò khác cho đến khi cấp quyền |
 | `/health` chưa kiểm tra MinIO | Mongo đã được kiểm tra (lỗi thì `Degraded`) |
-| Gợi ý nguyên nhân là ước lượng | Che từng mã bằng `[UNK]` rồi gọi lại AI, tốn thêm lệnh gọi; tắt bằng `INFERENCE_CAUSE_TOPK=0` |
+| Gợi ý nguyên nhân là thống kê | Xếp hạng theo P(sự cố \| mẫu log) trong `concept_stats.json`, không phải quan hệ nhân quả; tắt bằng `INFERENCE_CAUSE_TOPK=0` |
 | `env_file` chỉ đọc lúc tạo container | Sửa `.env` xong phải `--force-recreate` |
 | Nginx thiếu header WebSocket | SignalR không kết nối được |
 

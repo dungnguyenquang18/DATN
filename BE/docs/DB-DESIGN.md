@@ -67,9 +67,9 @@ Tên entity là `LogDictionary` (không dùng `Dictionary` vì trùng `System.Co
 | `PredictionCauses` | `PredictionId`, `Rank`, `ConceptId`, `Ct`, `Occurrences` | unique (`PredictionId`, `Rank`) |
 | `RunQualities` | `RunId`, `TotalLogs`, `UnkRate`, `Psi` (nullable, chưa tính vì thiếu phân phối tham chiếu) | unique `RunId` (1-1) |
 | `DeviceQualities` | `RunId`, `DeviceId`, `LogCount`, `UnkRate`, `Status` | unique (`RunId`, `DeviceId`) |
-| `AlertPolicies` | `Mode` (`Threshold`/`TopN`), `Value` | |
+| `AlertPolicies` | `Mode` (`Threshold`), `Value` | Top N (số thiết bị cảnh báo tối đa) lưu ở `Settings`, khóa `ALERT_TOP_N` |
 
-Enum: `InferenceRunStatus` (Running, Done, Failed), `AlertMode` (Threshold, TopN), `DeviceQualityStatus` (Ok, MissingLog, HighUnk).
+Enum: `InferenceRunStatus` (Running, Done, Failed), `AlertMode` (Threshold; TopN là chế độ cũ), `DeviceQualityStatus` (Ok, MissingLog, HighUnk).
 
 Xoá `InferenceRuns` sẽ xoá theo `Predictions`, `PredictionCauses`, `RunQualities`, `DeviceQualities`. Xoá `Devices` hoặc `ModelVersions` bị chặn nếu còn dữ liệu tham chiếu (`Restrict`).
 
