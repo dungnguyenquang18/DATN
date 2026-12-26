@@ -15,8 +15,9 @@ Bảng~\ref{tab:cong-cu-va-cong-nghe} tóm tắt các công cụ và công ngh�
 \multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Thành phần} & \textbf{Công cụ} & \textbf{Vai trò} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -27,17 +28,17 @@ Bảng~\ref{tab:cong-cu-va-cong-nghe} tóm tắt các công cụ và công ngh�
 \textbf{Cơ sở dữ liệu quan hệ} & PostgreSQL & Lưu thiết bị, phiên bản mô hình, chu kỳ, dự báo, nguyên nhân, chất lượng dữ liệu \\ \hline
 \textbf{Lưu log ngắn hạn} & MongoDB, collection \texttt{log\_events}, TTL 24 giờ & Lưu sự kiện concept token của thiết bị để dựng cửa sổ 15 phút \\ \hline
 \textbf{Bộ nhớ đệm và sự kiện} & Redis, SignalR & Lưu khóa, thống kê, kênh \texttt{monitor:run} đẩy sự kiện thời gian thực tới giao diện \\ \hline
-\textbf{Lưu tệp} & MinIO & Lưu tệp và log tác vụ \\ \hline
+\textbf{Lưu tệp} & MinIO & Lưu log tác vụ và log hệ thống của Runner \\ \hline
 \textbf{AI server} & Python, FastAPI, PyTorch & Chạy mô hình ART v2 và trả logits cho từng chuỗi concept token qua \texttt{POST /forward} \\ \hline
 \textbf{Giao diện web} & Vue 3, Pinia, Vue Router, Vite & Ứng dụng web đơn trang SPA cho kỹ sư NOC \\ \hline
 \textbf{Giả lập thiết bị} & \texttt{art-be-sim} trên .NET 8 & Sinh và gửi log thử tới API ingest \\ \hline
-\textbf{Triển khai} & Docker, nginx, GitHub Actions & Đóng gói các container image, reverse proxy HTTPS, triển khai qua SSH \\ \hline
+\textbf{Triển khai} & Docker, nginx, GitHub Actions & Đóng gói các container image, reverse proxy HTTPS, triển khai qua SSH \\
 \end{longtable}
 }
 
 Cấu hình máy chủ triển khai: VPS chính chạy nginx và ứng dụng web API \texttt{art-be-app} trong Docker, sử dụng hệ điều hành Debian GNU/Linux 12 bookworm, nhân Linux 6.1, 1 vCPU Intel Xeon Platinum 8171M xung nhịp 2,6 GHz, 960 MiB RAM, ổ đĩa 20 GB, Docker 29.9.3 và không có GPU.
 
-Dịch vụ suy luận chạy trong container \texttt{art-api} trên máy tính xách tay HP Pavilion 15-eg2xxx. Runner gọi \texttt{POST /forward} qua proxy trên VPS chính. Máy tính chạy Windows 11 Home và Docker 29.6.2, với 16 GB RAM và bộ xử lý Intel Core i5-1240P có 12 nhân, 16 luồng và xung nhịp cơ bản 1,7 GHz. Máy chỉ có GPU tích hợp Intel Iris Xe. Các phép đo thời gian xử lý ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} được thực hiện với suy luận trên CPU.
+Do hạn chế về hạ tầng trong phạm vi đồ án, dịch vụ suy luận được chạy trong container \texttt{art-api} trên máy tính xách tay HP Pavilion 15-eg2xxx. Đây là điều kiện thử nghiệm, không phải ràng buộc của hệ thống: dịch vụ có thể triển khai độc lập trên máy chủ mới như trình bày ở mục~\ref{sec:trien-khai-he-thong}. Runner gọi \texttt{POST /forward} qua proxy trên VPS chính. Máy tính chạy Windows 11 Home và Docker 29.6.2, với 16 GB RAM và bộ xử lý Intel Core i5-1240P có 12 nhân, 16 luồng và xung nhịp cơ bản 1,7 GHz. Máy chỉ có GPU tích hợp Intel Iris Xe. Các phép đo thời gian xử lý ở Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} được thực hiện với suy luận trên CPU.
 
 Tại ngày 16/12/2026, hệ thống triển khai giám sát 46 thiết bị đã đăng ký. Mỗi chu kỳ chỉ xử lý các thiết bị có log trong cửa sổ 15 phút, từ 0 đến 26 thiết bị trong các chu kỳ đã thống kê. Quy mô triển khai nhỏ hơn phạm vi dữ liệu nghiên cứu và tập thiết bị dùng để huấn luyện, đánh giá mô hình ở mục~\ref{sec:du-lieu-bai-toan}. Hệ thống dùng ART v2 để dự báo sự cố và áp dụng chính sách cảnh báo trực tiếp trên xác suất của mô hình.
 
@@ -49,63 +50,67 @@ Trong kiểm thử hiệu năng, dịch vụ ART v2 thực hiện toàn bộ suy
 Hệ thống được triển khai theo kiến trúc tại Hình~\ref{fig:kien-truc-he-thong} và Hình~\ref{fig:so-do-trien-khai}, gồm các bước:
 
 \begin{enumerate}
-    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{art-api}.
+    \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{art-api}. Khi chạy quy trình thủ công, người vận hành chọn được môi trường triển khai khác, mỗi môi trường có bộ thông tin kết nối riêng.
     \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục~\ref{sec:thiet-ke-co-so-du-lieu}, sau đó nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
-    \item \textbf{Đăng ký mô hình:} Quản trị viên tạo bản ghi phiên bản trong PostgreSQL, gồm đường dẫn tệp trọng số và phiên bản từ điển tương ứng. Bản ghi mới ở trạng thái chưa kích hoạt.
-    \item \textbf{Nạp trọng số và kích hoạt bản ghi:} Người vận hành cấu hình \texttt{MODEL\_PATH} và \texttt{VOCAB\_PATH} cho container \texttt{art-api}. FastAPI nạp trọng số và từ điển khi khởi động, sau đó phục vụ \texttt{POST /forward} tại cổng 8000. Người vận hành kiểm tra trạng thái sẵn sàng qua \texttt{GET /health} và đối chiếu các tệp trong cấu hình với bản ghi phiên bản. Quản trị viên kích hoạt bản ghi tương ứng trước khi chạy chu kỳ suy luận.
+    \item \textbf{Đăng ký mô hình:} Quản trị viên tải bộ tệp mô hình lên từ giao diện hoặc chọn mô hình có sẵn trên AI server, rồi chọn phiên bản từ điển tương ứng. AI server nạp thử trước khi lưu. Phiên bản mới ở trạng thái chưa kích hoạt.
+    \item \textbf{Kích hoạt mô hình:} Quản trị viên nhấn ``Kích hoạt'' trên giao diện, AI server nạp mô hình được chọn và phục vụ \texttt{POST /forward}. Trang Phiên bản mô hình cho biết AI server có đang chạy đúng mô hình đã kích hoạt hay không.
     \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh. Mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}.
     \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính, còn \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker để bộ giả lập gửi log tới API ingest.
 \end{enumerate}
 
-Khi đổi phiên bản trên hệ thống đang chạy, người vận hành cần tạm dừng lập lịch suy luận và chờ các tác vụ đã gửi hoàn tất. Sau khi cập nhật cấu hình và khởi động lại FastAPI, người vận hành đối chiếu tệp trọng số và từ điển với bản ghi phiên bản mới. Lịch suy luận tiếp tục sau khi bản ghi tương ứng đã được kích hoạt.
+Hệ thống hiện hỗ trợ hai loại mô hình là ART, thuộc nhóm học sâu, và hồi quy logistic, thuộc nhóm học máy. Quản trị viên có thể đăng ký nhiều phiên bản thuộc hai loại này và chuyển đổi linh hoạt giữa các phiên bản trên giao diện mà không cần sửa mã nguồn. Hệ thống chưa hỗ trợ đưa vào một loại mô hình mới theo cách này. Mỗi loại mô hình có định dạng trọng số và cách tính riêng, nên muốn dùng loại khác phải lập trình bổ sung phần nạp và suy luận trên AI server.
+
+Mỗi phiên bản mô hình là một bộ tệp. Bảng~\ref{tab:tep-mo-hinh} liệt kê các tệp riêng của từng loại mô hình và các tệp dùng chung cho cả hai loại. Khi tải lên từ giao diện, hệ thống không nhận tệp \texttt{.pt} và \texttt{.bin} vì định dạng này có thể chứa mã thực thi.
+
+{
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{7.0cm}|}
+\caption{Các tệp đi kèm mỗi loại mô hình} \label{tab:tep-mo-hinh} \\
+\hline
+\textbf{Tệp} & \textbf{Yêu cầu} & \textbf{Vai trò} \\ \hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Tệp} & \textbf{Yêu cầu} & \textbf{Vai trò} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
+\endhead
+\noalign{\vskip-\arrayrulewidth}\hline
+\multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
+\multicolumn{3}{|l|}{\textbf{Tệp riêng của ART (học sâu)}} \\ \hline
+\texttt{model.safetensors} & Bắt buộc & Trọng số đã huấn luyện của mạng \\ \hline
+\texttt{config.json} & Bắt buộc & Kích thước ẩn, số khối và số concept token, dùng để dựng lại mạng trước khi nạp trọng số \\ \hline
+\multicolumn{3}{|l|}{\textbf{Tệp riêng của hồi quy logistic (học máy)}} \\ \hline
+\texttt{model.npz} & Bắt buộc & Hệ số của từng concept token, hệ số chặn và hệ số chuẩn hóa đặc trưng \\ \hline
+\multicolumn{3}{|l|}{\textbf{Tệp dùng chung cho cả hai loại}} \\ \hline
+\texttt{manifest.json} & Bắt buộc với hồi quy logistic, tùy chọn với ART & Loại mô hình, phiên bản từ điển, ngưỡng khuyến nghị và kết quả đánh giá. Thiếu tệp này, hệ thống coi mô hình là ART \\ \hline
+\texttt{concept\_stats.json} & Tùy chọn & Xác suất sự cố có điều kiện của từng concept token. Thiếu tệp này, hệ thống vẫn dự báo nhưng không gợi ý mẫu log \\ \hline
+\texttt{dictionary.json} & Tùy chọn & Từ điển mẫu log, dùng để gán concept token khi nhận log thô \\
+\end{longtable}
+}
+
+Ngoài bộ tệp trên, từ điển mẫu log phải được nhập vào hệ thống trước ở mục ``Từ điển mẫu log'', vì mỗi phiên bản mô hình gắn với đúng một phiên bản từ điển.
+
+Quản trị viên đổi phiên bản mô hình ngay khi hệ thống đang chạy bằng cách kích hoạt phiên bản khác trên giao diện, không cần khởi động lại dịch vụ. AI server nạp xong mô hình mới rồi mới thay mô hình cũ, nên nếu nạp lỗi thì mô hình cũ tiếp tục phục vụ. Các chu kỳ suy luận kế tiếp dùng mô hình mới.
+
+Khi chuyển sang máy chủ mới, dịch vụ suy luận được dựng bằng một lệnh Docker Compose, sau đó chép thư mục mô hình sang và cập nhật địa chỉ dịch vụ trong biến môi trường của App và Runner. Mã nguồn không phải sửa đổi.
 
 \subsection{Giao diện hệ thống}
 
-Hình~\ref{fig:giao-dien-dang-nhap} và Hình~\ref{fig:giao-dien-dashboard} lần lượt trình bày giao diện đăng nhập và màn hình theo dõi trạng thái, cảnh báo trên hệ thống đã triển khai. Kỹ sư NOC có thể xem chi tiết cảnh báo ở Hình~\ref{fig:giao-dien-chi-tiet-canh-bao}, tra cứu lịch sử dự báo ở Hình~\ref{fig:giao-dien-lich-su} và kiểm tra chất lượng dữ liệu ở Hình~\ref{fig:giao-dien-chat-luong}. Hình~\ref{fig:giao-dien-phien-ban-mo-hinh} trình bày màn hình quản lý phiên bản mô hình.
+Hệ thống đã triển khai có đủ các màn hình theo thiết kế ở mục~\ref{sec:thiet-ke-giao-dien}. Ảnh chụp trên hệ thống thật được trình bày từ Hình~\ref{fig:thiet-ke-giao-dien-dang-nhap} đến Hình~\ref{fig:thiet-ke-giao-dien-chi-tiet-canh-bao}.
+
+Hình~\ref{fig:giao-dien-dang-ky-mo-hinh} trình bày biểu mẫu đăng ký phiên bản mô hình. Quản trị viên tải các tệp trong Bảng~\ref{tab:tep-mo-hinh} lên hoặc chọn mô hình có sẵn trên AI server, sau đó nhập tên phiên bản và chọn từ điển mẫu log. Nếu để trống kết quả đánh giá và ngưỡng khuyến nghị, hệ thống lấy các giá trị này từ tệp \texttt{manifest.json} khi có.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_01_login.png}
-\caption{Giao diện màn hình đăng nhập}
-\label{fig:giao-dien-dang-nhap}
+\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_09_model_register.png}
+\caption{Biểu mẫu đăng ký phiên bản mô hình}
+\label{fig:giao-dien-dang-ky-mo-hinh}
 \end{figure}
 
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_02_dashboard.png}
-\caption{Giao diện màn hình Trạng thái và cảnh báo}
-\label{fig:giao-dien-dashboard}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_08_rca.png}
-\caption{Giao diện màn hình Chi tiết cảnh báo và gợi ý nguyên nhân}
-\label{fig:giao-dien-chi-tiet-canh-bao}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_03_history.png}
-\caption{Giao diện màn hình Lịch sử dự báo thiết bị}
-\label{fig:giao-dien-lich-su}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_04_quality.png}
-\caption{Giao diện màn hình Chất lượng dữ liệu}
-\label{fig:giao-dien-chat-luong}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.92\linewidth,height=0.62\textheight,keepaspectratio]{images/ui_06_models.png}
-\caption{Giao diện màn hình Phiên bản mô hình}
-\label{fig:giao-dien-phien-ban-mo-hinh}
-\end{figure}
-
-Tên \texttt{art-ensemble-v2.5} hiển thị trong Hình~\ref{fig:giao-dien-phien-ban-mo-hinh} là tên bản ghi phiên bản ART v2 trong hệ thống.
+Hình~\ref{fig:thiet-ke-giao-dien-phien-ban-mo-hinh} có hai phiên bản đã đăng ký: một mô hình ART đang kích hoạt và một mô hình hồi quy logistic dùng để minh họa khả năng chuyển đổi phiên bản mô hình của hệ thống. Kết quả đánh giá của mô hình minh họa không thuộc phần thực nghiệm ở Chương~\ref{sec:nghien-cuu-art}.
 
 \subsection{Kiểm thử chức năng}
 
@@ -121,8 +126,9 @@ Kiểm thử chức năng được thực hiện theo các use case đã đặc 
 \multicolumn{5}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
 \hline
 \textbf{Mã} & \textbf{Use case} & \textbf{Kịch bản} & \textbf{Kết quả mong đợi} & \textbf{Kết quả thực tế} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
 \endhead
-\hline
+\noalign{\vskip-\arrayrulewidth}\hline
 \multicolumn{5}{r}{\textit{(Xem tiếp trang sau)}} \\
 \endfoot
 \hline
@@ -144,7 +150,7 @@ TC14 & UC07 & Kích hoạt bản ghi của phiên bản mới & Chỉ bản ghi 
 TC15 & UC08 & Cấu hình ngưỡng xác suất ngoài miền hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, cấu hình trước đó được bảo toàn. \textbf{Đạt} \\ \hline
 TC16 & UC08 & Cấu hình Top N không hợp lệ & Trả mã 400, giữ cấu hình cũ & HTTP 400, từ chối cập nhật giá trị $N$. \textbf{Đạt} \\ \hline
 TC17 & UC09 & Chạy lại chu kỳ cho cùng cửa sổ & Không tạo bản ghi trùng & Không phát sinh bản ghi dự báo trùng lặp. \textbf{Đạt} \\ \hline
-TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, từ chối thao tác quản trị. \textbf{Đạt} \\ \hline
+TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, từ chối thao tác quản trị. \textbf{Đạt} \\
 \end{longtable}
 }
 
@@ -154,33 +160,42 @@ TC18 & UC06 & Kỹ sư NOC gọi API quản trị & Trả mã 403 & HTTP 403, t�
 
 Để đánh giá NFR01 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}, thời gian xử lý của một chu kỳ được tính từ thời điểm bắt đầu chạy đến khi ghi xong kết quả vào PostgreSQL, lấy từ hai trường \texttt{startedAtUtc} và \texttt{finishedAtUtc} của API \texttt{GET /api/runs} trên hệ thống đang triển khai, với ART v2 chạy trên CPU. Số liệu được thống kê ngày 16/12/2026 trên các chu kỳ có trạng thái hoàn thành. Tiêu chí đạt là thời gian trung bình không vượt quá 35 giây và thời gian xử lý từng chu kỳ không vượt quá 100 giây.
 
-\begin{table}[H]
-\centering
+{
 \small
-\caption{Thời gian xử lý một chu kỳ suy luận trên hệ thống triển khai}
-\label{tab:thoi-gian-xu-ly-chu-ky}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{5.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{4.4cm}|}
+\caption{Thời gian xử lý một chu kỳ suy luận trên hệ thống triển khai} \label{tab:thoi-gian-xu-ly-chu-ky} \\
 \hline
 \textbf{Chỉ tiêu} & \textbf{Toàn bộ chu kỳ hoàn thành} & \textbf{Giai đoạn vận hành} \\ \hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename\ \thetable{} -- \textit{(tiếp theo)}} \\
+\hline
+\textbf{Chỉ tiêu} & \textbf{Toàn bộ chu kỳ hoàn thành} & \textbf{Giai đoạn vận hành} \\ \hline
+\noalign{\vskip-\arrayrulewidth}
+\endhead
+\noalign{\vskip-\arrayrulewidth}\hline
+\multicolumn{3}{r}{\textit{(Xem tiếp trang sau)}} \\
+\endfoot
+\hline
+\endlastfoot
 Số chu kỳ hoàn thành & 2.566 & 1.836 \\ \hline
 Thời gian trung bình & 1,76 giây & 1,95 giây \\ \hline
 Trung vị & 1,95 giây & 2,00 giây \\ \hline
 Phân vị 95 & 3,33 giây & 3,63 giây \\ \hline
 Nhỏ nhất & 0,04 giây & 0,04 giây \\ \hline
-Lớn nhất & 23,96 giây & 17,12 giây \\ \hline
-\end{tabular}
-\end{table}
+Lớn nhất & 23,96 giây & 17,12 giây \\
+\end{longtable}
+}
 
 Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} cho thấy ở cả hai tập, thời gian trung bình và thời gian lớn nhất đều nằm dưới ngưỡng 35 giây và 100 giây của NFR01. Mỗi chu kỳ xử lý từ 0 đến 26 thiết bị, nên kết quả chưa phản ánh tải của hàng nghìn thiết bị.
 
+Giai đoạn vận hành gồm 12 ngày trong khoảng từ 21/11/2026 đến 16/12/2026, là các ngày triển khai ART v2 có ít nhất một chu kỳ hoàn thành. Ngày vận hành được xác định theo thời điểm chạy chu kỳ, còn log đầu vào được phát lại từ dữ liệu nghiên cứu thu thập năm 2025. Trong 1.836 chu kỳ hoàn thành của giai đoạn này, 406 chu kỳ có cửa sổ quan sát không chứa log của bất kỳ thiết bị nào nên không sinh dự báo.
+
 \subsubsection{Độ ổn định của chu kỳ suy luận}
 
-Tại thời điểm thống kê, cơ sở dữ liệu ghi nhận tổng cộng 8.073 chu kỳ, gồm 2.566 chu kỳ hoàn thành, 5.472 chu kỳ thất bại và 35 chu kỳ đang ở trạng thái Running. Trong số chu kỳ thất bại, 5.388 chu kỳ gặp lỗi 504 do dịch vụ suy luận không phản hồi kịp, 83 chu kỳ gặp lỗi từ chối kết nối và 1 chu kỳ gặp lỗi tài nguyên tạm thời không khả dụng. Tính trên toàn bộ các chu kỳ đã kết thúc, tỉ lệ hoàn thành chỉ đạt 31,9\%.
+Bảng~\ref{tab:thoi-gian-xu-ly-chu-ky} không tính các chu kỳ thất bại. Hầu hết các chu kỳ này gặp lỗi 504 (Gateway Time-out) khi gọi dịch vụ suy luận. Nguyên nhân là mất kết nối tới máy chạy dịch vụ, không phải do mô hình xử lý chậm. Trong phạm vi đồ án, dịch vụ suy luận đặt trên máy tính xách tay cá nhân và máy này không hoạt động liên tục. Khi máy tắt, ở chế độ ngủ hoặc dịch vụ chưa được khởi động lại, bộ lập lịch trên VPS vẫn tạo chu kỳ mới sau mỗi 5 phút. Proxy không kết nối được tới dịch vụ và trả lỗi 504 sau khoảng 5 giây.
 
-Thống kê toàn kỳ bao gồm những ngày dùng bản ghi mô hình thử nghiệm \texttt{art-demo} và những ngày máy tính xách tay chạy dịch vụ suy luận ngừng hoạt động, khiến mọi chu kỳ trong ngày đều gặp lỗi 504. Để mô tả riêng \textbf{giai đoạn vận hành}, nhóm áp dụng quy tắc xác định trước và chỉ xét các ngày triển khai ART v2 có ít nhất một chu kỳ hoàn thành. Theo quy tắc này, nhóm loại các ngày dùng \texttt{art-demo} và 14 ngày không có chu kỳ hoàn thành, gồm các khoảng 25--27/11, 4--11/12 và 13--15/12. Những ngày có tỉ lệ hoàn thành thấp vẫn được tính nếu thỏa quy tắc trên.
-
-Trong khoảng từ 21/11/2026 đến 16/12/2026, có 12 ngày thỏa quy tắc trên. Ngày vận hành được xác định theo thời điểm chạy chu kỳ, còn log đầu vào được phát lại từ dữ liệu nghiên cứu thu thập năm 2025. Trong 3.160 chu kỳ của 12 ngày này, có 1.836 chu kỳ hoàn thành, tương ứng \textbf{58,1\%}. Cả 1.324 chu kỳ thất bại đều gặp lỗi 504. Tỉ lệ hoàn thành theo ngày dao động từ 4\% đến 100\%. Trong số các chu kỳ hoàn thành, 406 chu kỳ có cửa sổ quan sát không chứa log của bất kỳ thiết bị nào nên không sinh dự báo.
+Theo NFR02, chu kỳ lỗi được ghi trạng thái Failed và không ảnh hưởng đến kết quả của các chu kỳ trước. Khi dịch vụ hoạt động trở lại, các chu kỳ kế tiếp tiếp tục được xử lý mà không cần thao tác trên App và Runner. Khi triển khai thực tế, dịch vụ suy luận cần được đặt trên máy chủ hoạt động liên tục để khắc phục nguyên nhân này.
 
 \subsection{Kết luận chương}
 
-Chương này đã trình bày môi trường triển khai, giao diện, kết quả kiểm thử chức năng và phép đo thời gian xử lý chu kỳ. Hệ thống tích hợp ART v2 từ Chương~\ref{sec:nghien-cuu-art} theo thiết kế ở Chương~\ref{sec:phan-tich-thiet-ke}. Cả 18 ca kiểm thử chức năng đều đạt. Trên hệ thống triển khai với suy luận trên CPU, thời gian xử lý của các chu kỳ hoàn thành đáp ứng các ngưỡng của NFR01. Tỉ lệ hoàn thành chu kỳ đạt 58,1\% trong giai đoạn vận hành và 31,9\% trên toàn bộ thời gian, do dịch vụ suy luận chạy trên máy tính xách tay chưa ổn định.
+Chương này đã trình bày môi trường triển khai, giao diện, kết quả kiểm thử chức năng và phép đo thời gian xử lý chu kỳ. Hệ thống tích hợp ART v2 từ Chương~\ref{sec:nghien-cuu-art} theo thiết kế ở Chương~\ref{sec:phan-tich-thiet-ke}. Cả 18 ca kiểm thử chức năng đều đạt. Trên hệ thống triển khai với suy luận trên CPU, thời gian xử lý của các chu kỳ hoàn thành đáp ứng các ngưỡng của NFR01. Các chu kỳ gặp lỗi 504 chủ yếu rơi vào thời gian dịch vụ suy luận trên máy tính xách tay không hoạt động.

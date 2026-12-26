@@ -20,7 +20,7 @@ namespace ART.Simulator.Controllers
         public async Task<IActionResult> Index(CancellationToken ct)
         {
             var vm = new IndexVm { Config = store.Config, Health = await backend.HealthAsync(ct) };
-            lock (store.Lock) vm.Devices = store.Devices.ToList();
+            lock (store.Lock) vm.Devices = store.Devices.Where(d => d.Mode == store.Config.Mode).ToList();
             foreach (var d in vm.Devices) vm.Sent[d.Id] = sent.Get(d.Id, 0, 100);
             vm.Data = store.GetData(out var err);
             vm.DataError = err;
@@ -38,7 +38,7 @@ namespace ART.Simulator.Controllers
                 lastSeq = s.LastSeq,
                 lastBatchUtc = s.LastBatchUtc,
                 lastBatchCount = s.LastBatchCount,
-                items = s.Items.Select(i => new { seq = i.Seq, ts = i.TsUtc.ToString("O"), c = i.Concept })
+                items = s.Items.Select(i => new { seq = i.Seq, ts = i.TsUtc.ToString("O"), c = i.Text })
             });
         }
 
@@ -46,6 +46,19 @@ namespace ART.Simulator.Controllers
         public IActionResult Toggle()
         {
             store.Config.Running = !store.Config.Running;
+            store.SaveConfig();
+            return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>Chuyển tab: từ lúc này chỉ gửi log của chế độ được chọn, thiết bị chế độ kia tạm nghỉ.</summary>
+        [HttpPost]
+        public IActionResult Mode(string mode)
+        {
+            lock (store.Lock)
+            {
+                store.Config.Mode = SimModes.Normalize(mode);
+                worker.ResetAll();
+            }
             store.SaveConfig();
             return RedirectToAction(nameof(Index));
         }
@@ -91,7 +104,10 @@ namespace ART.Simulator.Controllers
         [HttpPost]
         public async Task<IActionResult> Add(int[] ext, int first, CancellationToken ct)
         {
-            var data = store.GetData(out var err);
+            string mode;
+            SimData? data;
+            string? err;
+            lock (store.Lock) { mode = store.Config.Mode; data = store.GetData(out err); }
             if (data == null) { TempData["msg"] = err; return RedirectToAction(nameof(Index)); }
 
             var existing = store.Devices.Select(d => d.Ext).ToHashSet();
@@ -107,7 +123,7 @@ namespace ART.Simulator.Controllers
                 try
                 {
                     var (id, key) = await backend.ProvisionAsync(src.Ext, src.Ip, "sim-" + src.Ip, ct);
-                    lock (store.Lock) store.Devices.Add(new SimDevice { Id = id, Ext = src.Ext, Ip = src.Ip, Hostname = "sim-" + src.Ip, ApiKey = key });
+                    lock (store.Lock) store.Devices.Add(new SimDevice { Mode = mode, Id = id, Ext = src.Ext, Ip = src.Ip, Hostname = "sim-" + src.Ip, ApiKey = key });
                     store.SaveDevices();
                     results.Add($"{src.Ip}: OK");
                 }
@@ -120,13 +136,14 @@ namespace ART.Simulator.Controllers
         public IActionResult Settings() => View(store.Config);
 
         [HttpPost]
-        public IActionResult Settings(string backendUrl, string adminAccount, string? adminPassword, string dataFile, int sendIntervalSeconds)
+        public IActionResult Settings(string backendUrl, string adminAccount, string? adminPassword, string dataFile, string rawDataFile, int sendIntervalSeconds)
         {
             var c = store.Config;
             c.BackendUrl = backendUrl.Trim();
             c.AdminAccount = adminAccount.Trim();
             if (!string.IsNullOrEmpty(adminPassword)) c.AdminPassword = adminPassword;
             c.DataFile = dataFile.Trim();
+            c.RawDataFile = rawDataFile.Trim();
             c.SendIntervalSeconds = Math.Clamp(sendIntervalSeconds, 1, 300);
             store.SaveConfig();
             TempData["msg"] = "Đã lưu cấu hình";

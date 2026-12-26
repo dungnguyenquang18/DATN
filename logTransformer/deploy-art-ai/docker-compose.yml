@@ -1,0 +1,26 @@
+# AI server trên server Linux (máy Windows đang chạy container art-ai thì dùng rebuild-art-ai.bat).
+# Tạo .env cạnh tệp này: API_KEY (trùng AI_SERVER_API_KEY của BE) và AI_BIND, rồi chạy:
+#   docker compose up -d --build --wait
+# Có GPU NVIDIA (cần nvidia-container-toolkit): thêm "-f docker-compose.yml -f docker-compose.gpu.yml" ngay sau "docker compose".
+name: art-ai
+
+services:
+  ai:
+    build: .
+    image: art-ai-registry:v1.1.4-r1
+    container_name: art-ai
+    restart: unless-stopped
+    environment:
+      API_KEY: ${API_KEY:?thiếu API_KEY trong .env}
+      MODELS_DIR: /models
+      MODEL_NAME: ${MODEL_NAME:-}   # trống = mô hình dựng sẵn; đầu mỗi chu kỳ BE tự yêu cầu nạp bản đang kích hoạt
+    ports:
+      # IP nội bộ (LAN hoặc VPN) mà App và Runner gọi tới; 127.0.0.1 nếu có nginx đứng trước
+      - "${AI_BIND:?thiếu AI_BIND trong .env (IP nội bộ của server)}:${AI_PORT:-8101}:8000"
+    volumes:
+      - ./models:/models            # mỗi mô hình một thư mục con, phải ghi được để nhận mô hình tải lên từ web
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request as u; assert json.load(u.urlopen('http://127.0.0.1:8000/health', timeout=4))['model_loaded']"]
+      interval: 10s
+      timeout: 5s
+      retries: 18

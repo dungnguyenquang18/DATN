@@ -2,6 +2,8 @@
 
 Triển khai tự động bằng GitHub Actions khi có commit mới trên nhánh **`deploy_test`**. Tài liệu mô tả quy trình merge, cấu hình hai máy chủ (VPS), cách vận hành và xử lý sự cố.
 
+Dựng server mới, triển khai cho môi trường khác hoặc chuyển dữ liệu: xem [CHUYEN_DOI.md](CHUYEN_DOI.md).
+
 ## 1. Mô hình triển khai
 
 ```
@@ -25,7 +27,7 @@ Triển khai tự động bằng GitHub Actions khi có commit mới trên nhán
 Nguyên tắc:
 - **Không dùng DB local**: Postgres, Redis, MongoDB, MinIO đều ở máy chủ remote dùng chung (`BE/deploy/docker-compose.mongo.local.yml` chỉ để dev trên máy cá nhân).
 - Hai VPS dùng **cùng giá trị** cho các biến kết nối (Postgres, Redis, Mongo, MinIO, RabbitMQ, AI server, `BASE_SECRETKEY`...).
-- Runner và Simulator **không có đăng nhập ở cổng web**, nên chỉ bind `127.0.0.1`; truy cập qua SSH tunnel hoặc nginx có `auth_basic`.
+- Runner không có giao diện web. Simulator có đăng nhập (`SIM_UI_USER`/`SIM_UI_PASSWORD`) nhưng vẫn chỉ bind `127.0.0.1`; truy cập qua SSH tunnel hoặc nginx.
 
 ## 2. Quy trình phát hành
 
@@ -56,7 +58,7 @@ Workflow chỉ chạy khi thay đổi nằm trong `BE/**` hoặc chính file wor
 | `deploy-app` | `scp` image App + `run.sh` + `docker-compose.test.yml` lên VPS chính, chạy `./run.sh <tag> app` |
 | `deploy-worker` | `scp` image Runner + Simulator + `run.sh` + `docker-compose.worker.yml` lên VPS worker, chạy `./run.sh <tag> worker` |
 
-Hai job deploy chạy song song, độc lập. Một bên lỗi thì bên kia vẫn có thể thành công. Job dùng `environment: test`; `concurrency` ngăn hai lần triển khai chạy chồng nhau.
+Hai job deploy chạy song song, độc lập. Một bên lỗi thì bên kia vẫn có thể thành công. Push thì triển khai lên môi trường `test`; chạy tay (Run workflow) thì chọn được môi trường và thành phần. `concurrency` ngăn hai lần triển khai lên cùng môi trường chạy chồng nhau.
 
 ### Secrets cần có (Settings → Secrets → môi trường `test`)
 
@@ -68,6 +70,8 @@ Hai job deploy chạy song song, độc lập. Một bên lỗi thì bên kia v�
 | `TEST_DEPLOY_PATH_2` | Thư mục triển khai trên VPS worker (chứa `.env`) |
 
 `TEST_SSH_KEY*` là **khóa riêng** (private key); khóa công khai tương ứng phải nằm trong `~/.ssh/authorized_keys` của user đó trên VPS. Không bao giờ ghi giá trị secret vào tài liệu hoặc log.
+
+Môi trường khác `test` dùng cùng các tên trên nhưng **bỏ tiền tố `TEST_`** (`SSH_HOST`, `DEPLOY_PATH`, `SSH_HOST_2`...).
 
 ## 4. Chuẩn bị VPS (làm một lần)
 
@@ -89,7 +93,9 @@ Mỗi VPS cần: Docker Engine + Docker Compose plugin, user SSH thuộc nhóm `
 | `APP_PORT` | **Chỉ VPS chính**, cổng nginx proxy vào (ví dụ 8001) |
 | `RUNNER_NAME` | **Chỉ VPS worker**, đặt tên riêng để phân biệt host trên trang "Host tác vụ" |
 | `SIM_BACKEND_URL` | **Chỉ VPS worker**, URL công khai của App (ví dụ `https://art.hoangcn.com`) |
+| `SIM_REPLICAS` | **Chỉ VPS worker**; `0` = không chạy Simulator (server thật), mặc định `1` |
 | `SIM_ADMIN_ACCOUNT`, `SIM_ADMIN_PASSWORD`, `SIM_PORT` | **Chỉ VPS worker**; tài khoản admin chỉ để Simulator tạo thiết bị và cấp khóa API |
+| `SIM_UI_USER`, `SIM_UI_PASSWORD` | **Chỉ VPS worker, bắt buộc khi bật Simulator**; tài khoản đăng nhập giao diện Simulator (thiếu thì `run.sh` dừng). File dữ liệu phát lại `sim-2025-12-21.json.gz` không còn đóng vào image: đặt vào `./data/simulator/` một lần |
 
 > `env_file` chỉ được đọc **khi container được tạo**. Sửa `.env` xong phải tạo lại container: `docker compose -p <project> -f <file> up -d --force-recreate`. `docker restart` không nạp lại biến.
 
@@ -102,6 +108,7 @@ server {
     listen 443 ssl;
     server_name art.hoangcn.com;
     # ssl_certificate ... (Let's Encrypt)
+    client_max_body_size 300m;                     # mặc định 1m không đủ để tải tệp mô hình lên
 
     location / {
         proxy_pass http://127.0.0.1:8001;          # trùng APP_PORT
@@ -123,6 +130,50 @@ Thiếu `Upgrade`/`Connection` hoặc `proxy_read_timeout` quá ngắn thì hub 
 ### 4.3 Mở cổng cho VPS worker
 Các dịch vụ dùng chung phải cho phép IP của VPS worker: Postgres, Redis, RabbitMQ, MongoDB, MinIO, AI server, và URL công khai của App.
 
+AI server chạy riêng, cách cài đặt và thêm mô hình: `logTransformer/deploy-art-ai/README.md`.
+
+### 4.4 Giao diện FE (tĩnh) trên VPS chính
+Workflow `.github/workflows/deploy-fe-test.yml` (chạy khi đẩy `FE/**` lên `deploy_test`, hoặc chạy tay `workflow_dispatch`): build FE bằng Vite với `VITE_API_BASE_URL` để trống (FE gọi `/api` và `/hubs` cùng origin), nén `dist`, `scp` lên VPS chính, giải nén vào `$FE/releases/<tag>` rồi đổi symlink `$FE/current`. Giữ 3 bản gần nhất để quay lui (`ln -sfn $FE/releases/<tag-cũ> $FE/current`). Dùng chung các secret `TEST_SSH_*`, `TEST_DEPLOY_PATH`; thư mục `$FE` mặc định `/var/www/art-fe`, đổi bằng secret tùy chọn `TEST_FE_PATH`.
+
+Chuẩn bị một lần trên VPS chính (thay `deploy` bằng user SSH của secret `TEST_SSH_USER`):
+```bash
+sudo mkdir -p /var/www/art-fe && sudo chown deploy: /var/www/art-fe
+```
+Nginx: FE ở `/`, các đường dẫn của BE đi qua proxy. Dùng cùng origin nên cookie đăng nhập hoạt động mà không cần CORS.
+```nginx
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+    listen 443 ssl;
+    server_name art.hoangcn.com;
+    # ssl_certificate ... (Let's Encrypt)
+
+    root /var/www/art-fe/current;
+    index index.html;
+
+    # FE: file băm tên trong /assets giữ cache lâu, index.html không cache
+    location /assets/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }
+    location = /index.html { add_header Cache-Control "no-store"; }
+    location / { try_files $uri $uri/ /index.html; }     # vue-router (history mode)
+
+    # BE: API, SignalR, health, swagger, trang quản trị (/admin, gồm /admin/login) và tài nguyên của nó
+    location ~ ^/(api|hubs|health|swagger|admin|css|js|uploads|forbidden|favicon.ico) {
+        proxy_pass http://127.0.0.1:8001;          # trùng APP_PORT
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+        proxy_buffering off;
+    }
+}
+```
+Lưu ý: `/assets` của FE trùng tên với thư mục `wwwroot/assets` của BE, nên không proxy `/assets` về BE; trang Razor của BE (Admin/Monitor, `/css`, `/js`) không còn ở gốc, nếu cần thì thêm `location` riêng cho chúng. `/uploads/public` cũng thêm vào regex nếu dùng. Kiểm tra: `curl -I https://art.hoangcn.com/` trả `200` và `text/html`, mở thẳng `/dashboard` không bị `404`, `/health` trả `Healthy`.
+
 ## 5. Hoạt động của `run.sh`
 
 Cách dùng: `./run.sh <image-tag> [app|worker]` (mặc định `app`).
@@ -139,7 +190,7 @@ Trình tự:
 4. `docker compose -p <project> up -d` (chỉ tạo lại container của project này).
 5. Chờ khỏe tối đa ~120 giây:
    - `app`: `GET http://127.0.0.1:${APP_PORT}/health` trả 200 (200 gồm cả `Degraded`, khi AI server tạm tắt).
-   - `worker`: `GET http://127.0.0.1:${SIM_PORT}/healthz` trả "ok", sau đó runner và simulator cùng ở trạng thái `running` sau 10 giây.
+   - `worker`: `GET http://127.0.0.1:${SIM_PORT}/healthz` trả "ok", sau đó runner và simulator cùng ở trạng thái `running` sau 10 giây. Với `SIM_REPLICAS=0`: runner chạy liên tục 10 giây không khởi động lại.
 6. Thành công: ghi tag vào `.current_tag` (`.current_tag.worker` cho worker), giữ lại tag hiện tại và tag trước để quay lui, xóa image cũ **của chính project này**. In `BUILD SUCCESS`.
 7. Thất bại: in log container, **tự quay về tag trước** nếu image còn, in `BUILD FAILED`, thoát mã 1 (job CD đỏ).
 

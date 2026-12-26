@@ -36,6 +36,11 @@
 
 
   <ItemGroup>
+    <!-- Thống kê P(Sự cố | mã) dự phòng cho RCA, sinh bằng tools/pkl/export_concept_stats.py; copy ra thư mục chạy của App/JobRunner -->
+    <None Include="Inference\concept_stats.json" Link="concept_stats.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="ART.BE.Tests" />
   </ItemGroup>
 

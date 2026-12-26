@@ -1,0 +1,79 @@
+# Hạ tầng cho SERVER MỚI chưa có sẵn Postgres, Redis, RabbitMQ, MongoDB. Đã có dịch vụ nào thì không cần tệp này:
+# chỉ trỏ .env tới dịch vụ đó. CI không chạy tệp này, dựng tay một lần:
+#   docker compose -p art-infra -f docker-compose.infra.yml up -d --wait
+# Chỉ dựng vài dịch vụ: thêm tên vào cuối lệnh, ví dụ "... up -d --wait postgres redis".
+#
+# Không có MinIO: App và Runner chung server, chung thư mục triển khai thì để trống MINIO_ENDPOINT, log tác vụ lưu tại chỗ. Khác server thì
+# trỏ MINIO_* tới một kho tương thích S3 (image minio/minio không còn tải công khai được).
+#
+# INFRA_BIND là IP nội bộ (LAN hoặc VPN) của server này, container App và Runner gọi qua IP đó. KHÔNG đặt 0.0.0.0 hay IP công khai:
+# cổng Docker mở ra không bị ufw chặn nên cơ sở dữ liệu sẽ lộ ra Internet.
+name: art-infra
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-art}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?thiếu POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: ${POSTGRES_DB:-art}
+    ports: ["${INFRA_BIND:?thiếu INFRA_BIND trong .env (IP nội bộ của server)}:5432:5432"]
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?thiếu REDIS_PASSWORD trong .env}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDISCLI_AUTH\""]
+    ports: ["${INFRA_BIND}:6379:6379"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    hostname: art-rabbitmq   # dữ liệu gắn với tên máy, đổi tên là mất hàng đợi
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?thiếu RABBITMQ_USER trong .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?thiếu RABBITMQ_PASSWORD trong .env}
+      RABBITMQ_DEFAULT_VHOST: ${RABBITMQ_VHOST:-/}
+    ports:
+      - "${INFRA_BIND}:5672:5672"
+      - "127.0.0.1:15672:15672"   # trang quản trị, xem qua SSH tunnel
+    volumes: ["rabbitmq:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?thiếu MONGO_ROOT_USER trong .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?thiếu MONGO_ROOT_PASSWORD trong .env}
+    ports: ["${INFRA_BIND}:27017:27017"]
+    volumes: ["mongo:/data/db"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+volumes:
+  postgres:
+  redis:
+  rabbitmq:
+  mongo:

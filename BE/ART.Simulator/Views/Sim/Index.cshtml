@@ -1,4 +1,14 @@
 @model ART.Simulator.Controllers.SimController.IndexVm
+@using ART.Simulator.Models
+@{ var mode = SimModes.All.First(m => m.Key == Model.Config.Mode); }
+<div class="tabs">
+    @foreach (var m in SimModes.All)
+    {
+        <form class="inline" method="post" asp-action="Mode"><input type="hidden" name="mode" value="@m.Key" /><button class="@(m.Key == mode.Key ? "active" : "")">@m.Name</button></form>
+    }
+</div>
+<p>Đang gửi <b>@mode.Name</b>, dành cho mô hình: @mode.Models. Kích hoạt mô hình trên trang Quản lý mô hình của hệ thống.
+    Dùng mô hình khác vẫn dự báo được nhưng kém chính xác hơn. Cửa sổ là 15 phút nên kết quả ổn định sau khoảng 15 phút kể từ khi đổi.</p>
 <p>
     Trạng thái phát: @if (Model.Config.Running) { <b class="ok">ĐANG PHÁT</b> } else { <b class="bad">TẠM DỪNG</b> }
     <form class="inline" method="post" asp-action="Toggle"><button>@(Model.Config.Running ? "Tạm dừng" : "Bắt đầu phát")</button></form>
@@ -6,7 +16,7 @@
 </p>
 <p>BE: <code>@Model.Health</code></p>
 <p>
-    Dữ liệu: @if (Model.Data != null) { <span class="ok">@Model.Config.DataFile - @Model.Data.Devices.Count thiết bị, @Model.Data.Devices.Sum(d => d.Chunks.Count) đoạn, @Model.Data.Devices.Sum(d => d.IncidentChunks) đoạn sự cố</span> }
+    Dữ liệu: @if (Model.Data != null) { <span class="ok">@(mode.Key == SimModes.Raw ? Model.Config.RawDataFile : Model.Config.DataFile) - @Model.Data.Devices.Count thiết bị, @Model.Data.Devices.Sum(d => d.Chunks.Count) đoạn, @Model.Data.Devices.Sum(d => d.IncidentChunks) đoạn sự cố</span> }
     else { <span class="bad">@Model.DataError</span> }
 </p>
 
@@ -27,7 +37,7 @@
                 @{
                     var snap = Model.Sent.TryGetValue(d.Id, out var sn) ? sn : null;
                     var lastBatch = snap == null ? new List<ART.Simulator.Services.SentBuffer.Item>() : snap.Items.TakeLast(Math.Min(snap.LastBatchCount, snap.Items.Count)).ToList();
-                    var full = string.Join(", ", lastBatch.Select(i => i.Concept));
+                    var full = string.Join(mode.Key == SimModes.Raw ? " | " : ", ", lastBatch.Select(i => i.Text));
                     var preview = full.Length > 60 ? full[..60] + "…" : full;
                 }
                 @if (lastBatch.Count == 0)
@@ -42,7 +52,7 @@
                 {
                     <details>
                         <summary>@preview <small>(@lastBatch.Count sự kiện, bấm để xem hết)</small></summary>
-                        <pre class="sentbox">@string.Join("\n", lastBatch.Select(i => i.TsUtc.ToLocalTime().ToString("HH:mm:ss.fff") + "  " + i.Concept))</pre>
+                        <pre class="sentbox">@string.Join("\n", lastBatch.Select(i => i.TsUtc.ToLocalTime().ToString("HH:mm:ss.fff") + "  " + i.Text))</pre>
                     </details>
                 }
                 <div><button type="button" onclick="startLive('@d.Id', '@d.Ip')">Xem trực tiếp</button></div>
@@ -56,7 +66,7 @@
             </td>
         </tr>
     }
-    @if (Model.Devices.Count == 0) { <tr><td colspan="11">Chưa có thiết bị nào. Vào "Thêm thiết bị".</td></tr> }
+    @if (Model.Devices.Count == 0) { <tr><td colspan="11">Chế độ này chưa có thiết bị nào. Vào "Thêm thiết bị".</td></tr> }
 </table>
 
 <div id="live" hidden style="border:1px solid #888;padding:8px;margin-top:12px">
@@ -71,6 +81,9 @@
 </div>
 
 <style>
+    .tabs { border-bottom: 2px solid #1c7ed6; margin-bottom: 8px; }
+    .tabs button { padding: 8px 16px; border: 1px solid #bbb; border-bottom: none; background: #eee; cursor: pointer; font-size: 14px; }
+    .tabs button.active { background: #1c7ed6; border-color: #1c7ed6; color: #fff; font-weight: bold; }
     .sentcell { max-width: 340px; }
     .sentcell summary { cursor: pointer; word-break: break-all; }
     pre.sentbox { max-height: 180px; overflow: auto; background: #f6f6f6; border: 1px solid #ddd; padding: 4px 6px; margin: 4px 0; font-size: 12px; }

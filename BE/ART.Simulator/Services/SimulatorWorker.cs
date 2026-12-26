@@ -16,7 +16,7 @@ namespace ART.Simulator.Services
         {
             public DateTime SlotStart;
             public DateTime NextSend;
-            public readonly List<(DateTime Ts, int C)> Pending = new();
+            public readonly List<SimEvent> Pending = new();
         }
 
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, Rt> _rt = new();
@@ -34,11 +34,14 @@ namespace ART.Simulator.Services
         private async Task TickAsync(CancellationToken ct)
         {
             if (!store.Config.Running) return;
-            var data = store.GetData(out _);
-            if (data == null) return;
-
+            SimData? data;
             List<SimDevice> devices;
-            lock (store.Lock) devices = store.Devices.Where(d => d.Enabled).ToList();
+            lock (store.Lock) // chế độ, dữ liệu và thiết bị phải cùng một thời điểm
+            {
+                data = store.GetData(out _);
+                devices = store.Devices.Where(d => d.Enabled && d.Mode == store.Config.Mode).ToList();
+            }
+            if (data == null) return;
 
             var now = DateTime.UtcNow;
             var slotStart = new DateTime(now.Ticks - now.Ticks % Slot.Ticks, DateTimeKind.Utc);
@@ -56,8 +59,8 @@ namespace ART.Simulator.Services
 
                     if (dev.Cursor < 0 || dev.Cursor >= src.Chunks.Count) dev.Cursor = 0;
                     var chunk = src.Chunks[dev.Cursor];
-                    for (var i = 0; i < chunk.C.Length; i++)
-                        rt.Pending.Add((slotStart + TimeSpan.FromTicks(Slot.Ticks * (i + 1) / chunk.C.Length), chunk.C[i]));
+                    for (var i = 0; i < chunk.Count; i++)
+                        rt.Pending.Add(chunk.EventAt(i, slotStart + TimeSpan.FromTicks(Slot.Ticks * (i + 1) / chunk.Count)));
                     dev.Cursor = (dev.Cursor + 1) % src.Chunks.Count;
                     rt.SlotStart = slotStart;
                     changed = true;
@@ -96,5 +99,8 @@ namespace ART.Simulator.Services
 
         /// <summary>Xóa hàng đợi của thiết bị (khi nhảy tới đoạn khác hoặc gỡ thiết bị).</summary>
         public void ResetDevice(string id) => _rt.TryRemove(id, out _);
+
+        /// <summary>Xóa hàng đợi của mọi thiết bị (khi đổi chế độ, để không gửi bù log cũ lúc quay lại).</summary>
+        public void ResetAll() => _rt.Clear();
     }
 }

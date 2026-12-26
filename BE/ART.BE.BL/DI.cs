@@ -23,6 +23,7 @@ namespace ART.BE.BL
             services.AddScoped<ISettingService, SettingService>();
             services.AddScoped<DeviceContext.Services.IDeviceService, DeviceContext.Services.Impl.DeviceService>();
             services.AddScoped<ModelContext.Services.IModelVersionService, ModelContext.Services.Impl.ModelVersionService>();
+            services.AddScoped<ModelContext.Services.ILogDictionaryService, ModelContext.Services.Impl.LogDictionaryService>();
             services.AddScoped<InferenceContext.Services.IAlertPolicyService, InferenceContext.Services.Impl.AlertPolicyService>();
             services.AddScoped<JobContext.Services.IJobRunnerHostService, ART.BE.BL.JobContext.Services.Impl.JobRunnerHostService>();
 
