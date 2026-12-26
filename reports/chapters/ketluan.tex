@@ -11,16 +11,19 @@
 \begin{itemize}
     \item \textbf{Khảo sát bài toán và tổ chức dữ liệu thực tế:} làm rõ đặc thù vận hành mạng lõi và tổ chức dữ liệu syslog từ 58 thiết bị Juniper tại FPT Telecom thành chuỗi concept token theo cửa sổ 15 phút, phục vụ bài toán dự báo sớm sự cố trong tầm 5--20 phút.
     \item \textbf{Đề xuất kiến trúc ART v2.} Nhóm thay cơ chế upsampling và lớp tổng hợp tuyến tính tĩnh bằng \texttt{AttentionPooling} để xử lý trực tiếp các chuỗi log có độ dài thay đổi. Số tham số của lớp tổng hợp giảm từ 35.999 xuống 257 và hàm mất mát đa nhiệm còn hai thành phần.
-    \item \textbf{Đánh giá khả năng dự báo và diễn giải của ART v2.} Trên tập kiểm thử, mô hình đạt AUC-ROC 0,96, F1 0,78 và tỉ lệ dương tính giả 0,28\%. Trên 20 nhóm mẫu log, hệ số tương quan hạng Spearman giữa thứ hạng theo trọng số tổng hợp và thứ hạng theo tỉ lệ sự cố quan sát được tăng từ 0,52 ở ART ban đầu lên 0,86 ở ART v2.
+    \item \textbf{Đánh giá khả năng dự báo và diễn giải của ART v2.} Trên tập kiểm thử, mô hình đạt AUC-ROC 0,96 và F1 0,78. Trên 20 nhóm mẫu log, hệ số tương quan hạng Spearman giữa thứ hạng theo trọng số tổng hợp và thứ hạng theo tỉ lệ sự cố quan sát được tăng từ 0,52 ở ART ban đầu lên 0,86 ở ART v2.
     \item \textbf{Triển khai hệ thống giám sát:} ứng dụng web tách biệt với dịch vụ suy luận và đẩy cảnh báo theo thời gian thực tới kỹ sư NOC. Khi phát cảnh báo, ứng dụng gợi ý các mẫu log có xác suất sự cố có điều kiện cao nhất trong cửa sổ. Hệ thống theo dõi chất lượng dữ liệu đầu vào qua tỉ lệ \texttt{[UNK]}.
     \item \textbf{Triển khai và kiểm thử.} Hệ thống được triển khai tự động bằng Docker và đạt cả 18 ca kiểm thử chức năng. Môi trường triển khai được chọn khi chạy quy trình và địa chỉ dịch vụ khai báo bằng biến môi trường, nên hệ thống có thể chuyển sang máy chủ mới mà không sửa mã nguồn. Trên CPU, 2.566 chu kỳ hoàn thành có thời gian xử lý trung bình 1,76 giây và lớn nhất 23,96 giây, đáp ứng các ngưỡng của NFR01.
 \end{itemize}
+
+Trên tập kiểm thử chính, mô hình dự báo nhầm 421 trong 151.795 cửa sổ không có sự cố, tương ứng tỉ lệ dương tính giả 0,28\%. Theo thống kê nội bộ của FPT Telecom, trong hai tuần theo dõi có hơn 10 thiết bị gặp sự cố. Với tỉ lệ dự báo nhầm thấp trên tập kiểm thử, nhóm đánh giá hệ thống phù hợp để hỗ trợ 21 kỹ sư NOC ở miền Bắc và miền Nam sàng lọc thiết bị cần kiểm tra và bảo trì. Số cửa sổ dự báo nhầm không phải là số lượt kiểm tra thực tế vì một thiết bị có thể được cảnh báo qua nhiều cửa sổ.
 
 \subsection*{Hạn chế của đồ án}
 \phantomsection
 \addcontentsline{toc}{subsection}{Hạn chế của đồ án}
 
 \begin{itemize}
+    \item \textbf{Khả năng phát hiện sự cố.} Tính từ ma trận nhầm lẫn trên tập kiểm thử chính, Recall đạt 68,0\%. Mô hình còn bỏ sót khoảng một phần ba số cửa sổ mang nhãn sự cố, nên cảnh báo chỉ dùng để hỗ trợ bảo trì, không thay thế việc giám sát thường xuyên.
     \item \textbf{Phạm vi dữ liệu và độ nhạy với hiện tượng drift:} mô hình hiện mới được huấn luyện và đánh giá trên 58 thiết bị Juniper có sự cố trong 40 ngày với từ điển cố định 8.120 concept token. Khi áp dụng sang các dòng thiết bị của hãng khác hoặc khi phần mềm hệ thống và cấu hình thay đổi mạnh, tỉ lệ token chưa biết \texttt{[UNK]} có thể tăng lên, đòi hỏi cập nhật từ điển và huấn luyện lại mô hình.
     \item \textbf{Giới hạn về diễn giải nhân quả.} Hệ số tương quan hạng Spearman được tính trên dữ liệu quan sát. Một mẫu log ghi nhận triệu chứng ngay trước sự cố có thể có trọng số tổng hợp cao ngang với một mẫu ghi nhận sự kiện khởi phát. Kiểm chứng quan hệ nhân quả bằng can thiệp nằm ngoài phạm vi thực nghiệm.
     \item \textbf{Nguồn dữ liệu và điều kiện kiểm thử vận hành.} Hệ thống chỉ dùng syslog làm đầu vào cho ART v2. Phép đo hiệu năng được thực hiện trên CPU với tối đa 26 thiết bị mỗi chu kỳ. Hiệu năng ở quy mô hàng nghìn thiết bị vẫn cần được đo trên lưu lượng sản xuất. Do hạn chế về hạ tầng trong phạm vi đồ án, dịch vụ suy luận chạy trên máy tính xách tay không hoạt động liên tục. Các chu kỳ chạy trong lúc dịch vụ ngừng hoạt động gặp lỗi 504. Khi triển khai thực tế, dịch vụ này cần được đặt trên máy chủ hoạt động liên tục.
