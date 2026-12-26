@@ -2,6 +2,8 @@
 
 Triển khai tự động bằng GitHub Actions khi có commit mới trên nhánh **`deploy_test`**. Tài liệu mô tả quy trình merge, cấu hình hai máy chủ (VPS), cách vận hành và xử lý sự cố.
 
+Dựng server mới, triển khai cho môi trường khác hoặc chuyển dữ liệu: xem [CHUYEN_DOI.md](CHUYEN_DOI.md).
+
 ## 1. Mô hình triển khai
 
 ```
@@ -56,7 +58,7 @@ Workflow chỉ chạy khi thay đổi nằm trong `BE/**` hoặc chính file wor
 | `deploy-app` | `scp` image App + `run.sh` + `docker-compose.test.yml` lên VPS chính, chạy `./run.sh <tag> app` |
 | `deploy-worker` | `scp` image Runner + Simulator + `run.sh` + `docker-compose.worker.yml` lên VPS worker, chạy `./run.sh <tag> worker` |
 
-Hai job deploy chạy song song, độc lập. Một bên lỗi thì bên kia vẫn có thể thành công. Job dùng `environment: test`; `concurrency` ngăn hai lần triển khai chạy chồng nhau.
+Hai job deploy chạy song song, độc lập. Một bên lỗi thì bên kia vẫn có thể thành công. Push thì triển khai lên môi trường `test`; chạy tay (Run workflow) thì chọn được môi trường và thành phần. `concurrency` ngăn hai lần triển khai lên cùng môi trường chạy chồng nhau.
 
 ### Secrets cần có (Settings → Secrets → môi trường `test`)
 
@@ -68,6 +70,8 @@ Hai job deploy chạy song song, độc lập. Một bên lỗi thì bên kia v�
 | `TEST_DEPLOY_PATH_2` | Thư mục triển khai trên VPS worker (chứa `.env`) |
 
 `TEST_SSH_KEY*` là **khóa riêng** (private key); khóa công khai tương ứng phải nằm trong `~/.ssh/authorized_keys` của user đó trên VPS. Không bao giờ ghi giá trị secret vào tài liệu hoặc log.
+
+Môi trường khác `test` dùng cùng các tên trên nhưng **bỏ tiền tố `TEST_`** (`SSH_HOST`, `DEPLOY_PATH`, `SSH_HOST_2`...).
 
 ## 4. Chuẩn bị VPS (làm một lần)
 
@@ -89,8 +93,9 @@ Mỗi VPS cần: Docker Engine + Docker Compose plugin, user SSH thuộc nhóm `
 | `APP_PORT` | **Chỉ VPS chính**, cổng nginx proxy vào (ví dụ 8001) |
 | `RUNNER_NAME` | **Chỉ VPS worker**, đặt tên riêng để phân biệt host trên trang "Host tác vụ" |
 | `SIM_BACKEND_URL` | **Chỉ VPS worker**, URL công khai của App (ví dụ `https://art.hoangcn.com`) |
+| `SIM_REPLICAS` | **Chỉ VPS worker**; `0` = không chạy Simulator (server thật), mặc định `1` |
 | `SIM_ADMIN_ACCOUNT`, `SIM_ADMIN_PASSWORD`, `SIM_PORT` | **Chỉ VPS worker**; tài khoản admin chỉ để Simulator tạo thiết bị và cấp khóa API |
-| `SIM_UI_USER`, `SIM_UI_PASSWORD` | **Chỉ VPS worker, bắt buộc**; tài khoản đăng nhập giao diện Simulator (thiếu thì compose không chạy). File dữ liệu phát lại `sim-2025-12-21.json.gz` không còn đóng vào image: đặt vào `./data/simulator/` một lần |
+| `SIM_UI_USER`, `SIM_UI_PASSWORD` | **Chỉ VPS worker, bắt buộc khi bật Simulator**; tài khoản đăng nhập giao diện Simulator (thiếu thì `run.sh` dừng). File dữ liệu phát lại `sim-2025-12-21.json.gz` không còn đóng vào image: đặt vào `./data/simulator/` một lần |
 
 > `env_file` chỉ được đọc **khi container được tạo**. Sửa `.env` xong phải tạo lại container: `docker compose -p <project> -f <file> up -d --force-recreate`. `docker restart` không nạp lại biến.
 
@@ -185,7 +190,7 @@ Trình tự:
 4. `docker compose -p <project> up -d` (chỉ tạo lại container của project này).
 5. Chờ khỏe tối đa ~120 giây:
    - `app`: `GET http://127.0.0.1:${APP_PORT}/health` trả 200 (200 gồm cả `Degraded`, khi AI server tạm tắt).
-   - `worker`: `GET http://127.0.0.1:${SIM_PORT}/healthz` trả "ok", sau đó runner và simulator cùng ở trạng thái `running` sau 10 giây.
+   - `worker`: `GET http://127.0.0.1:${SIM_PORT}/healthz` trả "ok", sau đó runner và simulator cùng ở trạng thái `running` sau 10 giây. Với `SIM_REPLICAS=0`: runner chạy liên tục 10 giây không khởi động lại.
 6. Thành công: ghi tag vào `.current_tag` (`.current_tag.worker` cho worker), giữ lại tag hiện tại và tag trước để quay lui, xóa image cũ **của chính project này**. In `BUILD SUCCESS`.
 7. Thất bại: in log container, **tự quay về tag trước** nếu image còn, in `BUILD FAILED`, thoát mã 1 (job CD đỏ).
 

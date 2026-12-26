@@ -101,7 +101,8 @@ namespace ART.BE.IL
 
         private static IServiceCollection AddCloudinary(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddSingleton(sp =>
+            // Lazy: không dùng tải ảnh thì để trống CLOUDINARY_*, App vẫn khởi động; thiếu cấu hình chỉ báo lỗi khi tải ảnh
+            services.AddSingleton(_ => new Lazy<Cloudinary>(() =>
             {
                 var account = new Account(
                     EnvUtil.Get("CLOUDINARY_CLOUD_NAME"),
@@ -111,7 +112,7 @@ namespace ART.BE.IL
                 var cloudinary = new Cloudinary(account);
                 cloudinary.Api.Secure = true;
                 return cloudinary;
-            });
+            }));
             services.AddSingleton<CloudinaryStorageService>();
 
             return services;

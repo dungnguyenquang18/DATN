@@ -3,15 +3,31 @@ name: Deploy test
 # Nhánh deploy_test: test -> build image -> nén tar.gz -> scp -> gọi run.sh
 #  - VPS chính (secrets TEST_*):   App
 #  - VPS worker (secrets TEST_*_2): Runner + Simulator
+# Chạy tay (Run workflow): chọn môi trường khác và thành phần cần triển khai. Xem BE/docs/CHUYEN_DOI.md.
 on:
   push:
     branches: [deploy_test]
     paths: ["BE/**", ".github/workflows/deploy-test.yml"]
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "Môi trường trong Settings → Environments; mỗi server hoặc doanh nghiệp một môi trường, một bộ secret riêng"
+        type: environment
+        required: true
+      components:
+        description: "Thành phần cần triển khai"
+        type: choice
+        options: [all, app, worker]
+        default: all
 
 concurrency:
-  group: deploy-test
+  group: deploy-${{ inputs.environment || 'test' }}
   cancel-in-progress: false
+
+env:
+  # Môi trường test giữ tên secret cũ (TEST_*). Môi trường khác dùng tên không tiền tố và KHÔNG lùi về TEST_*:
+  # thiếu secret thì dừng, không triển khai nhầm lên server test.
+  P: ${{ (inputs.environment || 'test') == 'test' && 'TEST_' || '' }}
 
 jobs:
   test:
@@ -49,9 +65,10 @@ jobs:
           retention-days: 1
 
   deploy-app:
+    if: ${{ inputs.components != 'worker' }}
     needs: build
     runs-on: ubuntu-latest
-    environment: test
+    environment: ${{ inputs.environment || 'test' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -63,30 +80,31 @@ jobs:
       - name: Gửi file lên VPS chính (scp)
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.TEST_SSH_HOST }}
-          username: ${{ secrets.TEST_SSH_USER }}
-          key: ${{ secrets.TEST_SSH_KEY }}
-          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          host: ${{ secrets[format('{0}SSH_HOST', env.P)] }}
+          username: ${{ secrets[format('{0}SSH_USER', env.P)] }}
+          key: ${{ secrets[format('{0}SSH_KEY', env.P)] }}
+          port: ${{ secrets[format('{0}SSH_PORT', env.P)] || 22 }}
           source: "out/art-be-app-*.tar.gz,out/run.sh,out/docker-compose.test.yml"
-          target: ${{ secrets.TEST_DEPLOY_PATH }}
+          target: ${{ secrets[format('{0}DEPLOY_PATH', env.P)] }}
           strip_components: 1
       - name: Chạy run.sh (app) trên VPS chính
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.TEST_SSH_HOST }}
-          username: ${{ secrets.TEST_SSH_USER }}
-          key: ${{ secrets.TEST_SSH_KEY }}
-          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          host: ${{ secrets[format('{0}SSH_HOST', env.P)] }}
+          username: ${{ secrets[format('{0}SSH_USER', env.P)] }}
+          key: ${{ secrets[format('{0}SSH_KEY', env.P)] }}
+          port: ${{ secrets[format('{0}SSH_PORT', env.P)] || 22 }}
           script_stop: true
           script: |
-            cd "${{ secrets.TEST_DEPLOY_PATH }}"
+            cd "${{ secrets[format('{0}DEPLOY_PATH', env.P)] }}"
             chmod +x run.sh
             ./run.sh ${{ steps.tag.outputs.value }} app
 
   deploy-worker:
+    if: ${{ inputs.components != 'app' }}
     needs: build
     runs-on: ubuntu-latest
-    environment: test
+    environment: ${{ inputs.environment || 'test' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -98,22 +116,22 @@ jobs:
       - name: Gửi file lên VPS worker (scp)
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.TEST_SSH_HOST_2 }}
-          username: ${{ secrets.TEST_SSH_USER_2 }}
-          key: ${{ secrets.TEST_SSH_KEY_2 }}
-          port: ${{ secrets.TEST_SSH_PORT_2 || 22 }}
+          host: ${{ secrets[format('{0}SSH_HOST_2', env.P)] }}
+          username: ${{ secrets[format('{0}SSH_USER_2', env.P)] }}
+          key: ${{ secrets[format('{0}SSH_KEY_2', env.P)] }}
+          port: ${{ secrets[format('{0}SSH_PORT_2', env.P)] || 22 }}
           source: "out/art-be-runner-*.tar.gz,out/art-be-sim-*.tar.gz,out/run.sh,out/docker-compose.worker.yml"
-          target: ${{ secrets.TEST_DEPLOY_PATH_2 }}
+          target: ${{ secrets[format('{0}DEPLOY_PATH_2', env.P)] }}
           strip_components: 1
       - name: Chạy run.sh (worker) trên VPS worker
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.TEST_SSH_HOST_2 }}
-          username: ${{ secrets.TEST_SSH_USER_2 }}
-          key: ${{ secrets.TEST_SSH_KEY_2 }}
-          port: ${{ secrets.TEST_SSH_PORT_2 || 22 }}
+          host: ${{ secrets[format('{0}SSH_HOST_2', env.P)] }}
+          username: ${{ secrets[format('{0}SSH_USER_2', env.P)] }}
+          key: ${{ secrets[format('{0}SSH_KEY_2', env.P)] }}
+          port: ${{ secrets[format('{0}SSH_PORT_2', env.P)] || 22 }}
           script_stop: true
           script: |
-            cd "${{ secrets.TEST_DEPLOY_PATH_2 }}"
+            cd "${{ secrets[format('{0}DEPLOY_PATH_2', env.P)] }}"
             chmod +x run.sh
             ./run.sh ${{ steps.tag.outputs.value }} worker

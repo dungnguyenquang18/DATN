@@ -42,6 +42,14 @@ docker cp art-ai:<MODEL_DIR> models\art-v2.5
 copy ..\..\BE\ART.BE.IL\Inference\concept_stats.json models\art-v2.5\
 ```
 
+## Triển khai trên server Linux
+Chép thư mục này lên server, tạo `.env` cạnh `docker-compose.yml`:
+```
+API_KEY=<trùng AI_SERVER_API_KEY của BE>
+AI_BIND=<IP nội bộ của server mà App và Runner gọi tới>
+```
+Rồi chạy `docker compose up -d --build --wait`. Có GPU NVIDIA (đã cài `nvidia-container-toolkit`): `docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build --wait`. Đổi cổng bằng `AI_PORT` (mặc định 8101).
+
 ## Thêm và đổi mô hình
 1. Chép thư mục mô hình vào `models/` (không cần build lại hay khởi động lại).
 2. Trang **Phiên bản mô hình** → "Mô hình có trên AI server" → **Đăng ký**.

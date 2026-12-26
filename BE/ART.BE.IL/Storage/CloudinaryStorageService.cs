@@ -8,11 +8,11 @@ namespace ART.BE.IL.Storage
 {
     public class CloudinaryStorageService : BaseService
     {
-        private readonly Cloudinary _cloudinary;
+        private readonly Lazy<Cloudinary> _cloudinary;
 
         public CloudinaryStorageService(
             ILoggerFactory loggerFactory, 
-            Cloudinary cloudinary) : base(loggerFactory)
+            Lazy<Cloudinary> cloudinary) : base(loggerFactory)
         {
             _cloudinary = cloudinary;
         }
@@ -26,7 +26,7 @@ namespace ART.BE.IL.Storage
                 resourceType == ResourceType.Video ? "videos" : "files";
 
             string publicId = $"{appName}/{folder}/" + Path.GetFileNameWithoutExtension(filePath);
-            var result = await _cloudinary.DeleteResourcesAsync(resourceType, publicId);
+            var result = await _cloudinary.Value.DeleteResourcesAsync(resourceType, publicId);
             return result.StatusCode == System.Net.HttpStatusCode.OK;
         }
 
@@ -69,7 +69,7 @@ namespace ART.BE.IL.Storage
                     };
                 }    
 
-                var result = await _cloudinary.UploadAsync(uploadParam);
+                var result = await _cloudinary.Value.UploadAsync(uploadParam);
                 return result.SecureUrl.ToString();
             }
             catch (Exception ex)

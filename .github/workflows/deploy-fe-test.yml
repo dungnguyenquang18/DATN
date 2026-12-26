@@ -8,10 +8,20 @@ on:
     branches: [deploy_test]
     paths: ["FE/**", ".github/workflows/deploy-fe-test.yml"]
   workflow_dispatch:
+    inputs:
+      environment:
+        description: "Môi trường trong Settings → Environments; mỗi server hoặc doanh nghiệp một môi trường, một bộ secret riêng"
+        type: environment
+        required: true
 
 concurrency:
-  group: deploy-fe-test
+  group: deploy-fe-${{ inputs.environment || 'test' }}
   cancel-in-progress: false
+
+env:
+  # Môi trường test giữ tên secret cũ (TEST_*). Môi trường khác dùng tên không tiền tố và KHÔNG lùi về TEST_*:
+  # thiếu secret thì dừng, không triển khai nhầm lên server test.
+  P: ${{ (inputs.environment || 'test') == 'test' && 'TEST_' || '' }}
 
 jobs:
   build:
@@ -48,7 +58,7 @@ jobs:
   deploy-fe:
     needs: build
     runs-on: ubuntu-latest
-    environment: test
+    environment: ${{ inputs.environment || 'test' }}
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -60,26 +70,26 @@ jobs:
       - name: Gửi bản build lên VPS chính (scp)
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.TEST_SSH_HOST }}
-          username: ${{ secrets.TEST_SSH_USER }}
-          key: ${{ secrets.TEST_SSH_KEY }}
-          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          host: ${{ secrets[format('{0}SSH_HOST', env.P)] }}
+          username: ${{ secrets[format('{0}SSH_USER', env.P)] }}
+          key: ${{ secrets[format('{0}SSH_KEY', env.P)] }}
+          port: ${{ secrets[format('{0}SSH_PORT', env.P)] || 22 }}
           source: "out/art-fe-*.tar.gz"
-          target: ${{ secrets.TEST_DEPLOY_PATH }}
+          target: ${{ secrets[format('{0}DEPLOY_PATH', env.P)] }}
           strip_components: 1
       - name: Giải nén và chuyển sang bản mới
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.TEST_SSH_HOST }}
-          username: ${{ secrets.TEST_SSH_USER }}
-          key: ${{ secrets.TEST_SSH_KEY }}
-          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          host: ${{ secrets[format('{0}SSH_HOST', env.P)] }}
+          username: ${{ secrets[format('{0}SSH_USER', env.P)] }}
+          key: ${{ secrets[format('{0}SSH_KEY', env.P)] }}
+          port: ${{ secrets[format('{0}SSH_PORT', env.P)] || 22 }}
           script_stop: true
           script: |
             set -e
             TAG="${{ steps.tag.outputs.value }}"
-            FE="${{ secrets.TEST_FE_PATH || '/var/www/art-fe' }}"
-            PKG="${{ secrets.TEST_DEPLOY_PATH }}/art-fe-$TAG.tar.gz"
+            FE="${{ secrets[format('{0}FE_PATH', env.P)] || '/var/www/art-fe' }}"
+            PKG="${{ secrets[format('{0}DEPLOY_PATH', env.P)] }}/art-fe-$TAG.tar.gz"
             mkdir -p "$FE/releases/$TAG"
             tar -xzf "$PKG" -C "$FE/releases/$TAG"
             test -f "$FE/releases/$TAG/index.html"

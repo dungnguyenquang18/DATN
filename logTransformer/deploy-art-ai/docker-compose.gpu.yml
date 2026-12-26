@@ -1,0 +1,10 @@
+# Dùng kèm docker-compose.yml khi server có GPU NVIDIA. AI server tự chuyển sang GPU khi thấy CUDA.
+services:
+  ai:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

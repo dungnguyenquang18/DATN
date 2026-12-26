@@ -14,19 +14,23 @@ services:
       - ./data/runner-logs:/app/logs
 
   # Simulator có đăng nhập (SIM_UI_USER/SIM_UI_PASSWORD), vẫn chỉ bind 127.0.0.1: truy cập qua SSH tunnel hoặc nginx.
+  # Server thật không cần Simulator: đặt SIM_REPLICAS=0 trong .env (mặc định 1). run.sh kiểm tra đủ biến SIM_* khi bật.
   # Gọi App qua URL công khai (SIM_BACKEND_URL). Cần đặt file dữ liệu phát lại vào ./data/simulator/ một lần.
   simulator:
     image: art-be-sim:${IMAGE_TAG:?thiếu IMAGE_TAG}
     container_name: art-be-sim
     restart: unless-stopped
+    pull_policy: never   # image do run.sh nạp; thiếu dòng này thì khi tắt Simulator compose vẫn đi tìm image và báo lỗi
+    deploy:
+      replicas: ${SIM_REPLICAS:-1}
     environment:
       ASPNETCORE_URLS: http://+:8080
       TZ: Asia/Ho_Chi_Minh   # chỉ để hiển thị giờ địa phương; gửi log vẫn dùng UTC
-      SIM_BACKEND_URL: ${SIM_BACKEND_URL:?thiếu SIM_BACKEND_URL trong .env (URL công khai của App)}
+      SIM_BACKEND_URL: ${SIM_BACKEND_URL:-}
       SIM_ADMIN_ACCOUNT: ${SIM_ADMIN_ACCOUNT:-}
       SIM_ADMIN_PASSWORD: ${SIM_ADMIN_PASSWORD:-}
-      SIM_UI_USER: ${SIM_UI_USER:?thiếu SIM_UI_USER trong .env (tài khoản đăng nhập giao diện Simulator)}
-      SIM_UI_PASSWORD: ${SIM_UI_PASSWORD:?thiếu SIM_UI_PASSWORD trong .env}
+      SIM_UI_USER: ${SIM_UI_USER:-}
+      SIM_UI_PASSWORD: ${SIM_UI_PASSWORD:-}
     ports:
       - "127.0.0.1:${SIM_PORT:-5200}:8080"
     volumes:

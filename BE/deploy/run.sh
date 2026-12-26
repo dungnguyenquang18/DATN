@@ -2,6 +2,7 @@
 # Chạy trên VPS: ./run.sh <image-tag> [app|worker]     (mặc định app)
 #  app    = App (API + hub + trang admin)                  -> docker-compose.test.yml
 #  worker = Runner (cron suy luận) + Simulator             -> docker-compose.worker.yml
+#           (SIM_REPLICAS=0 trong .env: chỉ chạy Runner, dùng cho server thật)
 #  - nạp image từ file .tar.gz (nếu có), khởi động bằng docker compose, chờ khỏe, dọn image cũ
 #  - lỗi => tự quay về tag trước đó (nếu có) và thoát mã 1
 #  - rollback thủ công: ./run.sh <tag-cũ> [vai-trò]   (image cũ vẫn còn trên máy)
@@ -38,6 +39,18 @@ mkdir -p $DIRS
 env_get() { grep -E "^$1=" .env | tail -n1 | cut -d= -f2- | tr -d '\r' || true; }
 APP_PORT="$(env_get APP_PORT)";  APP_PORT="${APP_PORT:-8080}"
 SIM_PORT="$(env_get SIM_PORT)";  SIM_PORT="${SIM_PORT:-5200}"
+SIM_REPLICAS="$(env_get SIM_REPLICAS)"; SIM_REPLICAS="${SIM_REPLICAS:-1}"
+case "$SIM_REPLICAS" in 0|1) ;; *) echo "SIM_REPLICAS chỉ nhận 0 hoặc 1 (đang là '$SIM_REPLICAS')"; exit 1 ;; esac
+if [ "$ROLE" = "worker" ]; then
+  if [ "$SIM_REPLICAS" = 0 ]; then
+    IMGS="art-be-runner"
+    rm -f art-be-sim-*.tar.gz   # CI luôn gửi kèm image Simulator
+  else
+    for k in SIM_BACKEND_URL SIM_UI_USER SIM_UI_PASSWORD; do
+      [ -n "$(env_get "$k")" ] || { echo "Thiếu $k trong .env (không cần Simulator thì đặt SIM_REPLICAS=0)"; exit 1; }
+    done
+  fi
+fi
 PREV_TAG="$(cat "$CUR_FILE" 2>/dev/null || true)"
 
 load_image() {            # $1 = tên image
@@ -64,6 +77,18 @@ wait_healthy() {
       sleep 3
     done
     echo "!! curl cuối: ${LAST_ERR:-không có}"
+    return 1
+  fi
+  if [ "$SIM_REPLICAS" = 0 ]; then
+    echo ">> Chờ runner (không chạy Simulator) ..."
+    for _ in $(seq 1 12); do
+      sleep 10
+      # không khởi động lại lần nào trong 10 giây vừa rồi
+      now="$(docker inspect -f '{{.State.Status}} {{.RestartCount}} {{.State.StartedAt}}' art-be-runner 2>/dev/null || true)"
+      if [ "${now%% *}" = "running" ] && [ "$now" = "${last:-}" ]; then return 0; fi
+      last="$now"
+    done
+    echo "!! trạng thái runner: ${last:-không có}"
     return 1
   fi
   # worker: simulator trả trang chủ và runner đang chạy ổn định (không bị restart liên tục)
