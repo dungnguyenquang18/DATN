@@ -44,6 +44,7 @@ Báo cáo ghi `POST /api/auth/login`; đường dẫn thật trong code là `/ap
 | DELETE | `/api/devices/{deviceId}/keys/{keyId}` | Thu hồi khóa |
 | GET | `/api/models` | Danh sách phiên bản mô hình |
 | GET | `/api/models/server` | AI server đang chạy mô hình nào, có những mô hình nào, `inSync` = khớp bản kích hoạt (null = không đối chiếu được) |
+| POST | `/api/models/upload` | Đẩy tệp mô hình lên AI server (multipart: `name`, `files`), tối đa 300 MB; chỉ nhận `.safetensors`, `.npz` và `manifest.json`, `config.json`, `concept_stats.json`, `dictionary.json`. Sau đó đăng ký bằng `POST /api/models` với `modelKey` |
 | GET | `/api/models/activations` | 50 lần đổi mô hình gần nhất |
 | POST | `/api/models` | Đăng ký phiên bản (chưa kích hoạt): `name`, `modelKey` (tên thư mục trên AI server), `dictionaryVersion`. Loại, mã băm, chỉ số lấy từ AI server. AI server chưa bật `MODELS_DIR` thì dùng `artPath` thay `modelKey` |
 | PUT | `/api/models/{id}` | Sửa tên, mô tả, chỉ số, ngưỡng khuyến nghị (không đổi được mô hình và từ điển) |

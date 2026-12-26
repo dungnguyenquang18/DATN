@@ -233,6 +233,17 @@ public class ModelManagementTests
     }
 
     [Fact]
+    public async Task DayMoHinhLenAiServer_KiemTraDauVao_VaBaoLoiAiServer()
+    {
+        ModelUploadFile File(string n) => new(n, new MemoryStream([1]));
+        Assert.Equal("moi", (await _service.UploadAsync(" moi ", [File("model.npz"), File("manifest.json")])).Name);
+        await Assert.ThrowsAnyAsync<CustomException>(() => _service.UploadAsync("moi", [File("model.npz")])); // AI server từ chối
+        await Assert.ThrowsAnyAsync<CustomException>(() => _service.UploadAsync("", [File("model.npz")]));
+        await Assert.ThrowsAnyAsync<CustomException>(() => _service.UploadAsync("x", []));
+        await Assert.ThrowsAnyAsync<CustomException>(() => _service.UploadAsync("x", [File("a.npz"), File("A.npz")]));
+    }
+
+    [Fact]
     public async Task TuDien_NhapMoi_KhongDeBanCu()
     {
         var svc = new LogDictionaryService(NullLoggerFactory.Instance, _db);
@@ -324,6 +335,13 @@ public class ModelManagementTests
 
         public Task<IReadOnlyList<AiModelInfo>> ListModelsAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<AiModelInfo>>(Models);
         public Task CheckModelAsync(string name, CancellationToken ct) => Task.CompletedTask;
+
+        public Task<AiModelInfo> UploadModelAsync(string name, IReadOnlyList<ModelUploadFile> files, CancellationToken ct)
+        {
+            if (Models.Any(m => m.Name == name)) return Task.FromException<AiModelInfo>(new AiServerException("đã có mô hình khác", 409));
+            Add(name, "sha-" + name, 100);
+            return Task.FromResult(Models[^1]);
+        }
 
         public Task<AiServerInfo> LoadModelAsync(string name, CancellationToken ct)
         {

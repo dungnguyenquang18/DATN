@@ -21,6 +21,9 @@ namespace ART.BE.BL.InferenceContext.Services
         bool HasConceptStats, string? DictionaryVersion, string? Description, double? RecommendedThreshold,
         IReadOnlyDictionary<string, double?> Metrics, string? Error);
 
+    /// <summary>Một tệp của mô hình cần đẩy lên AI server</summary>
+    public record ModelUploadFile(string Name, Stream Content);
+
     /// <summary>Một dòng log thô. Severity theo thang syslog 0 (nặng nhất) đến 7, null nếu không biết.</summary>
     public record RawLogMessage(string Message, int? Severity);
 
@@ -47,6 +50,9 @@ namespace ART.BE.BL.InferenceContext.Services
 
         /// <summary>Các mô hình có trên AI server</summary>
         Task<IReadOnlyList<AiModelInfo>> ListModelsAsync(CancellationToken ct);
+
+        /// <summary>Đẩy các tệp mô hình lên kho của AI server; AI server nạp thử đạt mới lưu</summary>
+        Task<AiModelInfo> UploadModelAsync(string name, IReadOnlyList<ModelUploadFile> files, CancellationToken ct);
 
         /// <summary>Nạp thử một mô hình, không thay bản đang phục vụ</summary>
         Task CheckModelAsync(string name, CancellationToken ct);

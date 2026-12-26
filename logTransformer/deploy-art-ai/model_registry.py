@@ -14,16 +14,23 @@ Module này chỉ đọc thông tin, không nạp trọng số (xem runtimes.py)
 import hashlib
 import json
 import re
+import shutil
+import tempfile
 import threading
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 ART_WEIGHTS = ("model.safetensors", "pytorch_model.bin")
 MANIFEST = "manifest.json"
 CONCEPT_STATS = "concept_stats.json"
 DICTIONARY = "dictionary.json"  # tùy chọn: để gán mã cho log thô
+
+# Tệp được phép tải lên. Không nhận .bin/.pt: đó là pickle, nạp vào là chạy được mã tùy ý trên AI server
+UPLOAD_JSON = {MANIFEST, "config.json", CONCEPT_STATS, DICTIONARY}
+UPLOAD_WEIGHTS = (".safetensors", ".npz")
 
 _hash_cache: Dict[tuple, str] = {}
 _hash_lock = threading.Lock()
@@ -35,6 +42,10 @@ class ModelNotFound(Exception):
 
 class ModelInvalid(Exception):
     """Thư mục mô hình thiếu tệp hoặc khai báo sai."""
+
+
+class ModelExists(Exception):
+    """Đã có mô hình khác dùng tên này."""
 
 
 @dataclass
@@ -94,6 +105,11 @@ def file_sha256(path: Path) -> str:
         return _hash_cache[key]
 
 
+def _same_files(a: Path, b: Path) -> bool:
+    names = {p.name for p in a.iterdir()}
+    return names == {p.name for p in b.iterdir()} and all(file_sha256(a / n) == file_sha256(b / n) for n in names)
+
+
 def _read_json(path: Path) -> Dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -150,6 +166,38 @@ class ModelRegistry:
 
     def get(self, name: str) -> ModelEntry:
         return read_entry(self._folder(name))
+
+    def add(self, name: str, archive: Path, max_bytes: int, verify: Callable[[ModelEntry], Any]) -> ModelEntry:
+        """Thêm mô hình từ tệp zip. Giải nén và nạp thử ở thư mục tạm, đạt mới đổi tên vào kho nên kho không bao giờ có mô hình dở dang."""
+        if not NAME_PATTERN.match(name or ""):
+            raise ModelInvalid("Tên mô hình chỉ gồm chữ không dấu, số, dấu chấm, gạch ngang, gạch dưới")
+        target = self.root / name
+        temp = Path(tempfile.mkdtemp(prefix=".upload-", dir=self.root))  # tên bắt đầu bằng dấu chấm nên không bị liệt kê
+        try:
+            try:
+                with zipfile.ZipFile(archive) as z:
+                    items = z.infolist()
+                    if sum(i.file_size for i in items) > max_bytes:
+                        raise ModelInvalid(f"Mô hình vượt quá {max_bytes >> 20} MB")
+                    for i in items:
+                        if not (i.filename in UPLOAD_JSON or (NAME_PATTERN.match(i.filename) and i.filename.endswith(UPLOAD_WEIGHTS))):
+                            raise ModelInvalid(f"Không nhận tệp '{i.filename}'. Chỉ nhận {', '.join(sorted(UPLOAD_JSON))} và trọng số "
+                                               f"{' hoặc '.join(UPLOAD_WEIGHTS)}")
+                        with z.open(i) as src, open(temp / i.filename, "wb") as dst:
+                            shutil.copyfileobj(src, dst)
+            except zipfile.BadZipFile as exc:
+                raise ModelInvalid("Tệp tải lên bị hỏng") from exc
+            if target.exists() or (self.builtin and name == self.builtin.name):
+                # Gửi lại đúng các tệp cũ (đăng ký lỗi giữa chừng rồi thử lại) thì coi như đã có
+                if target.is_dir() and _same_files(target, temp):
+                    return self.get(name)
+                raise ModelExists(f"AI server đã có mô hình khác tên '{name}'. Hãy đặt tên khác")
+            verify(read_entry(temp, name))
+            temp.chmod(0o755)
+            temp.rename(target)
+            return self.get(name)
+        finally:
+            shutil.rmtree(temp, ignore_errors=True)
 
     def names(self) -> List[str]:
         found = {self.builtin.name} if self.builtin else set()

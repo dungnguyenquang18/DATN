@@ -4,7 +4,7 @@
       <div class="header-titles">
         <h2 class="view-title">Quản lý mô hình dự báo</h2>
         <p class="view-desc">
-          Đăng ký, kiểm tra và đổi mô hình phục vụ dự báo. Khi kích hoạt, AI server nạp mô hình mới xong thì hệ thống mới chuyển; nạp lỗi thì mô hình cũ vẫn chạy.
+          Đăng ký, kiểm tra và đổi mô hình phục vụ dự báo. Đăng ký thì tệp mô hình được đẩy lên AI server. Khi kích hoạt, AI server nạp mô hình mới xong thì hệ thống mới chuyển; nạp lỗi thì mô hình cũ vẫn chạy.
         </p>
       </div>
 
@@ -79,38 +79,6 @@
       </BaseTable>
     </BaseCard>
 
-    <BaseCard v-if="server?.supportsRegistry" title="Mô hình có trên AI server" subtitle="Mỗi mô hình là một thư mục trong MODELS_DIR của AI server">
-      <BaseTable :columns="serverColumns" :data="serverRows" empty-text="AI server chưa có mô hình nào">
-        <template #name="{ row }">
-          <div class="name-cell">
-            <code>{{ row.name }}</code>
-            <span v-if="row.error" class="error-text">{{ row.error }}</span>
-            <span v-else-if="row.description" class="sub-text">{{ row.description }}</span>
-          </div>
-        </template>
-        <template #type="{ row }">{{ typeLabel(row.type) }}</template>
-        <template #vocabSize="{ row }">{{ row.vocabSize ?? '—' }}</template>
-        <template #hasConceptStats="{ row }">{{ row.hasConceptStats ? 'Có' : 'Không' }}</template>
-        <template #status="{ row }">
-          <BaseBadge v-if="row.error" variant="danger">Lỗi</BaseBadge>
-          <BaseBadge v-else-if="row.name === server.loadedModel" variant="success" dot>Đang chạy</BaseBadge>
-          <BaseBadge v-else-if="row.registered" variant="neutral">Đã đăng ký</BaseBadge>
-          <BaseButton v-else variant="outline" size="sm" :disabled="busy" @click="openRegisterModal(row)">Đăng ký</BaseButton>
-        </template>
-      </BaseTable>
-    </BaseCard>
-
-    <BaseCard title="Lịch sử kích hoạt">
-      <BaseTable :columns="historyColumns" :data="activations" empty-text="Chưa có lần đổi mô hình nào">
-        <template #activatedAt="{ row }">{{ formatDateTimeVN(row.activatedAt) }}</template>
-        <template #previousModelName="{ row }">{{ row.previousModelName || '—' }}</template>
-        <template #activatedBy="{ row }">{{ row.activatedBy || '—' }}</template>
-        <template #isRollback="{ row }">
-          <BaseBadge :variant="row.isRollback ? 'warning' : 'neutral'">{{ row.isRollback ? 'Quay về' : 'Kích hoạt' }}</BaseBadge>
-        </template>
-      </BaseTable>
-    </BaseCard>
-
     <!-- Đăng ký / sửa -->
     <BaseModal v-model="formOpen" :title="form.id ? 'Sửa thông tin phiên bản' : 'Đăng ký phiên bản mô hình'"
       :subtitle="form.id ? 'Muốn đổi mô hình hoặc từ điển, hãy đăng ký phiên bản mới' : ''" width="600px">
@@ -118,8 +86,15 @@
         <BaseAlert v-if="formError" variant="danger">{{ formError }}</BaseAlert>
 
         <template v-if="!form.id">
-          <BaseSelect v-if="server?.supportsRegistry" v-model="form.modelKey" label="Mô hình trên AI server"
-            placeholder="Chọn mô hình" required :options="registerOptions" :error="errors.modelKey" />
+          <template v-if="server?.supportsRegistry">
+            <BaseSelect v-if="serverModels.length" v-model="form.modelKey" label="Nguồn mô hình" :options="sourceOptions" />
+            <div v-if="form.modelKey === UPLOAD">
+              <label class="file-label" for="model-files">Các tệp mô hình *</label>
+              <input id="model-files" type="file" multiple accept=".json,.npz,.safetensors" @change="readModelFiles" />
+              <p v-if="errors.files" class="error-text">{{ errors.files }}</p>
+              <p v-else class="sub-text">Chọn mọi tệp trong thư mục mô hình: trọng số (.safetensors hoặc .npz) và các tệp .json đi kèm. Hệ thống tự đẩy lên AI server khi đăng ký.</p>
+            </div>
+          </template>
           <BaseInput v-else v-model="form.artPath" label="Đường dẫn tệp trọng số" placeholder="Ví dụ: /models/art/model.safetensors"
             helper-text="AI server chưa bật quản lý nhiều mô hình nên phải tự thay tệp trên AI server" required :error="errors.artPath" />
         </template>
@@ -131,7 +106,7 @@
         <div class="metric-grid">
           <BaseInput v-for="m in METRICS" :key="m.key" v-model="form[m.key]" :label="m.label" type="number" min="0" max="1" step="0.0001" :error="errors[m.key]" />
         </div>
-        <p v-if="!form.id && form.modelKey" class="sub-text">Ô để trống sẽ lấy theo thông tin đi kèm mô hình, nếu có.</p>
+        <p v-if="!form.id && server?.supportsRegistry" class="sub-text">Ô để trống sẽ lấy theo thông tin đi kèm mô hình, nếu có.</p>
 
         <div class="modal-buttons">
           <BaseButton variant="secondary" type="button" @click="formOpen = false">Hủy</BaseButton>
@@ -183,6 +158,7 @@ import BaseAlert from '@/components/base/BaseAlert.vue'
 import BaseModal from '@/components/base/BaseModal.vue'
 
 const TYPE_LABELS = { art: 'ART', logreg: 'Hồi quy logistic' }
+const UPLOAD = '' // giá trị modelKey khi chọn tải tệp lên thay vì dùng mô hình có sẵn
 const METRICS = [
   { key: 'precision', label: 'Precision' },
   { key: 'recall', label: 'Recall' },
@@ -199,20 +175,6 @@ const modelColumns = [
   { key: 'recommendedThreshold', label: 'Ngưỡng', width: '80px' },
   { key: 'status', label: 'Trạng thái', width: '140px', align: 'center' },
   { key: 'actions', label: 'Thao tác', width: '330px' }
-]
-const serverColumns = [
-  { key: 'name', label: 'Thư mục' },
-  { key: 'type', label: 'Loại', width: '150px' },
-  { key: 'vocabSize', label: 'Số mã', width: '100px' },
-  { key: 'hasConceptStats', label: 'Thống kê gợi ý log', width: '160px' },
-  { key: 'status', label: 'Trạng thái', width: '150px', align: 'center' }
-]
-const historyColumns = [
-  { key: 'activatedAt', label: 'Thời điểm', width: '180px' },
-  { key: 'modelName', label: 'Chuyển sang' },
-  { key: 'previousModelName', label: 'Từ bản' },
-  { key: 'isRollback', label: 'Thao tác', width: '130px' },
-  { key: 'activatedBy', label: 'Người thực hiện', width: '180px' }
 ]
 const dictColumns = [
   { key: 'version', label: 'Phiên bản' },
@@ -243,13 +205,13 @@ const serverAlert = computed(() => {
   return { variant: 'info', text: `AI server đang chạy: ${s.loadedModel || 'chưa nạp mô hình'}.` }
 })
 
-const serverRows = computed(() => (server.value?.models || []).map(m => ({
-  ...m,
-  id: m.name,
-  registered: models.value.some(v => v.modelKey === m.name && v.sha256 === m.sha256 && !v.isArchived)
-})))
-const registerOptions = computed(() => serverRows.value.filter(m => !m.error && !m.registered)
-  .map(m => ({ value: m.name, label: `${m.name} (${typeLabel(m.type)}, ${m.vocabSize ?? '?'} mã)` })))
+// Mô hình đã có trên AI server nhưng chưa đăng ký
+const serverModels = computed(() => (server.value?.models || []).filter(m => !m.error
+  && !models.value.some(v => v.modelKey === m.name && v.sha256 === m.sha256 && !v.isArchived)))
+const sourceOptions = computed(() => [
+  { value: UPLOAD, label: 'Tải tệp mô hình từ máy lên' },
+  ...serverModels.value.map(m => ({ value: m.name, label: `Có sẵn trên AI server: ${m.name} (${typeLabel(m.type)}, ${m.vocabSize ?? '?'} mã)` }))
+])
 const dictionaryOptions = computed(() => dictionaries.value.map(d => ({ value: d.version, label: `${d.version} (${d.conceptCount} mã)` })))
 
 const typeLabel = (type) => TYPE_LABELS[type] || type || 'Không rõ loại'
@@ -349,19 +311,34 @@ const form = ref({})
 const emptyForm = () => ({ id: null, name: '', modelKey: '', artPath: '', dictionaryVersion: '', description: '',
   precision: '', recall: '', f1: '', aucRoc: '', recommendedThreshold: '' })
 
+const modelFiles = ref([])
+
 const showForm = (values) => {
   form.value = { ...emptyForm(), ...values }
+  modelFiles.value = []
   errors.value = {}
   formError.value = ''
   formOpen.value = true
 }
 
-const openRegisterModal = (serverModel) => {
-  const known = dictionaries.value.some(d => d.version === serverModel?.dictionaryVersion)
-  showForm(serverModel
-    ? { modelKey: serverModel.name, name: serverModel.name.slice(0, 50), dictionaryVersion: known ? serverModel.dictionaryVersion : '' }
-    : {})
+const openRegisterModal = () => showForm({})
+
+const readModelFiles = async (event) => {
+  const files = [...(event.target.files || [])]
+  modelFiles.value = files
+  errors.value = { ...errors.value, files: '' }
+  // Điền sẵn từ điển và mô tả theo thông tin đi kèm mô hình
+  try {
+    const manifest = JSON.parse(await files.find(f => f.name === 'manifest.json')?.text() ?? '{}')
+    const f = form.value
+    if (!f.dictionaryVersion && dictionaries.value.some(d => d.version === manifest.dictionary_version)) f.dictionaryVersion = manifest.dictionary_version
+    if (!f.description && typeof manifest.description === 'string') f.description = manifest.description
+  } catch { /* manifest.json hỏng: AI server sẽ báo rõ khi đẩy lên */ }
 }
+
+/** Tên thư mục trên AI server suy từ tên phiên bản: bỏ dấu, thay ký tự lạ bằng gạch ngang */
+const toModelKey = (name) => name.trim().replace(/[đĐ]/g, 'd').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[^A-Za-z0-9]+/, '').slice(0, 100)
 
 const openEditModal = (row) => showForm({
   id: row.id, name: row.name, description: row.description || '',
@@ -373,7 +350,10 @@ const submitForm = async () => {
   const e = {}
   if (!f.name.trim()) e.name = 'Hãy nhập tên phiên bản'
   if (!f.id) {
-    if (server.value?.supportsRegistry && !f.modelKey) e.modelKey = 'Hãy chọn mô hình'
+    if (server.value?.supportsRegistry && f.modelKey === UPLOAD) {
+      if (!modelFiles.value.length) e.files = 'Hãy chọn các tệp của mô hình'
+      if (f.name.trim() && !toModelKey(f.name)) e.name = 'Tên phải có ít nhất một chữ cái hoặc chữ số'
+    }
     if (!server.value?.supportsRegistry && !f.artPath.trim()) e.artPath = 'Hãy nhập đường dẫn tệp trọng số'
     if (!f.dictionaryVersion) e.dictionaryVersion = 'Hãy chọn từ điển'
   }
@@ -390,11 +370,14 @@ const submitForm = async () => {
   try {
     const common = { name: f.name.trim(), description: f.description.trim() || null, ...numbers }
     if (f.id) await modelService.updateModel(f.id, common)
-    else await modelService.createModel({
-      ...common,
-      dictionaryVersion: f.dictionaryVersion,
-      ...(server.value?.supportsRegistry ? { modelKey: f.modelKey } : { artPath: f.artPath.trim() })
-    })
+    else {
+      let source = { artPath: f.artPath.trim() }
+      if (server.value?.supportsRegistry) {
+        const uploaded = f.modelKey === UPLOAD ? await modelService.uploadModel(toModelKey(f.name), modelFiles.value) : null
+        source = { modelKey: uploaded?.name ?? f.modelKey }
+      }
+      await modelService.createModel({ ...common, dictionaryVersion: f.dictionaryVersion, ...source })
+    }
     formOpen.value = false
     toast.success(f.id ? 'Đã lưu thay đổi' : 'Đã đăng ký phiên bản mới')
     await load()
@@ -506,6 +489,7 @@ onMounted(load)
   color: $color-text-secondary;
 }
 
+.file-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
 .error-text {
   font-size: $font-xs;
   color: $color-danger;

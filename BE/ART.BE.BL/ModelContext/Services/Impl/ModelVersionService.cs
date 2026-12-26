@@ -57,6 +57,18 @@ namespace ART.BE.BL.ModelContext.Services.Impl
             entity.AucRoc ??= Metric(info, "auc_roc");
         }
 
+        public async Task<AiServerModelDto> UploadAsync(string? name, IReadOnlyList<ModelUploadFile> files, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw CustomException.BadRequest("Hãy nhập tên mô hình");
+            if (files.Count == 0) throw CustomException.BadRequest("Hãy chọn các tệp của mô hình");
+            if (files.Select(f => f.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != files.Count)
+                throw CustomException.BadRequest("Có hai tệp trùng tên");
+            if (!_ai.IsConfigured) throw CustomException.BadRequest("Chưa cấu hình AI_SERVER_URL");
+            var info = await CallAiAsync(() => _ai.UploadModelAsync(name.Trim(), files, ct));
+            _logger.LogInformation("Đã đẩy mô hình {Name} lên AI server", info.Name);
+            return ToDto(info);
+        }
+
         public Task<ModelActivateResultDto> ActivateAsync(Guid id, CancellationToken ct = default) => ActivateCoreAsync(id, false, ct);
 
         public async Task<ModelActivateResultDto> RollbackAsync(CancellationToken ct = default)

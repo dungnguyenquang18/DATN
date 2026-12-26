@@ -4,10 +4,12 @@
     pytest logTransformer/deploy-art-ai/tests
 """
 import importlib
+import io
 import json
 import math
 import os
 import sys
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -235,3 +237,41 @@ def test_ma_va_thiet_bi_la_thanh_unk():
     known = runtimes.ArtRuntime._known
     assert known([[3, 5, 8119], [8120, -1]], 8120) == [[3, 5, 8119], [1, 1]]
     assert known([[100001]], None) == [[100001]]
+
+
+def zipped(folder: Path, **extra) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        for p in folder.iterdir():
+            z.write(p, p.name)
+        for n, data in extra.items():
+            z.writestr(n.replace("__", "."), data)
+    return buf.getvalue()
+
+
+def test_day_mo_hinh_len_roi_dung_ngay(tmp_path, server):
+    store = tmp_path / "store"
+    make_logreg(store, "a", 0.0)
+    src = make_logreg(tmp_path / "src", "x", 4.0)
+    c = server(MODELS_DIR=store, MODEL_NAME="a")
+    r = c.put("/models/moi", content=zipped(src), headers=H)
+    assert r.status_code == 200 and r.json()["name"] == "moi", r.text
+    assert c.get("/health").json()["model_name"] == "a"  # chỉ thêm vào kho, không đổi bản đang chạy
+    assert c.post("/models/moi/load", headers=H).json()["model_name"] == "moi"
+    assert c.put("/models/moi", content=zipped(src), headers=H).status_code == 200  # gửi lại y hệt
+    other = make_logreg(tmp_path / "src", "y", 1.0)
+    assert c.put("/models/moi", content=zipped(other), headers=H).status_code == 409
+
+
+def test_tu_choi_tep_khong_hop_le_va_khong_de_lai_rac(tmp_path, server):
+    store = tmp_path / "store"
+    make_logreg(store, "a", 0.0)
+    src = make_logreg(tmp_path / "src", "x", 4.0)
+    c = server(MODELS_DIR=store, MODEL_NAME="a")
+    ok = zipped(src)
+    for body in (b"khong phai zip", zipped(src, pytorch_model__bin=b"x"), zipped(src, **{"../thoat.json": b"{}"}), zipped(src, ma__py=b"x"),
+                 zipped(make_logreg(tmp_path / "hong", "z", 1.0, manifest={"vocab_size": 5}))):
+        assert c.put("/models/moi", content=body, headers=H).status_code == 422
+    assert c.put("/models/.an", content=ok, headers=H).status_code == 422
+    assert c.put("/models/moi", content=ok).status_code == 401
+    assert sorted(p.name for p in store.iterdir()) == ["a"]

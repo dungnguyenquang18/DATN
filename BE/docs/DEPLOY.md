@@ -103,7 +103,7 @@ server {
     listen 443 ssl;
     server_name art.hoangcn.com;
     # ssl_certificate ... (Let's Encrypt)
-    client_max_body_size 20m;                      # mặc định 1m không đủ để nhập từ điển mẫu log
+    client_max_body_size 300m;                     # mặc định 1m không đủ để tải tệp mô hình lên
 
     location / {
         proxy_pass http://127.0.0.1:8001;          # trùng APP_PORT

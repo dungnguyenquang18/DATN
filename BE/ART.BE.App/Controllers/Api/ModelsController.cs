@@ -1,5 +1,6 @@
 using ART.BE.App.Base;
 using Microsoft.AspNetCore.Mvc;
+using ART.BE.BL.InferenceContext.Services;
 using ART.BE.BL.ModelContext.DTOs;
 using ART.BE.BL.ModelContext.Requests;
 using ART.BE.BL.ModelContext.Services;
@@ -10,6 +11,7 @@ namespace ART.BE.App.Controllers.Api
     [ApiController]
     public class ModelsController : BaseApiController
     {
+        private const long MaxUploadBytes = 300L << 20;
         private readonly IModelVersionService _models;
 
         public ModelsController(ILoggerFactory loggerFactory, IModelVersionService models) : base(loggerFactory)
@@ -28,6 +30,17 @@ namespace ART.BE.App.Controllers.Api
         /// <summary>Lịch sử kích hoạt gần nhất</summary>
         [HttpGet("activations")]
         public async Task<IActionResult> GetActivations() => Ok(await _models.GetActivationsAsync());
+
+        /// <summary>Đẩy tệp mô hình lên AI server; AI server nạp thử đạt mới lưu. Sau đó gọi POST /api/models để đăng ký.</summary>
+        [HttpPost("upload")]
+        [RequestSizeLimit(MaxUploadBytes)]
+        [RequestFormLimits(MultipartBodyLengthLimit = MaxUploadBytes)]
+        public async Task<IActionResult> Upload([FromForm] string? name, [FromForm] List<IFormFile> files, CancellationToken ct)
+        {
+            var items = files.Select(f => new ModelUploadFile(Path.GetFileName(f.FileName), f.OpenReadStream())).ToList();
+            try { return Ok(await _models.UploadAsync(name, items, ct)); }
+            finally { items.ForEach(i => i.Content.Dispose()); }
+        }
 
         /// <summary>Đăng ký phiên bản mô hình mới (chưa kích hoạt)</summary>
         [HttpPost]

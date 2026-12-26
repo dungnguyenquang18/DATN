@@ -15,7 +15,8 @@ Lớp mỏng trên image `dungnq57/logbert-fastapi-full`: giữ nguyên kiến t
 | Biến | Ý nghĩa |
 |---|---|
 | `API_KEY` | Bắt buộc, trùng `AI_SERVER_API_KEY` của BE |
-| `MODELS_DIR` | Thư mục chứa các mô hình. Không đặt thì chỉ chạy một mô hình ở `MODEL_DIR` như trước |
+| `MAX_UPLOAD_MB` | Giới hạn khi tải mô hình lên từ web, mặc định 300. nginx đứng trước cũng phải cho phép (`client_max_body_size`) |
+| `MODELS_DIR` | Thư mục chứa các mô hình, phải ghi được để nhận mô hình tải lên từ web. Không đặt thì chỉ chạy một mô hình ở `MODEL_DIR` như trước |
 | `MODEL_DIR` | Mô hình dựng sẵn trong image; được liệt kê cùng kho và nạp mặc định lúc khởi động |
 | `MODEL_NAME` | Đổi mô hình nạp lúc khởi động. Không bắt buộc: đầu mỗi chu kỳ BE tự yêu cầu nạp bản đang kích hoạt |
 | `RATE_LIMIT_HEALTH`, `RATE_LIMIT_FORWARD`, `RATE_LIMIT_ADMIN`, `RATE_LIMIT_PARSE` | Giới hạn tần suất |
@@ -54,6 +55,7 @@ Mọi API trừ `/health` cần header `x-api-key`.
 | GET | `/health` | Mô hình đang chạy, mã băm, số mã |
 | POST | `/forward` | `input_ids`, `device_ids`, `model` (tùy chọn; khác bản đang chạy thì 409) |
 | GET | `/models` | Các mô hình trong kho, kèm lý do nếu lỗi |
+| PUT | `/models/{name}` | Thêm mô hình vào kho, nội dung là tệp zip; nạp thử đạt mới lưu. Trùng tên khác nội dung thì 409. Không nhận `.bin`/`.pt` vì nạp pickle chạy được mã tùy ý |
 | POST | `/models/{name}/check` | Nạp thử, không đổi bản đang chạy |
 | POST | `/models/{name}/load` | Nạp xong mới thay bản đang chạy; lỗi 422 thì giữ bản cũ |
 | GET | `/models/{name}/concept-stats` | Thống kê gợi ý log |

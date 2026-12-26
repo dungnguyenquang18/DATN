@@ -1,4 +1,5 @@
 using ART.BE.BL.Base;
+using ART.BE.BL.InferenceContext.Services;
 using ART.BE.BL.ModelContext.DTOs;
 using ART.BE.BL.ModelContext.Entities;
 using ART.BE.BL.ModelContext.Requests;
@@ -12,6 +13,9 @@ namespace ART.BE.BL.ModelContext.Services
         /// Gọi lại với bản đang kích hoạt để buộc AI server nạp lại.
         /// </summary>
         Task<ModelActivateResultDto> ActivateAsync(Guid id, CancellationToken ct = default);
+
+        /// <summary>Đẩy tệp mô hình lên AI server. Sau đó đăng ký bằng CreateAsync với ModelKey là tên vừa đẩy.</summary>
+        Task<AiServerModelDto> UploadAsync(string? name, IReadOnlyList<ModelUploadFile> files, CancellationToken ct = default);
 
         /// <summary>Quay về bản chạy ngay trước bản đang kích hoạt</summary>
         Task<ModelActivateResultDto> RollbackAsync(CancellationToken ct = default);

@@ -1,4 +1,6 @@
 using ART.BE.BL.InferenceContext.Services;
+using System.IO.Compression;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -64,8 +66,23 @@ namespace ART.BE.IL.Inference
         public async Task<IReadOnlyList<AiModelInfo>> ListModelsAsync(CancellationToken ct)
         {
             var res = await SendAsync<ModelListResponse>(HttpMethod.Get, "models", ct);
-            return res.Models.Select(m => new AiModelInfo(m.Name, m.Type, m.ModelFile, m.Sha256, m.VocabSize, m.HasConceptStats,
-                m.DictionaryVersion, m.Description, m.RecommendedThreshold, ReadMetrics(m.Metrics), m.Error)).ToList();
+            return res.Models.Select(ToModelInfo).ToList();
+        }
+
+        public async Task<AiModelInfo> UploadModelAsync(string name, IReadOnlyList<ModelUploadFile> files, CancellationToken ct)
+        {
+            // Gói qua tệp tạm vì trọng số có thể hàng chục MB; tệp tự xóa khi đóng
+            await using var zip = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
+            using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
+                foreach (var file in files)
+                {
+                    await using var entry = archive.CreateEntry(file.Name, CompressionLevel.Fastest).Open();
+                    await file.Content.CopyToAsync(entry, ct);
+                }
+            zip.Position = 0;
+            var body = new StreamContent(zip);
+            body.Headers.ContentType = new MediaTypeHeaderValue("application/zip");
+            return ToModelInfo(await SendAsync<ModelItem>(HttpMethod.Put, $"models/{Uri.EscapeDataString(name)}", ct, body));
         }
 
         public Task CheckModelAsync(string name, CancellationToken ct)
@@ -126,12 +143,16 @@ namespace ART.BE.IL.Inference
                     return Truncate(d.GetString()!, 500);
             }
             catch (JsonException) { }
+            if (status == 413) return "Tệp quá lớn so với giới hạn của proxy trước AI server (nginx client_max_body_size)";
             return $"AI server trả về lỗi {status}";
         }
 
         private static AiServerInfo ToInfo(HealthResponse h)
             // Bản AI server cũ chỉ trả {"status":"ok"}: coi như đã nạp, không có thông tin để đối chiếu
             => new(h.ModelLoaded ?? h.Status == "ok", h.ModelFile, h.VocabSize, h.ModelName, h.Sha256, h.Registry ?? false);
+
+        private static AiModelInfo ToModelInfo(ModelItem m) => new(m.Name, m.Type, m.ModelFile, m.Sha256, m.VocabSize, m.HasConceptStats,
+            m.DictionaryVersion, m.Description, m.RecommendedThreshold, ReadMetrics(m.Metrics), m.Error);
 
         private static Dictionary<string, double?> ReadMetrics(Dictionary<string, JsonElement>? metrics)
             => (metrics ?? []).ToDictionary(kv => kv.Key,

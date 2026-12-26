@@ -10,6 +10,7 @@ Biến môi trường:
 """
 import logging
 import os
+import tempfile
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,12 +18,13 @@ from typing import Any, List, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-from model_registry import (ModelEntry, ModelInvalid, ModelNotFound, ModelRegistry, read_concept_stats, read_entry)
+from model_registry import (ModelEntry, ModelExists, ModelInvalid, ModelNotFound, ModelRegistry, read_concept_stats, read_entry)
 from log_parser import UNK_ID, LogParser
 from runtimes import load_runtime
 
@@ -38,6 +40,7 @@ RATE_LIMIT_FORWARD = os.getenv("RATE_LIMIT_FORWARD", "100/minute")
 RATE_LIMIT_ADMIN = os.getenv("RATE_LIMIT_ADMIN", "60/minute")
 RATE_LIMIT_PARSE = os.getenv("RATE_LIMIT_PARSE", "1200/minute")
 MAX_PARSE_MESSAGES = 5000
+MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "300")) << 20
 
 limiter = Limiter(key_func=get_remote_address)
 app = FastAPI()
@@ -211,6 +214,37 @@ def parse_logs(request: Request, name: str, req: ParseRequest, x_api_key: str = 
             _parsers.pop(old, None)
         _parsers[key] = parser
     return {"concepts": [parser.concept(m.message, m.severity) for m in req.messages]}
+
+
+@app.put("/models/{name}")
+@limiter.limit(RATE_LIMIT_ADMIN)
+async def upload_model(request: Request, name: str, x_api_key: str = Header(None)):
+    """Thêm mô hình vào kho. Nội dung request là tệp zip chứa các tệp của mô hình; nạp thử đạt mới lưu."""
+    _require_key(x_api_key)
+    registry = _registry()
+    if registry is None:
+        raise HTTPException(status_code=501, detail="AI server chưa bật quản lý mô hình (đặt MODELS_DIR)")
+    with tempfile.TemporaryDirectory() as folder:
+        archive, size = Path(folder) / "model.zip", 0
+        with open(archive, "wb") as f:
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise HTTPException(status_code=413, detail=f"Mô hình vượt quá {MAX_UPLOAD_BYTES >> 20} MB")
+                f.write(chunk)
+
+        def add():
+            with _load_lock:
+                return registry.add(name, archive, MAX_UPLOAD_BYTES, load_runtime).describe()
+        try:
+            return await run_in_threadpool(add)
+        except ModelInvalid as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except ModelExists as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        except OSError as exc:
+            logger.exception("Không lưu được mô hình '%s'", name)
+            raise HTTPException(status_code=500, detail="AI server không ghi được vào MODELS_DIR (thư mục gắn chỉ đọc hoặc hết dung lượng)") from exc
 
 
 @app.post("/models/{name}/check")

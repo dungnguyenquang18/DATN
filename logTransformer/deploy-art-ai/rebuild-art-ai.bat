@@ -33,7 +33,7 @@ docker stop %NAME% >nul 2>&1
 docker rename %NAME% %OLD% || (echo LOI: khong doi ten duoc container cu. & goto :fail)
 
 echo [5/6] Chay container moi, cong %HOSTPORT% -^> 8000...
-docker run -d --name %NAME% -p %HOSTPORT%:8000 --env-file "%ENVFILE%" -e MODELS_DIR=/models -v "%MODELS%:/models:ro" --restart unless-stopped %IMAGE% >nul
+docker run -d --name %NAME% -p %HOSTPORT%:8000 --env-file "%ENVFILE%" -e MODELS_DIR=/models -v "%MODELS%:/models" --restart unless-stopped %IMAGE% >nul
 if errorlevel 1 goto :rollback
 
 echo [6/6] Cho AI server nap mo hinh (toi da 120 giay)...

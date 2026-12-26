@@ -23,6 +23,18 @@ export const modelService = {
    */
   createModel: (data) => httpClient.post('/api/models', data),
 
+  /**
+   * Đẩy tệp mô hình lên AI server, sau đó đăng ký bằng createModel với modelKey là tên trả về
+   * @param {string} name - tên thư mục trên AI server
+   * @param {File[]} files - trọng số (.safetensors, .npz) và các tệp .json đi kèm
+   */
+  uploadModel: (name, files) => {
+    const body = new FormData()
+    body.append('name', name)
+    files.forEach(f => body.append('files', f, f.name))
+    return httpClient.post('/api/models/upload', body)
+  },
+
   /** Sửa tên, mô tả, chỉ số, ngưỡng khuyến nghị */
   updateModel: (id, data) => httpClient.put(`/api/models/${id}`, data),
 
