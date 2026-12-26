@@ -62,15 +62,7 @@
   \node[test cell] at ([xshift=398bp,yshift=\y bp]current page.south west) {\operatingruns};
 }
 
-% Độ ổn định được báo cáo riêng với thời gian xử lý.
-\draw[fill=ptitCard,draw=ptitBorder,line width=0.5bp,rounded corners=3.5bp]
-  ([xshift=20bp,yshift=42bp]current page.south west) rectangle ([xshift=433bp,yshift=73bp]current page.south west);
-\node[test cell,anchor=west] at ([xshift=28bp,yshift=62.5bp]current page.south west) {\bfseries Lỗi 504:};
-\node[test cell,anchor=west] at ([xshift=62bp,yshift=62.5bp]current page.south west)
-  {do laptop chạy dịch vụ suy luận \textcolor{ptitRed}{\textbf{không bật liên tục}}, không phải do mô hình chậm};
-\node[test cell,anchor=west,text=ptitGray] at ([xshift=28bp,yshift=50bp]current page.south west)
-  {Máy bật lại thì các chu kỳ sau chạy bình thường · Thực tế: đặt trên máy chủ hoạt động liên tục.};
-\node[test cell,anchor=west,text=ptitNavy] at ([xshift=20bp,yshift=31bp]current page.south west)
+\node[test cell,anchor=west,text=ptitNavy] at ([xshift=20bp,yshift=62.5bp]current page.south west)
   {\bfseries NFR01 đạt trên các chu kỳ hoàn thành: trung bình $\leq 35$ s, từng chu kỳ $\leq 100$ s.};
 \end{tikzpicture}
 \end{frame}

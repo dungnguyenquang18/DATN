@@ -8,21 +8,25 @@
 \puttext{124.491}{210.025}{204.473}{13.231}{1E1C0D}{\carlito{}\bfseries Kết luận, hạn chế \& hướng phát triển}
 \slidesectionlabel
 \slidenumber
-\puttext{52.952}{185.397}{67.470}{8.504}{FFFFFF}{\carlito{}\bfseries 5 kết quả đạt được}
+\tikzset{conclusion heading/.style={anchor=base,inner sep=0,text=white,font=\carlito\bfseries\fontsize{8.504bp}{9bp}\selectfont}}
+\node[conclusion heading] at ([xshift=86.687bp,yshift=185.397bp]current page.south west) {Kết quả đạt được};
 \puttext{27.199}{165.511}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{36.721}{165.162}{51.687}{6.616}{002060}{\carlito{}\bfseries Bài toán \& dữ liệu:}
 \puttext{88.493}{165.162}{59.037}{6.616}{1E1C0D}{\carlito{} 58 thiết bị Juniper → }
 \puttext{36.721}{157.221}{54.439}{6.616}{1E1C0D}{\carlito{}chuỗi concept token}
 \puttext{27.199}{144.900}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{36.721}{144.552}{18.927}{6.616}{002060}{\carlito{}\bfseries ART v2}
-\puttext{55.697}{144.552}{90.189}{6.616}{1E1C0D}{\carlito{} (AttentionPooling): lớp tổng hợp }
-\puttext{36.721}{136.611}{27.421}{6.616}{1E1C0D}{\carlito{}35.999 → }
-\puttext{64.214}{136.611}{10.056}{6.616}{002060}{\carlito{}\bfseries 257}
+\node[anchor=base west,inner sep=0,text=ptitText,font=\carlito\fontsize{6.616bp}{7.941bp}\selectfont]
+  at ([xshift=36.721bp,yshift=144.552bp]current page.south west)
+  {\textcolor{ptitNavy}{\textbf{ART v2:}} AttentionPooling độc lập với};
+\node[anchor=base west,inner sep=0,text=ptitText,font=\carlito\fontsize{6.616bp}{7.941bp}\selectfont]
+  at ([xshift=36.721bp,yshift=136.611bp]current page.south west)
+  {độ dài chuỗi tối đa (\texttt{max\_seq\_len})};
 \puttext{27.199}{124.290}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{36.721}{123.942}{23.000}{6.616}{002060}{\carlito{}\bfseries F1 0,784}
 \puttext{59.772}{123.942}{74.101}{6.616}{1E1C0D}{\carlito{} · AUC-ROC 0,96 · FPR 0,26–}
-\puttext{36.721}{116.001}{49.848}{6.616}{1E1C0D}{\carlito{}0,28\% · Spearman }
-\puttext{86.659}{116.001}{32.515}{6.616}{002060}{\carlito{}\bfseries 0,52 → 0,86}
+\node[anchor=base west,inner sep=0,text=ptitText,font=\carlito\fontsize{6.616bp}{7.941bp}\selectfont]
+  at ([xshift=36.721bp,yshift=116.001bp]current page.south west)
+  {0,28\% · Spearman RCA: \textcolor{ptitNavy}{\textbf{0,52 → 0,86}}};
 \puttext{27.199}{103.680}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{36.721}{103.332}{49.669}{6.616}{002060}{\carlito{}\bfseries Hệ thống giám sát}
 \puttext{86.471}{103.332}{58.091}{6.616}{1E1C0D}{\carlito{} hoàn chỉnh, chu kỳ 5 }
@@ -33,7 +37,7 @@
 \puttext{60.612}{82.722}{16.248}{6.616}{002060}{\carlito{}\bfseries 18/18}
 \puttext{76.910}{82.722}{57.370}{6.616}{1E1C0D}{\carlito{} test · chu kỳ TB 1,76 s}
 \puttext{36.721}{74.781}{87.5}{6.616}{1E1C0D}{\carlito{}(chuyển được sang máy chủ mới)}
-\puttext{209.757}{185.397}{33.837}{8.504}{FFFFFF}{\carlito{}\bfseries 4 hạn chế}
+\node[conclusion heading] at ([xshift=226.676bp,yshift=185.397bp]current page.south west) {Hạn chế};
 \puttext{167.171}{165.511}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{176.693}{165.162}{6.702}{6.616}{1E1C0D}{\carlito{}\bfseries 58}
 \puttext{183.415}{165.162}{86.908}{6.616}{1E1C0D}{\carlito{} thiết bị Juniper, từ điển cố định }
@@ -47,12 +51,11 @@
 \puttext{167.171}{120.514}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{176.693}{120.166}{20.865}{6.616}{1E1C0D}{\carlito{}Dữ liệu }
 \puttext{197.597}{120.166}{26.449}{6.616}{1E1C0D}{\carlito{}\bfseries đơn kênh}
-\puttext{224.086}{120.166}{59.745}{6.616}{1E1C0D}{\carlito{} syslog; đo trên CPU + }
-\puttext{176.693}{112.224}{25.913}{6.616}{1E1C0D}{\carlito{}Simulator}
+\puttext{224.086}{120.166}{17.5}{6.616}{1E1C0D}{\carlito{} syslog}
 \puttext{167.171}{98.012}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{176.693}{97.664}{95.5}{6.616}{1E1C0D}{\carlito{}Mới hỗ trợ {\bfseries 2 loại mô hình}: ART và}
 \puttext{176.693}{89.722}{41.5}{6.616}{1E1C0D}{\carlito{}hồi quy logistic}
-\puttext{333.056}{185.397}{67.121}{8.504}{FFFFFF}{\carlito{}\bfseries 4 hướng phát triển}
+\node[conclusion heading] at ([xshift=366.617bp,yshift=185.397bp]current page.south west) {Hướng phát triển};
 \puttext{307.143}{165.511}{2.315}{6.616}{C00000}{\sansfont{}•}
 \puttext{316.665}{165.162}{27.329}{6.616}{1E1C0D}{\carlito{}Đa nguồn }
 \puttext{344.064}{165.162}{46.375}{6.616}{C00000}{\carlito{}\bfseries SNMP/telemetry}
@@ -61,14 +64,6 @@
 \puttext{356.693}{142.664}{8.408}{6.616}{C00000}{\carlito{}\bfseries PSI}
 \puttext{365.130}{142.664}{56.979}{6.616}{1E1C0D}{\carlito{}), cập nhật từ điển \& }
 \puttext{316.665}{134.722}{20.091}{6.616}{1E1C0D}{\carlito{}re-train}
-\puttext{307.143}{120.514}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{316.665}{120.166}{12.060}{6.616}{C00000}{\carlito{}\bfseries GPU}
-\puttext{328.758}{120.166}{56.179}{6.616}{1E1C0D}{\carlito{} + gom batch động + }
-\puttext{385.030}{120.166}{14.931}{6.616}{C00000}{\carlito{}\bfseries tô-pô}
-\puttext{399.989}{120.166}{24.583}{6.616}{1E1C0D}{\carlito{} mạng lõi}
-\puttext{307.143}{98.012}{2.315}{6.616}{C00000}{\sansfont{}•}
-\puttext{316.665}{97.664}{87.0}{6.616}{1E1C0D}{\carlito{}Cơ chế hỗ trợ {\color[HTML]{C00000}\bfseries mọi loại mô hình}}
-\puttext{316.665}{89.722}{74.5}{6.616}{1E1C0D}{\carlito{}qua định dạng chung (ONNX)}
 \puttext{40.805}{36.413}{82.419}{8.504}{1E1C0D}{\carlito{}Mã nguồn minh chứng: }
 \puttext{123.339}{36.413}{140.841}{8.504}{C00000}{\carlito{}\bfseries github.com/dungnguyenquang18/DATN}
 \end{tikzpicture}
