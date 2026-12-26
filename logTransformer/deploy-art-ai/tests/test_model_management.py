@@ -75,13 +75,13 @@ def test_nap_nong_doi_ket_qua_va_health(tmp_path, server):
     c = server(MODELS_DIR=tmp_path, MODEL_NAME="a")
     # 2 lần mã 7: z = 2 * 0.5 * 2 - 1 = 1
     assert prob(c, [7, 7, 8]) == pytest.approx(1 / (1 + math.exp(-1)))
-    before = c.get("/health").json()
+    before = c.get("/health", headers=H).json()
     assert (before["model_name"], before["model_type"], before["registry"]) == ("a", "logreg", True)
 
     r = c.post("/models/b/load", headers=H)
     assert r.status_code == 200 and r.json()["model_name"] == "b"
     assert prob(c, [7, 7, 8]) == pytest.approx(1 / (1 + math.exp(3)))
-    assert c.get("/health").json()["model_sha256"] != before["model_sha256"]
+    assert c.get("/health", headers=H).json()["model_sha256"] != before["model_sha256"]
 
 
 def test_nap_loi_giu_ban_cu(tmp_path, server):
@@ -95,7 +95,7 @@ def test_nap_loi_giu_ban_cu(tmp_path, server):
     for bad in ("sai-vocab", "hong", "loai-la"):
         assert c.post(f"/models/{bad}/load", headers=H).status_code == 422
         assert c.post(f"/models/{bad}/check", headers=H).status_code == 422
-    assert c.get("/health").json()["model_name"] == "a"
+    assert c.get("/health", headers=H).json()["model_name"] == "a"
     assert prob(c, [7, 7]) > 0.7
 
 
@@ -104,7 +104,7 @@ def test_check_khong_doi_ban_dang_chay(tmp_path, server):
     make_logreg(tmp_path, "b", -2.0)
     c = server(MODELS_DIR=tmp_path, MODEL_NAME="a")
     assert c.post("/models/b/check", headers=H).json()["name"] == "b"
-    assert c.get("/health").json()["model_name"] == "a"
+    assert c.get("/health", headers=H).json()["model_name"] == "a"
 
 
 def test_forward_tu_choi_khi_khac_mo_hinh_mong_doi(tmp_path, server):
@@ -121,7 +121,7 @@ def test_chan_ten_ngoai_kho(tmp_path, server, name):
     make_logreg(tmp_path, "ngoai", 2.0)
     c = server(MODELS_DIR=tmp_path / "kho", MODEL_NAME="a")
     assert c.post(f"/models/{name}/load", headers=H).status_code in (404, 405)
-    assert c.get("/health").json()["model_name"] == "a"
+    assert c.get("/health", headers=H).json()["model_name"] == "a"
 
 
 def test_weights_khong_duoc_tro_ra_ngoai(tmp_path, server):
@@ -157,7 +157,7 @@ def test_liet_ke_kem_thong_tin_va_loi(tmp_path, server):
 def test_khoi_dong_khi_mo_hinh_mac_dinh_hong_van_song(tmp_path, server):
     make_logreg(tmp_path, "a", 2.0)
     c = server(MODELS_DIR=tmp_path, MODEL_NAME="khong-co")
-    assert c.get("/health").json()["model_loaded"] is False
+    assert c.get("/health", headers=H).json()["model_loaded"] is False
     assert c.post("/forward", json={"input_ids": [[7]], "device_ids": [[1]]}, headers=H).status_code == 503
     assert c.post("/models/a/load", headers=H).status_code == 200
 
@@ -165,7 +165,7 @@ def test_khoi_dong_khi_mo_hinh_mac_dinh_hong_van_song(tmp_path, server):
 def test_thay_tep_cung_ten_thi_nap_lai(tmp_path, server):
     d = make_logreg(tmp_path, "a", 2.0)
     c = server(MODELS_DIR=tmp_path, MODEL_NAME="a")
-    old = c.get("/health").json()["model_sha256"]
+    old = c.get("/health", headers=H).json()["model_sha256"]
     np.savez(d / "model.npz", coef=np.zeros(20), intercept=np.array([0.0]), scale=np.ones(20))
     os.utime(d / "model.npz", ns=(1, 1))
     new = c.post("/models/a/load", headers=H).json()["model_sha256"]
@@ -176,7 +176,7 @@ def test_che_do_cu_mot_mo_hinh(tmp_path, server):
     """Không đặt MODELS_DIR: chạy như trước, API quản lý báo chưa bật."""
     d = make_logreg(tmp_path, "a", 2.0)
     c = server(MODEL_DIR=d)
-    h = c.get("/health").json()
+    h = c.get("/health", headers=H).json()
     assert h["model_loaded"] and h["registry"] is False and h["model_name"] is None
     assert c.get("/models", headers=H).status_code == 501
     assert prob(c, [7, 7], model="bat-ky") > 0.7  # không biết tên nên không chặn
@@ -187,7 +187,7 @@ def test_mo_hinh_dung_san_trong_image(tmp_path, server):
     builtin = make_logreg(tmp_path / "image", "goc", 2.0)
     make_logreg(tmp_path / "kho", "moi", -2.0)
     c = server(MODELS_DIR=tmp_path / "kho", MODEL_DIR=builtin)
-    assert c.get("/health").json()["model_name"] == "goc"
+    assert c.get("/health", headers=H).json()["model_name"] == "goc"
     assert [m["name"] for m in c.get("/models", headers=H).json()["models"]] == ["goc", "moi"]
     assert c.post("/models/moi/load", headers=H).status_code == 200
     assert c.post("/models/goc/load", headers=H).json()["model_name"] == "goc"
@@ -256,7 +256,7 @@ def test_day_mo_hinh_len_roi_dung_ngay(tmp_path, server):
     c = server(MODELS_DIR=store, MODEL_NAME="a")
     r = c.put("/models/moi", content=zipped(src), headers=H)
     assert r.status_code == 200 and r.json()["name"] == "moi", r.text
-    assert c.get("/health").json()["model_name"] == "a"  # chỉ thêm vào kho, không đổi bản đang chạy
+    assert c.get("/health", headers=H).json()["model_name"] == "a"  # chỉ thêm vào kho, không đổi bản đang chạy
     assert c.post("/models/moi/load", headers=H).json()["model_name"] == "moi"
     assert c.put("/models/moi", content=zipped(src), headers=H).status_code == 200  # gửi lại y hệt
     other = make_logreg(tmp_path / "src", "y", 1.0)
@@ -275,3 +275,12 @@ def test_tu_choi_tep_khong_hop_le_va_khong_de_lai_rac(tmp_path, server):
     assert c.put("/models/.an", content=ok, headers=H).status_code == 422
     assert c.put("/models/moi", content=ok).status_code == 401
     assert sorted(p.name for p in store.iterdir()) == ["a"]
+
+
+def test_nguoi_ngoai_khong_thay_thong_tin_trien_khai(tmp_path, server):
+    make_logreg(tmp_path, "a", 0.0)
+    c = server(MODELS_DIR=tmp_path, MODEL_NAME="a")
+    for headers in ({}, {"x-api-key": "sai"}):
+        assert c.get("/health", headers=headers).json() == {"status": "ok", "model_loaded": True}
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        assert c.get(path).status_code == 404

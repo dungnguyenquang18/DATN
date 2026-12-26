@@ -83,9 +83,10 @@ def transform(X, kind):
     return X
 
 
-def fit(X, y):
+def fit(X, y, tol):
     scaler = MaxAbsScaler().fit(X)
-    clf = LogisticRegression(tol=0.1, C=1.0, max_iter=1000).fit(scaler.transform(X), y)
+    clf = LogisticRegression(tol=tol, C=1.0, max_iter=1000).fit(scaler.transform(X), y)
+    print(f"Hồi quy logistic dừng sau {clf.n_iter_[0]} vòng lặp (tol={tol})")
     return scaler, clf
 
 
@@ -103,6 +104,7 @@ def main():
     ap.add_argument("--vocab-size", type=int, default=8120, help="số mã của từ điển đang dùng")
     ap.add_argument("--dictionary-version", default="v1")
     ap.add_argument("--transform", choices=["count", "log1p", "binary"], default="log1p")
+    ap.add_argument("--tol", type=float, default=0.1, help="dung sai hội tụ; 0.1 theo báo cáo, 0.001 để huấn luyện đến khi hội tụ")
     ap.add_argument("--val-start", default="2025-12-11", help="mốc giờ VN")
     ap.add_argument("--test-start", default="2025-12-21", help="mốc giờ VN")
     ap.add_argument("--min-support", type=int, default=20, help="số cửa sổ tối thiểu để giữ một mã trong concept_stats.json")
@@ -119,9 +121,9 @@ def main():
         span = [datetime.fromtimestamp(v, VN).strftime("%d/%m/%Y %H:%M") for v in (t[mask].min(), t[mask].max())]
         print(f"Tập {name}: {span[0]} - {span[1]}, {mask.sum()} cửa sổ, tỉ lệ sự cố {y[mask].mean():.4f}")
 
-    scaler, clf = fit(X[fit_part], y[fit_part])
+    scaler, clf = fit(X[fit_part], y[fit_part], args.tol)
     threshold = best_threshold(y[val], clf.predict_proba(scaler.transform(X[val]))[:, 1])
-    scaler, clf = fit(X[train], y[train])
+    scaler, clf = fit(X[train], y[train], args.tol)
     p = clf.predict_proba(scaler.transform(X[test]))[:, 1]
     precision, recall, f1, _ = precision_recall_fscore_support(y[test], p >= threshold, average="binary", zero_division=0)
     metrics = {"precision": precision, "recall": recall, "f1": f1, "auc_roc": roc_auc_score(y[test], p)}

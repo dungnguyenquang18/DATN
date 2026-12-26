@@ -24,7 +24,7 @@ Lớp mỏng trên image `dungnq57/logbert-fastapi-full`: giữ nguyên kiến t
 ## Thư mục mô hình
 ```
 models/
-  art-v2.5/      config.json, model.safetensors, concept_stats.json, manifest.json (tùy chọn)
+  art-v2/        config.json, model.safetensors, concept_stats.json, manifest.json (tùy chọn)
   logreg-test/   manifest.json, model.npz, concept_stats.json
 ```
 - Tên thư mục: chữ, số, `.`, `_`, `-`, tối đa 100 ký tự. Mỗi phiên bản một thư mục, **không sửa tệp sau khi đã đăng ký**: BE đối chiếu mã băm và sẽ từ chối.
@@ -38,8 +38,8 @@ Chạy `rebuild-art-ai.bat`: build image, gắn thư mục `models` cạnh tệp
 Mô hình ART dựng sẵn hiện ngay trong danh sách nhưng không kèm `concept_stats.json`. Để giữ chức năng gợi ý mẫu log, chép nó ra kho một lần:
 ```bat
 docker exec art-ai printenv MODEL_DIR
-docker cp art-ai:<MODEL_DIR> models\art-v2.5
-copy ..\..\BE\ART.BE.IL\Inference\concept_stats.json models\art-v2.5\
+docker cp art-ai:<MODEL_DIR> models\art-v2
+copy ..\..\BE\ART.BE.IL\Inference\concept_stats.json models\art-v2\
 ```
 
 ## Thêm và đổi mô hình
@@ -52,7 +52,7 @@ Mọi API trừ `/health` cần header `x-api-key`.
 
 | Method | Path | Mô tả |
 |---|---|---|
-| GET | `/health` | Mô hình đang chạy, mã băm, số mã |
+| GET | `/health` | Mô hình đang chạy, mã băm, số mã. Không có khóa thì chỉ trả `status`, `model_loaded` |
 | POST | `/forward` | `input_ids`, `device_ids`, `model` (tùy chọn; khác bản đang chạy thì 409) |
 | GET | `/models` | Các mô hình trong kho, kèm lý do nếu lỗi |
 | PUT | `/models/{name}` | Thêm mô hình vào kho, nội dung là tệp zip; nạp thử đạt mới lưu. Trùng tên khác nội dung thì 409. Không nhận `.bin`/`.pt` vì nạp pickle chạy được mã tùy ý |

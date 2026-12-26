@@ -43,7 +43,8 @@ MAX_PARSE_MESSAGES = 5000
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "300")) << 20
 
 limiter = Limiter(key_func=get_remote_address)
-app = FastAPI()
+# Không mở /docs, /redoc, /openapi.json: người ngoài không cần biết AI server có API gì
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
@@ -126,11 +127,12 @@ def _status() -> dict:
     }
 
 
-# /health cho BE đối chiếu với bản ghi phiên bản đang kích hoạt (NFR03). Chỉ lộ tên tệp, không lộ đường dẫn.
+# /health cho BE đối chiếu với bản ghi phiên bản đang kích hoạt (NFR03). Không có khóa thì chỉ biết server còn sống.
 @app.get("/health")
 @limiter.limit(RATE_LIMIT_HEALTH)
-async def health(request: Request):
-    return _status()
+async def health(request: Request, x_api_key: str = Header(None)):
+    status = _status()
+    return status if x_api_key == API_KEY else {k: status[k] for k in ("status", "model_loaded")}
 
 
 @app.on_event("startup")

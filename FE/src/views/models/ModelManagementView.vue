@@ -4,7 +4,7 @@
       <div class="header-titles">
         <h2 class="view-title">Quản lý mô hình dự báo</h2>
         <p class="view-desc">
-          Đăng ký, kiểm tra và đổi mô hình phục vụ dự báo. Đăng ký thì tệp mô hình được đẩy lên AI server. Khi kích hoạt, AI server nạp mô hình mới xong thì hệ thống mới chuyển; nạp lỗi thì mô hình cũ vẫn chạy.
+          Đăng ký và đổi mô hình dự báo. Nếu mô hình mới nạp lỗi, mô hình cũ vẫn tiếp tục chạy.
         </p>
       </div>
 
@@ -18,7 +18,7 @@
     <!-- Bản kích hoạt trong CSDL so với mô hình AI server đang chạy thật -->
     <BaseAlert v-if="server" :variant="serverAlert.variant" :show-default-icon="true">
       <template v-if="activeModel">
-        Đang kích hoạt: <strong>{{ activeModel.name }}</strong> (từ điển <code>{{ activeModel.dictionaryVersion }}</code>).
+        Đang kích hoạt: <strong>{{ activeModel.name }}</strong>.
       </template>
       <template v-else>Chưa kích hoạt phiên bản nào.</template>
       {{ serverAlert.text }}
@@ -39,12 +39,7 @@
           </div>
         </template>
 
-        <template #source="{ row }">
-          <div class="name-cell">
-            <code>{{ row.modelKey || row.artPath }}</code>
-            <span class="sub-text">{{ typeLabel(row.modelType) }}<template v-if="row.sha256"> · {{ row.sha256.slice(0, 12) }}</template></span>
-          </div>
-        </template>
+        <template #modelType="{ row }">{{ row.modelType ? typeLabel(row.modelType) : '—' }}</template>
 
         <template #metrics="{ row }">
           <span v-if="metricText(row)" class="text-xs">{{ metricText(row) }}</span>
@@ -92,7 +87,7 @@
               <label class="file-label" for="model-files">Các tệp mô hình *</label>
               <input id="model-files" type="file" multiple accept=".json,.npz,.safetensors" @change="readModelFiles" />
               <p v-if="errors.files" class="error-text">{{ errors.files }}</p>
-              <p v-else class="sub-text">Chọn mọi tệp trong thư mục mô hình: trọng số (.safetensors hoặc .npz) và các tệp .json đi kèm. Hệ thống tự đẩy lên AI server khi đăng ký.</p>
+              <p v-else class="sub-text">Chọn tệp trọng số (.safetensors hoặc .npz) và các tệp .json đi kèm.</p>
             </div>
           </template>
           <BaseInput v-else v-model="form.artPath" label="Đường dẫn tệp trọng số" placeholder="Ví dụ: /models/art/model.safetensors"
@@ -169,7 +164,7 @@ const METRICS = [
 
 const modelColumns = [
   { key: 'name', label: 'Phiên bản', width: '200px' },
-  { key: 'source', label: 'Mô hình', width: '200px' },
+  { key: 'modelType', label: 'Loại', width: '140px' },
   { key: 'dictionaryVersion', label: 'Từ điển', width: '90px' },
   { key: 'metrics', label: 'Kết quả đánh giá', width: '190px' },
   { key: 'recommendedThreshold', label: 'Ngưỡng', width: '80px' },
@@ -198,19 +193,25 @@ const canRollback = computed(() => !!activeModel.value
 
 const serverAlert = computed(() => {
   const s = server.value
-  if (!s.configured || !s.reachable) return { variant: 'danger', text: `AI server: ${s.message}.` }
-  if (s.inSync === false) return { variant: 'danger', text: `${s.message}.` }
-  if (s.message) return { variant: 'warning', text: `${s.message}.` }
+  if (!s.configured) return { variant: 'danger', text: 'Hệ thống chưa cấu hình AI server.' }
+  if (!s.reachable) return { variant: 'danger', text: 'Không kết nối được AI server nên tạm thời chưa dự báo được.' }
+  if (!s.supportsRegistry) return { variant: 'warning', text: 'AI server hiện tại chưa hỗ trợ đổi mô hình từ web.' }
+  if (!activeModel.value) return { variant: 'info', text: '' }
+  if (!activeModel.value.modelKey) return { variant: 'warning', text: 'Hãy đăng ký lại mô hình này để có thể đổi qua lại với các mô hình khác.' }
+  if (s.inSync === false) return { variant: 'warning', text: 'AI server đang chạy mô hình khác, chu kỳ kế tiếp sẽ tự chuyển về đúng mô hình.' }
   if (s.inSync) return { variant: 'success', text: 'AI server đang chạy đúng mô hình này.' }
-  return { variant: 'info', text: `AI server đang chạy: ${s.loadedModel || 'chưa nạp mô hình'}.` }
+  return { variant: 'warning', text: 'Chưa kiểm tra được mô hình trên AI server, hãy tải lại trang.' }
 })
 
-// Mô hình đã có trên AI server nhưng chưa đăng ký
-const serverModels = computed(() => (server.value?.models || []).filter(m => !m.error
-  && !models.value.some(v => v.modelKey === m.name && v.sha256 === m.sha256 && !v.isArchived)))
+// Mô hình đã có trên AI server nhưng chưa đăng ký. Hai bản cùng trọng số chỉ hiện một, ưu tiên bản có gợi ý mẫu log
+const serverModels = computed(() => {
+  const usable = (server.value?.models || []).filter(m => !m.error)
+  return usable.filter(m => !models.value.some(v => v.sha256 === m.sha256 && !v.isArchived)
+    && m === (usable.find(o => o.sha256 === m.sha256 && o.hasConceptStats) || usable.find(o => o.sha256 === m.sha256)))
+})
 const sourceOptions = computed(() => [
   { value: UPLOAD, label: 'Tải tệp mô hình từ máy lên' },
-  ...serverModels.value.map(m => ({ value: m.name, label: `Có sẵn trên AI server: ${m.name} (${typeLabel(m.type)}, ${m.vocabSize ?? '?'} mã)` }))
+  ...serverModels.value.map(m => ({ value: m.name, label: `Có sẵn: ${m.name} (${typeLabel(m.type)})` }))
 ])
 const dictionaryOptions = computed(() => dictionaries.value.map(d => ({ value: d.version, label: `${d.version} (${d.conceptCount} mã)` })))
 
@@ -297,7 +298,7 @@ const check = async (row) => {
 const toggleArchive = (row) => run(`archive:${row.id}`, () => modelService.setArchived(row.id, !row.isArchived), 'Không cập nhật được')
 
 const remove = async (row) => {
-  if (!await messageBox.confirm(`Xóa phiên bản "${row.name}"? Tệp mô hình trên AI server không bị xóa.`, { title: 'Xóa phiên bản', confirmText: 'Xóa' })) return
+  if (!await messageBox.confirm(`Xóa phiên bản "${row.name}"?`, { title: 'Xóa phiên bản', confirmText: 'Xóa' })) return
   if (await run(`delete:${row.id}`, () => modelService.deleteModel(row.id), 'Không xóa được')) toast.success(`Đã xóa "${row.name}"`)
 }
 
