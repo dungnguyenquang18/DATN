@@ -61,7 +61,7 @@
           </div>
           <div class="meta-item">
             <span class="meta-label">Phiên bản mô hình</span>
-            <span class="meta-val">{{ predictionData.run?.modelVersionName || 'ART-Standard' }}</span>
+            <span class="meta-val">{{ modelVersionLabel(predictionData.run?.modelVersionName) || 'ART-Standard' }}</span>
           </div>
           <div class="meta-item highlight">
             <span class="meta-label">Xác suất dự báo sự cố (P)</span>
@@ -252,6 +252,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { monitoringService } from '@/services/monitoringService'
+import { modelVersionLabel } from '@/utils/modelVersion'
 import { formatDateTimeVN, formatWindowRange } from '@/utils/date'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseButton from '@/components/base/BaseButton.vue'

@@ -88,7 +88,7 @@
         title="Chu kỳ hoàn thành mới nhất"
         :value="latestRunTime"
         unit="giờ VN"
-        :description="`Mô hình: ${selectedRunInfo?.modelVersionName || 'ART'}`"
+        :description="`Mô hình: ${modelVersionLabel(selectedRunInfo?.modelVersionName) || 'ART'}`"
         status="info"
       >
         <template #icon>
@@ -211,6 +211,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAlertsStore } from '@/stores/alerts'
 import { monitoringService } from '@/services/monitoringService'
+import { modelVersionLabel } from '@/utils/modelVersion'
 import { formatDateTimeVN, formatWindowRange } from '@/utils/date'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseTable from '@/components/base/BaseTable.vue'

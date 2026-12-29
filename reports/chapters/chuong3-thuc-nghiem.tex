@@ -141,28 +141,28 @@ Trong ứng dụng trình bày ở Chương~\ref{sec:phan-tich-thiet-ke}, hệ t
 \subsubsection{Tổng hợp trọng số theo mẫu log}
 \label{sec:phuong-phap-diem-lien-doi}
 
-Với mỗi concept token $t$ xuất hiện trong cửa sổ $s$, nhóm cộng trọng số ở các vị trí tương ứng với $t$ để tính tổng trọng số của mẫu log trong cửa sổ. Đồ án dùng ký hiệu $\widehat{\text{ATE}}(s,t)$ theo nghiên cứu ART \cite{ref1}. Trong ART, $w_i$ là trọng số tĩnh và $\mathcal{I}^{\mathrm{ART}}_{s,t}$ là tập chỉ số ứng với $t$ sau upsampling theo mục~\ref{sec:art-tong-hop-vi-tri}. Trong ART v2, $\alpha_{s,i}$ là trọng số phụ thuộc nội dung và $\mathcal{I}^{\mathrm{v2}}_{s,t}$ là tập vị trí hợp lệ chứa $t$ trong chuỗi gốc theo mục~\ref{sec:art-v2-gop-chu-y}. Phép tính bỏ qua năm token đặc biệt có mã từ 0 đến 4, trong đó có token mở đầu và token đệm.
+Gọi $W(s,t)$ là tổng trọng số của mẫu log có concept token $t$ trong cửa sổ $s$. Nhóm tính tổng này bằng cách cộng trọng số tại các vị trí tương ứng với $t$ theo phương pháp của nghiên cứu ART \cite{ref1}. Trong ART, $w_i$ là trọng số tĩnh và $\mathcal{I}^{\mathrm{ART}}_{s,t}$ là tập chỉ số ứng với $t$ sau upsampling theo mục~\ref{sec:art-tong-hop-vi-tri}. Trong ART v2, $\alpha_{s,i}$ là trọng số phụ thuộc nội dung và $\mathcal{I}^{\mathrm{v2}}_{s,t}$ là tập vị trí hợp lệ chứa $t$ trong chuỗi gốc theo mục~\ref{sec:art-v2-gop-chu-y}. Phép tính bỏ qua năm token đặc biệt có mã từ 0 đến 4, trong đó có token mở đầu và token đệm.
 
 \begin{align}
-    \widehat{\text{ATE}}_{\mathrm{ART}}(s,t)
+    W_{\mathrm{ART}}(s,t)
         &= \sum_{i \in \mathcal{I}^{\mathrm{ART}}_{s,t}} w_i, \label{eq:art1-w}\\
-    \widehat{\text{ATE}}_{\mathrm{v2}}(s,t)
-        &= \sum_{i \in \mathcal{I}^{\mathrm{v2}}_{s,t}} \alpha_{s,i}. \label{eq:ate-alpha}
+    W_{\mathrm{v2}}(s,t)
+        &= \sum_{i \in \mathcal{I}^{\mathrm{v2}}_{s,t}} \alpha_{s,i}. \label{eq:art-v2-w}
 \end{align}
 
-Gọi $\mathcal S_t$ là tập các cửa sổ chứa $t$ và $N_t=|\mathcal S_t|$. Cả hai kiến trúc tính trọng số tổng hợp của mẫu log $t$ bằng cách lấy trung bình tổng trọng số trên các cửa sổ chứa mẫu đó. Mỗi cửa sổ được tính một lần trong mẫu số, kể cả khi $t$ xuất hiện nhiều lần trong cửa sổ.
+Gọi $\mathcal S_t$ là tập các cửa sổ chứa $t$ và $N_t=|\mathcal S_t|$. Cả hai kiến trúc tính trọng số tổng hợp $\overline{W}(t)$ của mẫu log $t$ bằng cách lấy trung bình tổng trọng số trên các cửa sổ chứa mẫu đó. Mỗi cửa sổ được tính một lần trong mẫu số, kể cả khi $t$ xuất hiện nhiều lần trong cửa sổ.
 
 \begin{equation}
-    \widehat{\text{ATE}}(t)
-        = \frac{1}{N_t}\sum_{s\in\mathcal S_t}\widehat{\text{ATE}}(s,t),
-    \label{eq:ate-tong-hop}
+    \overline{W}(t)
+        = \frac{1}{N_t}\sum_{s\in\mathcal S_t}W(s,t),
+    \label{eq:w-tong-hop}
 \end{equation}
 
-Công thức~\eqref{eq:ate-tong-hop} dùng tổng trọng số của từng cửa sổ theo công thức~\eqref{eq:art1-w} cho ART và công thức~\eqref{eq:ate-alpha} cho ART v2.
+Công thức~\eqref{eq:w-tong-hop} dùng tổng trọng số của từng cửa sổ theo công thức~\eqref{eq:art1-w} cho ART và công thức~\eqref{eq:art-v2-w} cho ART v2.
 
 \subsubsection{Đo độ tương quan giữa hai thứ hạng}
 
-Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự cố. Tỉ lệ sự cố quan sát được của mã $t$ là $\hat f(t)=\hat P(Y=1\mid t)=N_{t,Y=1}/N_t$. Nhóm sắp xếp 400 concept token có xuất hiện trước sự cố theo $\hat f(t)$ tăng dần, rồi chia thành 20 nhóm bằng nhau để giảm dao động của tỉ lệ quan sát ở từng mã. Mỗi nhóm được biểu diễn bằng một cặp giá trị gồm trung bình của $\hat f(t)$ và trung bình của $\widehat{\text{ATE}}(t)$. Với mỗi kiến trúc, hệ số tương quan hạng Spearman $\rho$ được tính từ thứ hạng của hai dãy giá trị trên 20 nhóm \cite{ref23}.
+Gọi $N_{t,Y=1}$ là số cửa sổ vừa chứa $t$ vừa mang nhãn sự cố. Tỉ lệ sự cố quan sát được của mã $t$ là $\hat f(t)=\hat P(Y=1\mid t)=N_{t,Y=1}/N_t$. Nhóm sắp xếp 400 concept token có xuất hiện trước sự cố theo $\hat f(t)$ tăng dần, rồi chia thành 20 nhóm bằng nhau để giảm dao động của tỉ lệ quan sát ở từng mã. Mỗi nhóm được biểu diễn bằng một cặp giá trị gồm trung bình của $\hat f(t)$ và trung bình của $\overline{W}(t)$. Với mỗi kiến trúc, hệ số tương quan hạng Spearman $\rho$ được tính từ thứ hạng của hai dãy giá trị trên 20 nhóm \cite{ref23}.
 
 \subsubsection{Kết quả tương quan hạng}
 
@@ -188,7 +188,7 @@ Hình~\ref{fig:tuong-quan-hang-art-v1} và Hình~\ref{fig:tuong-quan-hang-art-v2
                 at (-0.45,21.5)
                 {\textcolor{red!83!black}{\rule[0.4ex]{0.47cm}{0.85pt}}\enspace Linear fit};
             \node at (10.25,-3.7) {Rank of $\widehat{P}(Y=1\mid t)$};
-            \node[rotate=90] at (-4.0,10.5) {Rank of $\widehat{\mathrm{ATE}}(t)$};
+            \node[rotate=90] at (-4.0,10.5) {Rank of $\overline{W}(t)$};
         \end{tikzpicture}%
     }
     \begin{minipage}[t]{0.48\linewidth}
@@ -230,7 +230,7 @@ Spearman $\rho$ & 0,52 & 0,86 \\ \hline
 \label{tab:mau-log-co-ti-le-su-co-cao}
 \begin{tabular}{|>{\raggedright\arraybackslash}p{9.89cm}|>{\raggedright\arraybackslash}p{3.04cm}|>{\raggedright\arraybackslash}p{1.41cm}|}
 \hline
-\textbf{Mẫu log} & \textbf{$\hat{P}(Y = 1 \mid t)$} & \textbf{$\widehat{\text{ATE}}(t)$} \\ \hline
+\textbf{Mẫu log} & \textbf{$\hat{P}(Y = 1 \mid t)$} & \textbf{$\overline{W}(t)$} \\ \hline
 \dots{} mib2d \dots{} \%DAEMON-3-MIB2D\_COUNTER\_DECREASING pfes stats delta counter PFES\_TRAFFIC\_FABRIC\_DROPS decreasing \dots{} new <*> old <*> & 1,0 & 0,32 \\ \hline
 \dots{} mib2d \dots{} \%DAEMON-3-MIB2D\_COUNTER\_DECREASING pfes stats delta counter PFES\_TRAFFIC\_INPUT decreasing \dots{} new <*> old <*> & 1,0 & 0,26 \\ \hline
 \dots{} rpd \dots{} \%DAEMON-3-JTASK\_SEND\_RECV\_ERROR Send msg call failed for task PIM Recv6 \dots{} Device not configured & 0,5 & 0,17 \\ \hline

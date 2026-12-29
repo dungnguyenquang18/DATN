@@ -23,7 +23,7 @@
 
     <!-- Active Model Notice -->
     <BaseAlert variant="info" :show-default-icon="true" v-if="activeModel">
-      Phiên bản đang kích hoạt: <strong>{{ activeModel.name }}</strong> (Từ điển concept token: <code>{{ activeModel.dictionaryVersion }}</code>).
+      Phiên bản đang kích hoạt: <strong>{{ modelVersionLabel(activeModel.name) }}</strong> (Từ điển concept token: <code>{{ activeModel.dictionaryVersion }}</code>).
       Tại một thời điểm, duy nhất một phiên bản được phục vụ cho các chu kỳ suy luận.
     </BaseAlert>
 
@@ -36,7 +36,7 @@
         empty-text="Chưa có phiên bản mô hình nào"
       >
         <template #name="{ row }">
-          <span class="model-title font-semibold">{{ row.name }}</span>
+          <span class="model-title font-semibold">{{ modelVersionLabel(row.name) }}</span>
         </template>
 
         <template #paths="{ row }">
@@ -134,6 +134,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { modelService } from '@/services/modelService'
 import { messageBox } from '@/services/messageBox'
 import { toast } from '@/services/toast'
+import { modelVersionLabel } from '@/utils/modelVersion'
 import { formatDateTimeVN } from '@/utils/date'
 import BaseCard from '@/components/base/BaseCard.vue'
 import BaseButton from '@/components/base/BaseButton.vue'
@@ -298,7 +299,7 @@ const handleRegister = async () => {
 }
 
 const activateModel = async (row) => {
-  const confirmed = await messageBox.confirm(`Bạn có chắc chắn muốn kích hoạt phiên bản mô hình "${row.name}" không?`, {
+  const confirmed = await messageBox.confirm(`Bạn có chắc chắn muốn kích hoạt phiên bản mô hình "${modelVersionLabel(row.name)}" không?`, {
     title: 'Xác nhận kích hoạt mô hình',
     confirmText: 'Kích hoạt',
     confirmType: 'primary'
@@ -309,7 +310,7 @@ const activateModel = async (row) => {
   try {
     await modelService.activateModel(row.id)
     await fetchModels()
-    toast.success(`Đã kích hoạt thành công phiên bản mô hình "${row.name}"!`)
+    toast.success(`Đã kích hoạt thành công phiên bản mô hình "${modelVersionLabel(row.name)}"!`)
   } catch (err) {
     messageBox.error('Không thể kích hoạt mô hình: ' + (err.message || 'Lỗi server'))
   } finally {
