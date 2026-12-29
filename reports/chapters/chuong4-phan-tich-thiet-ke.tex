@@ -54,7 +54,7 @@ Mô tả các use case:
     \item Xem chất lượng dữ liệu: cho phép Kỹ sư NOC xem số log, tỉ lệ \texttt{[UNK]} của từng chu kỳ và tình trạng dữ liệu của từng thiết bị.
     \item Quản lý thiết bị: cho phép Quản trị viên thêm thiết bị, bật/tắt giám sát, cấp và thu hồi khóa API.
     \item Quản lý phiên bản mô hình: cho phép Quản trị viên đăng ký và kích hoạt phiên bản mô hình.
-    \item Cấu hình chính sách cảnh báo: cho phép Quản trị viên chọn chế độ cảnh báo theo Ngưỡng hoặc Top N và giá trị tương ứng.
+    \item Cấu hình chính sách cảnh báo: cho phép Quản trị viên đặt ngưỡng xác suất và số thiết bị cảnh báo tối đa (Top N).
     \item Chạy chu kỳ suy luận: cho phép Bộ lập lịch kích hoạt việc đọc log, suy luận, lưu kết quả và thông báo cho giao diện.
 \end{itemize}
 
@@ -265,11 +265,11 @@ Biểu đồ ở Hình~\ref{fig:use-case-uc07} mô tả use case Quản lý phi�
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
 \textbf{Tên use case} & Quản lý phiên bản mô hình \\ \hline
 \textbf{Tác nhân} & Quản trị viên \\ \hline
-\textbf{Mô tả} & Quản trị viên xem, đăng ký và kích hoạt bản ghi phiên bản mô hình dự báo trong PostgreSQL. \\ \hline
-\textbf{Tiền điều kiện} & - Quản trị viên đã đăng nhập vào hệ thống. \newline - Tệp trọng số mô hình và phiên bản từ điển mẫu log tương ứng đã có sẵn trong hệ thống. \\ \hline
-\textbf{Hậu điều kiện} & Sau khi đăng ký, bản ghi mới ở trạng thái chưa kích hoạt. Sau khi kích hoạt, chỉ bản ghi được chọn có \texttt{IsActive = true}. \\ \hline
-\textbf{Luồng chính} & 1. Quản trị viên chọn mục ``Phiên bản mô hình'', hệ thống hiển thị danh sách qua API GET \path{/api/models} gồm tên, đường dẫn trọng số, phiên bản từ điển, trạng thái kích hoạt. \newline 2. Quản trị viên nhấn ``Đăng ký phiên bản'', nhập tên, đường dẫn trọng số ART v2, phiên bản từ điển và lưu qua API POST \path{/api/models}. \newline 3. Hệ thống kiểm tra phiên bản từ điển đã tồn tại, lưu phiên bản mới ở trạng thái chưa kích hoạt. \newline 4. Quản trị viên chọn một phiên bản và nhấn ``Kích hoạt'' qua API POST \path{/api/models/{id}/activate}. \newline 5. Hệ thống cập nhật \texttt{IsActive} trong PostgreSQL, bật bản ghi được chọn và tắt bản ghi đang kích hoạt trước đó. \\ \hline
-\textbf{Luồng thay thế} & 3.1. Phiên bản từ điển không tồn tại hoặc tên phiên bản trùng: \newline 3.1.1. Hệ thống báo lỗi cụ thể, không lưu phiên bản và yêu cầu nhập lại. \\ \hline
+\textbf{Mô tả} & Quản trị viên xem, đăng ký và kích hoạt phiên bản mô hình dự báo. \\ \hline
+\textbf{Tiền điều kiện} & - Quản trị viên đã đăng nhập vào hệ thống. \newline - Phiên bản từ điển mẫu log tương ứng đã được nhập vào hệ thống. \newline - Quản trị viên có đủ các tệp của mô hình, hoặc mô hình đã có sẵn trên AI server. \\ \hline
+\textbf{Hậu điều kiện} & Sau khi đăng ký, bản ghi mới ở trạng thái chưa kích hoạt. Sau khi kích hoạt, AI server chạy mô hình được chọn và chỉ bản ghi này có \texttt{IsActive = true}. \\ \hline
+\textbf{Luồng chính} & 1. Quản trị viên chọn mục ``Phiên bản mô hình'', hệ thống hiển thị danh sách qua API GET \path{/api/models} gồm tên, loại mô hình, phiên bản từ điển, kết quả đánh giá, ngưỡng khuyến nghị và trạng thái. \newline 2. Quản trị viên nhấn ``Đăng ký phiên bản mới'', tải các tệp mô hình lên hoặc chọn mô hình có sẵn, nhập tên, chọn từ điển rồi lưu qua API POST \path{/api/models}. \newline 3. Hệ thống chuyển các tệp sang AI server để nạp thử, kiểm tra từ điển và lưu phiên bản mới ở trạng thái chưa kích hoạt. \newline 4. Quản trị viên chọn một phiên bản và nhấn ``Kích hoạt'' qua API POST \path{/api/models/{id}/activate}. \newline 5. Hệ thống yêu cầu AI server nạp mô hình, sau đó cập nhật \texttt{IsActive} trong PostgreSQL, bật bản ghi được chọn và tắt bản ghi đang kích hoạt trước đó. \\ \hline
+\textbf{Luồng thay thế} & 3.1. Phiên bản từ điển không tồn tại hoặc tên phiên bản trùng: \newline 3.1.1. Hệ thống báo lỗi cụ thể, không lưu phiên bản và yêu cầu nhập lại. \newline 3.2. Thiếu tệp bắt buộc hoặc tệp hỏng: \newline 3.2.1. AI server từ chối và báo lý do, không lưu phiên bản. \newline 5.1. AI server nạp mô hình lỗi: \newline 5.1.1. Mô hình cũ tiếp tục phục vụ, trạng thái kích hoạt không đổi. \\ \hline
 \end{tabular}
 \end{table}
 
@@ -294,11 +294,11 @@ Biểu đồ ở Hình~\ref{fig:use-case-uc08} mô tả use case Cấu hình ch�
 \textbf{Thành phần} & \textbf{Nội dung} \\ \hline
 \textbf{Tên use case} & Cấu hình chính sách cảnh báo \\ \hline
 \textbf{Tác nhân} & Quản trị viên \\ \hline
-\textbf{Mô tả} & Cho phép Quản trị viên xem và thiết lập quy tắc xác định thiết bị được cảnh báo từ xác suất dự báo: theo ngưỡng xác suất cố định hoặc theo N thiết bị có xác suất cao nhất. \\ \hline
+\textbf{Mô tả} & Cho phép Quản trị viên xem và thiết lập quy tắc xác định thiết bị được cảnh báo từ xác suất dự báo: thiết bị phải đạt ngưỡng xác suất và nằm trong N thiết bị có xác suất cao nhất. \\ \hline
 \textbf{Tiền điều kiện} & - Quản trị viên đã đăng nhập vào hệ thống. \\ \hline
 \textbf{Hậu điều kiện} & Chính sách mới được lưu vào cơ sở dữ liệu và áp dụng từ chu kỳ suy luận kế tiếp. \\ \hline
-\textbf{Luồng chính} & 1. Quản trị viên chọn mục ``Chính sách cảnh báo'', hệ thống hiển thị chính sách hiện hành qua API GET \path{/api/alert-policy}: chế độ, giá trị, người và thời điểm cập nhật. \newline 2. Quản trị viên chọn chế độ ``Ngưỡng'' kèm giá trị ngưỡng trong khoảng (0, 1), hoặc ``Top N'' kèm số thiết bị N, rồi nhấn ``Lưu''. \newline 3. Hệ thống kiểm tra giá trị, cập nhật chính sách qua API PUT \path{/api/alert-policy} và thông báo thành công. \\ \hline
-\textbf{Luồng thay thế} & 3.1. Giá trị không hợp lệ khi ngưỡng nằm ngoài khoảng (0, 1) hoặc $N$ không phải số nguyên dương: \newline 3.1.1. Hệ thống báo lỗi, giữ nguyên chính sách cũ và yêu cầu nhập lại. \\ \hline
+\textbf{Luồng chính} & 1. Quản trị viên chọn mục ``Chính sách cảnh báo'', hệ thống hiển thị chính sách hiện hành qua API GET \path{/api/alert-policy}: ngưỡng, số thiết bị tối đa, người và thời điểm cập nhật. \newline 2. Quản trị viên nhập ngưỡng xác suất trong khoảng (0, 1] và số thiết bị cảnh báo tối đa N, rồi nhấn ``Lưu chính sách cảnh báo''. \newline 3. Hệ thống kiểm tra giá trị, cập nhật chính sách qua API PUT \path{/api/alert-policy} và thông báo thành công. \\ \hline
+\textbf{Luồng thay thế} & 3.1. Giá trị không hợp lệ khi ngưỡng nằm ngoài khoảng (0, 1] hoặc $N$ không phải số nguyên dương: \newline 3.1.1. Hệ thống báo lỗi, giữ nguyên chính sách cũ và yêu cầu nhập lại. \\ \hline
 \end{tabular}
 \end{table}
 
@@ -332,7 +332,7 @@ Biểu đồ ở Hình~\ref{fig:use-case-uc09} mô tả use case Chạy chu kỳ
 \textbf{Mô tả} & Định kỳ mỗi 5 phút, bộ lập lịch kích hoạt chu kỳ dự báo sự cố từ cửa sổ log 15 phút gần nhất của các thiết bị đang giám sát. Hệ thống chọn các mẫu log gợi ý theo xác suất sự cố có điều kiện, đánh giá chất lượng dữ liệu và công bố kết quả. Quản trị viên cũng có thể kích hoạt thủ công một chu kỳ bằng nút ``Chạy chu kỳ'' trên màn hình Trạng thái và cảnh báo, như use case mở rộng ``Chạy tay chu kỳ suy luận'' ở Hình~\ref{fig:use-case-uc09}. \\ \hline
 \textbf{Tiền điều kiện} & - Có đúng một bản ghi mô hình đang kích hoạt. \newline - AI server sẵn sàng với tệp trọng số và từ điển khớp với bản ghi đang kích hoạt. \newline - Log của cửa sổ ($\tau -$ 15 phút, $\tau$] đã có trong MongoDB. \\ \hline
 \textbf{Hậu điều kiện} & Kết quả dự báo, mẫu log nguyên nhân và chất lượng dữ liệu của chu kỳ được lưu vào PostgreSQL, chu kỳ ở trạng thái Done và sự kiện hoàn thành được đẩy tới giao diện. \\ \hline
-\textbf{Luồng chính} & 1. Đến mốc 5 phút, Bộ lập lịch gửi tác vụ suy luận tới RabbitMQ, JobRunner nhận tác vụ và gọi InferenceService.RunCycleAsync. \newline 2. Hệ thống xác định mốc $\tau$ theo chu kỳ 5 phút, lấy advisory lock của PostgreSQL theo $\tau$ và tạo bản ghi chu kỳ ở trạng thái Running với cửa sổ ($\tau -$ 15 phút, $\tau$]. \newline 3. Hệ thống lấy phiên bản mô hình đang kích hoạt, danh sách thiết bị đang giám sát và đọc log của cửa sổ từ MongoDB, gom thành chuỗi concept token theo thiết bị. \newline 4. Hệ thống gọi AI server tại endpoint POST /forward để nhận logits, tính xác suất sự cố pArt bằng softmax và áp dụng chính sách cảnh báo theo Ngưỡng hoặc Top N. \newline 5. Với thiết bị bị cảnh báo được chọn để gợi ý, hệ thống xếp các concept token xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện và lấy tối đa $K$ mã đứng đầu. \newline 6. Hệ thống đánh giá chất lượng dữ liệu từng thiết bị gồm Ok, MissingLog hoặc HighUnk và toàn chu kỳ, lưu kết quả vào PostgreSQL, chuyển chu kỳ sang Done. \newline 7. Hệ thống công bố sự kiện hoàn thành lên kênh Redis monitor:run để App chuyển tiếp tới giao diện qua SignalR. \\ \hline
+\textbf{Luồng chính} & 1. Đến mốc 5 phút, Bộ lập lịch gửi tác vụ suy luận tới RabbitMQ, JobRunner nhận tác vụ và gọi InferenceService.RunCycleAsync. \newline 2. Hệ thống xác định mốc $\tau$ theo chu kỳ 5 phút, lấy advisory lock của PostgreSQL theo $\tau$ và tạo bản ghi chu kỳ ở trạng thái Running với cửa sổ ($\tau -$ 15 phút, $\tau$]. \newline 3. Hệ thống lấy phiên bản mô hình đang kích hoạt, danh sách thiết bị đang giám sát và đọc log của cửa sổ từ MongoDB, gom thành chuỗi concept token theo thiết bị. \newline 4. Hệ thống gọi AI server tại endpoint POST /forward để nhận logits, tính xác suất sự cố pArt bằng softmax và áp dụng chính sách cảnh báo gồm ngưỡng và Top N. \newline 5. Với thiết bị bị cảnh báo được chọn để gợi ý, hệ thống xếp các concept token xuất hiện trong cửa sổ theo xác suất sự cố có điều kiện và lấy tối đa $K$ mã đứng đầu. \newline 6. Hệ thống đánh giá chất lượng dữ liệu từng thiết bị gồm Ok, MissingLog hoặc HighUnk và toàn chu kỳ, lưu kết quả vào PostgreSQL, chuyển chu kỳ sang Done. \newline 7. Hệ thống công bố sự kiện hoàn thành lên kênh Redis monitor:run để App chuyển tiếp tới giao diện qua SignalR. \\ \hline
 \textbf{Luồng thay thế} & 2.1. Hệ thống không lấy được khóa vì một tiến trình khác đang xử lý cùng mốc $\tau$. \newline 2.1.1. Hệ thống ghi nhận ``đang được tiến trình khác xử lý'' và bỏ qua, không báo lỗi. \newline 2.2. Mốc $\tau$ đã có bản ghi chu kỳ. \newline 2.2.1. Hệ thống bỏ qua chu kỳ ở trạng thái Done và chạy lại chu kỳ ở trạng thái Failed hoặc Running trên bản ghi hiện có. \newline 3.1. Không có phiên bản mô hình nào đang kích hoạt. \newline 3.1.1. Hệ thống đánh dấu chu kỳ Failed kèm thông tin lỗi. \newline 4.1. Dịch vụ suy luận báo lỗi hoặc phản hồi quá thời gian chờ. \newline 4.1.1. Hệ thống đánh dấu chu kỳ Failed, ghi lỗi vào trường Error và công bố sự kiện RunFailed. Lỗi chỉ ảnh hưởng đến chu kỳ hiện tại. \\ \hline
 \end{longtable}
 }
@@ -389,7 +389,7 @@ Hình~\ref{fig:kien-truc-he-thong} minh họa kiến trúc bốn tầng của h�
 \label{fig:kien-truc-he-thong}
 \end{figure}
 
-Dịch vụ suy luận giao tiếp với ứng dụng theo Bảng~\ref{tab:giao-tiep-dich-vu-suy-luan}. Quản trị viên đăng ký và kích hoạt bản ghi phiên bản trong PostgreSQL. Khi khởi động, FastAPI nạp trọng số ART v2 và từ điển theo cấu hình triển khai. Khi nhận yêu cầu \texttt{POST /forward}, dịch vụ chạy ART v2 và trả về logits. Hệ thống dùng softmax để tính xác suất sự cố từ logits và áp dụng chính sách cảnh báo theo xác suất này.
+Dịch vụ suy luận giao tiếp với ứng dụng theo Bảng~\ref{tab:giao-tiep-dich-vu-suy-luan}. Quản trị viên đăng ký và kích hoạt bản ghi phiên bản trong PostgreSQL. Khi khởi động, FastAPI nạp trọng số ART v2 và từ điển theo cấu hình triển khai. Khi quản trị viên kích hoạt phiên bản khác trên giao diện, App yêu cầu FastAPI nạp mô hình tương ứng mà không cần khởi động lại. Khi nhận yêu cầu \texttt{POST /forward}, dịch vụ chạy ART v2 và trả về logits. Hệ thống dùng softmax để tính xác suất sự cố từ logits và áp dụng chính sách cảnh báo theo xác suất này.
 
 Để đáp ứng FR02, khi chu kỳ hoàn thành, JobRunner gửi sự kiện qua Redis. Máy chủ ứng dụng chuyển tiếp sự kiện qua SignalR để dashboard tải kết quả mới.
 
@@ -446,7 +446,7 @@ Khi xem nguyên nhân cảnh báo tại Hình~\ref{fig:tuan-tu-tra-cuu-canh-bao}
 \label{fig:tuan-tu-tra-cuu-canh-bao}
 \end{figure}
 
-Khi kích hoạt phiên bản mô hình tại Hình~\ref{fig:tuan-tu-kich-hoat-mo-hinh}, quản trị viên chọn phiên bản trên Dashboard. Dashboard gọi POST \path{/api/models/{id}/activate} tới ModelsController, controller gọi ModelVersionService.ActivateAsync để tắt các bản ghi đang kích hoạt và bật bản ghi được chọn trong PostgreSQL, sau đó trả kết quả cho giao diện. Quy trình nạp tệp trọng số tương ứng vào FastAPI được trình bày ở mục~\ref{sec:trien-khai-he-thong}.
+Khi kích hoạt phiên bản mô hình tại Hình~\ref{fig:tuan-tu-kich-hoat-mo-hinh}, quản trị viên chọn phiên bản trên Dashboard. Dashboard gọi POST \path{/api/models/{id}/activate} tới ModelsController, controller gọi ModelVersionService.ActivateAsync. Dịch vụ này yêu cầu AI server nạp mô hình, sau đó tắt các bản ghi đang kích hoạt và bật bản ghi được chọn trong PostgreSQL rồi trả kết quả cho giao diện. Các bước đăng ký và kích hoạt mô hình khi triển khai được trình bày ở mục~\ref{sec:trien-khai-he-thong}.
 
 \begin{figure}[H]
 \centering
@@ -625,10 +625,12 @@ IsActive & boolean & Trạng thái kích hoạt của bản ghi. Ràng buộc du
 \begin{tabular}{|>{\raggedright\arraybackslash}p{3.44cm}|>{\raggedright\arraybackslash}p{3.87cm}|>{\raggedright\arraybackslash}p{7.03cm}|}
 \hline
 \textbf{Thuộc tính} & \textbf{Kiểu dữ liệu} & \textbf{Mô tả} \\ \hline
-Mode & integer & Chế độ: Threshold hoặc TopN \\ \hline
-Value & double & Ngưỡng xác suất hoặc giá trị N \\ \hline
+Mode & integer & Chế độ cảnh báo, hệ thống dùng Threshold \\ \hline
+Value & double & Ngưỡng xác suất trong khoảng (0, 1] \\ \hline
 \end{tabular}
 \end{table}
+
+Số thiết bị cảnh báo tối đa được lưu trong bảng cấu hình chung Settings với khóa \texttt{ALERT\_TOP\_N}.
 
 \begin{table}[H]
 \centering
@@ -770,7 +772,7 @@ PATCH & \path{/api/devices/{id}} & Admin & Bật/tắt giám sát thiết bị \
 GET / POST & \path{/api/devices/{deviceId}/keys} & Admin & Danh sách / tạo khóa API của thiết bị \\ \hline
 DELETE & \path{/api/devices/{deviceId}/keys/{keyId}} & Admin & Thu hồi khóa API \\ \hline
 GET / POST & \path{/api/models} & Admin & Danh sách / đăng ký phiên bản mô hình \\ \hline
-POST & \path{/api/models/{id}/activate} & Admin & Cập nhật trạng thái kích hoạt của bản ghi phiên bản trong PostgreSQL \\ \hline
+POST & \path{/api/models/{id}/activate} & Admin & Yêu cầu AI server nạp mô hình và cập nhật trạng thái kích hoạt trong PostgreSQL \\ \hline
 GET / PUT & \path{/api/alert-policy} & Admin & Xem / cập nhật chính sách cảnh báo \\ \hline
 POST & \path{/api/ingest/logs} & Khóa API & Thiết bị gửi sự kiện log xác thực qua header X-Api-Key \\ \hline
 \end{longtable}
@@ -827,7 +829,7 @@ Màn hình Quản lý thiết bị tại Hình~\ref{fig:thiet-ke-giao-dien-thiet
 \label{fig:thiet-ke-giao-dien-thiet-bi}
 \end{figure}
 
-Màn hình Phiên bản mô hình tại Hình~\ref{fig:thiet-ke-giao-dien-phien-ban-mo-hinh} gồm thông tin phiên bản đang kích hoạt kèm phiên bản từ điển tương ứng, bảng các phiên bản với đường dẫn trọng số, phiên bản từ điển, ngày tạo, trạng thái và nút ``Kích hoạt'', cùng nút ``Đăng ký phiên bản mới''.
+Màn hình Phiên bản mô hình tại Hình~\ref{fig:thiet-ke-giao-dien-phien-ban-mo-hinh} gồm thông tin phiên bản đang kích hoạt, bảng các phiên bản với loại mô hình, phiên bản từ điển, kết quả đánh giá, ngưỡng khuyến nghị, trạng thái và các nút ``Kích hoạt'', ``Nạp thử'', cùng nút ``Từ điển mẫu log'' và ``Đăng ký phiên bản mới''.
 
 \begin{figure}[H]
 \centering
@@ -836,7 +838,7 @@ Màn hình Phiên bản mô hình tại Hình~\ref{fig:thiet-ke-giao-dien-phien-
 \label{fig:thiet-ke-giao-dien-phien-ban-mo-hinh}
 \end{figure}
 
-Màn hình Chính sách cảnh báo tại Hình~\ref{fig:thiet-ke-giao-dien-chinh-sach} hiển thị chính sách hiện hành gồm chế độ, giá trị, người cập nhật và thời điểm cập nhật và biểu mẫu chọn chế độ Ngưỡng hoặc Top N, nhập giá trị rồi lưu.
+Màn hình Chính sách cảnh báo tại Hình~\ref{fig:thiet-ke-giao-dien-chinh-sach} hiển thị chính sách hiện hành gồm ngưỡng, số thiết bị cảnh báo tối đa, người cập nhật, thời điểm cập nhật và biểu mẫu nhập hai giá trị này rồi lưu.
 
 \begin{figure}[H]
 \centering

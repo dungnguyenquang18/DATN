@@ -51,13 +51,13 @@ Hệ thống được triển khai theo kiến trúc tại Hình~\ref{fig:kien-t
 \begin{enumerate}
     \item \textbf{Đóng gói và phát hành:} khi mã nguồn được đẩy lên nhánh \texttt{deploy\_test}, GitHub Actions xây dựng ba image gồm \texttt{art-be-app}, \texttt{art-be-runner} và \texttt{art-be-sim} rồi triển khai lên các máy chủ qua SSH, còn AI server được đóng gói riêng thành container \texttt{art-api}.
     \item \textbf{Khởi tạo cơ sở dữ liệu:} áp dụng các migration của Entity Framework Core để tạo bảng theo thiết kế ở mục~\ref{sec:thiet-ke-co-so-du-lieu}, sau đó nạp từ điển mẫu log và danh sách thiết bị bằng tập lệnh \texttt{tools/pkl/export\_vocab.py} để xuất tệp SQL.
-    \item \textbf{Đăng ký mô hình:} Quản trị viên tạo bản ghi phiên bản trong PostgreSQL, gồm đường dẫn tệp trọng số và phiên bản từ điển tương ứng. Bản ghi mới ở trạng thái chưa kích hoạt.
-    \item \textbf{Nạp trọng số và kích hoạt bản ghi:} Người vận hành cấu hình \texttt{MODEL\_PATH} và \texttt{VOCAB\_PATH} cho container \texttt{art-api}. FastAPI nạp trọng số và từ điển khi khởi động, sau đó phục vụ \texttt{POST /forward} tại cổng 8000. Người vận hành kiểm tra trạng thái sẵn sàng qua \texttt{GET /health} và đối chiếu các tệp trong cấu hình với bản ghi phiên bản. Quản trị viên kích hoạt bản ghi tương ứng trước khi chạy chu kỳ suy luận.
+    \item \textbf{Đăng ký mô hình:} Quản trị viên tải bộ tệp mô hình lên từ giao diện hoặc chọn mô hình có sẵn trên AI server, rồi chọn phiên bản từ điển tương ứng. AI server nạp thử trước khi lưu. Phiên bản mới ở trạng thái chưa kích hoạt.
+    \item \textbf{Kích hoạt mô hình:} Quản trị viên nhấn ``Kích hoạt'' trên giao diện, AI server nạp mô hình được chọn và phục vụ \texttt{POST /forward} tại cổng 8000. Trang Phiên bản mô hình cho biết AI server có đang chạy đúng mô hình đã kích hoạt hay không.
     \item \textbf{Cấu hình bộ lập lịch:} tác vụ chu kỳ chạy theo biểu thức cron mỗi 5 phút, khóa Redis bảo đảm chỉ một bản App phát lệnh. Mỗi chu kỳ dùng mốc $\tau$ làm khóa duy nhất nên việc chạy lại một chu kỳ không tạo bản ghi trùng theo yêu cầu NFR02 ở mục~\ref{sec:yeu-cau-phi-chuc-nang}.
     \item \textbf{Khởi động các thành phần:} \texttt{art-be-app} chạy sau nginx tại cổng 443 trên VPS chính, còn \texttt{art-be-runner} và \texttt{art-be-sim} chạy tại cổng 5200 trên VPS worker để bộ giả lập gửi log tới API ingest.
 \end{enumerate}
 
-Khi đổi phiên bản trên hệ thống đang chạy, người vận hành cần tạm dừng lập lịch suy luận và chờ các tác vụ đã gửi hoàn tất. Sau khi cập nhật cấu hình và khởi động lại FastAPI, người vận hành đối chiếu tệp trọng số và từ điển với bản ghi phiên bản mới. Lịch suy luận tiếp tục sau khi bản ghi tương ứng đã được kích hoạt.
+Hệ thống hiện hỗ trợ hai loại mô hình là ART và hồi quy logistic. Quản trị viên đổi phiên bản mô hình ngay khi hệ thống đang chạy bằng cách kích hoạt phiên bản khác trên giao diện, không cần khởi động lại dịch vụ. AI server nạp xong mô hình mới rồi mới thay mô hình cũ, nên nếu nạp lỗi thì mô hình cũ tiếp tục phục vụ. Các chu kỳ suy luận kế tiếp dùng mô hình mới.
 
 \subsection{Giao diện hệ thống}
 
@@ -105,7 +105,7 @@ Hình~\ref{fig:giao-dien-dang-nhap} và Hình~\ref{fig:giao-dien-dashboard} lầ
 \label{fig:giao-dien-phien-ban-mo-hinh}
 \end{figure}
 
-Tên \texttt{art-ensemble-v2.5} hiển thị trong Hình~\ref{fig:giao-dien-phien-ban-mo-hinh} là tên bản ghi phiên bản ART v2 trong hệ thống.
+Trong Hình~\ref{fig:giao-dien-phien-ban-mo-hinh}, \texttt{art-v2} là tên bản ghi phiên bản ART v2 trong hệ thống, còn \texttt{logreg-f-upload} là mô hình hồi quy logistic dùng để minh họa khả năng chuyển đổi phiên bản. Kết quả đánh giá của mô hình minh họa không thuộc phần thực nghiệm ở Chương~\ref{sec:nghien-cuu-art}.
 
 \subsection{Kiểm thử chức năng}
 

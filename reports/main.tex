@@ -213,9 +213,6 @@
 \input{chapters/nhanxet}
 \input{chapters/phancong}
 
-\pagenumbering{arabic}
-\input{chapters/modau}
-
 \clearpage
 \makeatletter
 \begingroup
@@ -234,6 +231,11 @@
 \reportlist{\listfigurename}{lof}
 
 \reportlist{\listtablename}{lot}
+
+% --- PHẦN MỞ ĐẦU ---
+\clearpage
+\pagenumbering{arabic}
+\input{chapters/modau}
 
 % --- CÁC CHƯƠNG NỘI DUNG ---
 \input{chapters/chuong1-tong-quan}
